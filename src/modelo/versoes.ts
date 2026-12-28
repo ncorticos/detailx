@@ -5,7 +5,7 @@ import { documentoDe, letras } from './projeto'
 import { novoId, type Comentario, type DesenhoGuardado, type Detalhe, type Documento, type Objeto, type Ponto, type Projeto, type Versao } from './tipos'
 import type { Textos } from '../textos/pt'
 
-const guardar = ({ escala, layers, objetos, modelo, linhas }: DesenhoGuardado): DesenhoGuardado => ({ escala, layers, objetos, ...(modelo ? { modelo } : {}), ...(linhas ? { linhas } : {}) })
+const guardar = ({ escala, layers, objetos, modelo, ligacao, linhas }: DesenhoGuardado): DesenhoGuardado => ({ escala, layers, objetos, ...(modelo ? { modelo } : {}), ...(ligacao ? { ligacao } : {}), ...(linhas ? { linhas } : {}) })
 /** Compara pelo conteúdo, sem ligar à ordem dos campos. */
 const canonico = (v: unknown) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x))
 export const mesmoDesenho = (a: DesenhoGuardado, b: DesenhoGuardado) => canonico(guardar(a)) === canonico(guardar(b))
@@ -22,11 +22,11 @@ export function reporVersao(p: Projeto, id: string, numero: number, nota: string
   const d = p.detalhes.find((x) => x.id === id), v = d?.versoes?.find((x) => x.numero === numero)
   if (!d || !v || mesmoDesenho(d, v)) return p
   const q = d.versoes!.some((x) => mesmoDesenho(x, d)) ? p : comVersao(p, id, nota, data)
-  return alterarDetalhe(q, id, ({ modelo: _, linhas: __, ...resto }) => ({ ...resto, ...guardar(v) }))
+  return alterarDetalhe(q, id, ({ modelo: _, linhas: __, ligacao: ___, ...resto }) => ({ ...resto, ...guardar(v) }))
 }
 /** Desenho de uma versão, com as artes e os materiais atuais do projeto. */
 export function documentoDaVersao(p: Projeto, id: string, v: Versao): Documento {
-  const { modelo: _, linhas: __, fundo: ___, comentarios: ____, ...d } = documentoDe(p, id)
+  const { modelo: _, linhas: __, fundo: ___, comentarios: ____, ligacao: _____, ...d } = documentoDe(p, id)
   return { ...d, ...guardar(v) }
 }
 

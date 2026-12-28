@@ -4,7 +4,7 @@ import type { Documento, Objeto } from '../tipos'
 import { modelos, type Medidas, type NomeParametro, type NomeParte, type Trocas } from './index'
 
 /** Números que definem a geometria. `eixo` diz quais andam com o desenho: 0 em x, 1 em y, null nas dimensões. */
-function numeros(o: Objeto): { v: number[]; eixo: (0 | 1 | null)[] } {
+export function numeros(o: Objeto): { v: number[]; eixo: (0 | 1 | null)[] } {
   const pontos = (l: { x: number; y: number }[]) => ({ v: l.flatMap((p) => [p.x, p.y]), eixo: l.flatMap((): (0 | 1)[] => [0, 1]) })
   switch (o.tipo) {
     case 'retangulo': return { v: [o.x, o.y, o.largura, o.altura], eixo: [0, 1, null, null] }
@@ -31,7 +31,7 @@ function comNumeros(o: Objeto, v: number[]): Objeto {
 /** As peças do modelo pela ordem dele, com null no lugar das que as medidas não pedem. */
 export const porLugar = (d: Documento): (Objeto | null)[] => { const m = new Map(d.objetos.map((o) => [o.id, o])); return d.modelo!.pecas.map((id) => m.get(id) ?? null) }
 const ePeca = (o: Objeto) => o.tipo === 'elemento' || 'materialId' in o
-const materiaisDe = (o: Objeto): (string | undefined)[] => (o.tipo === 'elemento' ? o.camadas.map((c) => c.materialId) : 'materialId' in o ? [o.materialId] : [])
+export const materiaisDe = (o: Objeto): (string | undefined)[] => (o.tipo === 'elemento' ? o.camadas.map((c) => c.materialId) : 'materialId' in o ? [o.materialId] : [])
 const comMateriais = (o: Objeto, m: (string | undefined)[]): Objeto => (o.tipo === 'elemento' ? { ...o, camadas: o.camadas.map((c, i) => ({ ...c, materialId: m[i] ?? c.materialId })) } : { ...o, materialId: m[0] } as Objeto)
 const igual = (a: number, b: number) => Math.abs(a - b) < 0.01
 const comparavel = (a: Objeto, b: Objeto) => a.tipo === b.tipo && numeros(a).v.length === numeros(b).v.length
@@ -61,8 +61,8 @@ export function lerAtual(doc: Documento, t: Textos): Atual | null {
 }
 
 /** Quanto se arrastou o desenho inteiro: conta a deslocação mais comum das peças do modelo. */
-export function deslocacao(doc: Documento, antes: (Objeto | null)[]): [number, number] {
-  const indice = new Map(doc.modelo!.pecas.map((id, i) => [id, i])), votos = new Map<string, { n: number; d: [number, number] }>()
+export function deslocacao(doc: Documento, antes: (Objeto | null)[], pecas = doc.modelo?.pecas ?? []): [number, number] {
+  const indice = new Map(pecas.map((id, i) => [id, i])), votos = new Map<string, { n: number; d: [number, number] }>()
   for (const o of doc.objetos) {
     const i = indice.get(o.id), base = i === undefined ? null : antes[i]
     if (!base || !ePeca(o) || !comparavel(o, base)) continue

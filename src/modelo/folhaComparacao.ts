@@ -4,22 +4,29 @@ import { caixaFormas, formasDesenho, TINTA, transformar, type Forma } from './de
 import { escalaGrafica, escrever, formasLegenda, formasMoldura, semLetraEm } from './folha'
 import { larguraHelvetica } from './letras'
 import { remodelar } from './modelos/remodelar'
-import { formasPonte, lerPonte, type Ponte } from './ponteTermica'
+import { ligacaoDe, mesmaEscolha } from './catalogo'
+import { formasPonte, lerPonte, lerSituacao, trocarSituacao, type PonteDesenhada } from './ponteTermica'
 import { nomeCompleto } from './projeto'
 import { decimal, enumerar } from './relatorio'
 import { ESCALAS, type Documento, type Escala, type Objeto } from './tipos'
 
-export interface Lado { doc: Documento; ponte: Ponte }
+export interface Lado { doc: Documento; ponte: PonteDesenhada; /** O que se lê por baixo do desenho. */ texto: string }
 /** O detalhe sem correção e com a correção completa. O que foi mexido à mão fica. */
 export function ladosDaPonte(doc: Documento, t: Textos): [sem: Lado, com: Lado] | null {
+  const s = lerSituacao(doc, t), par = s && ligacaoDe(s.ligacao)!.par(s.escolha)
+  if (s) {
+    if (!par) return null
+    const lado = (e: (typeof par)[number]): Lado => { const d = mesmaEscolha(e, s.escolha) ? doc : trocarSituacao(doc, e, t)!.doc, ponte = lerSituacao(d, t)!; return { doc: d, ponte, texto: ponte.porque } }
+    return [lado(par[0]), lado(par[1])]
+  }
   const p = lerPonte(doc, t)
   if (!p) return null
-  const l = [0, p.opcoes[p.opcoes.length - 1]].flatMap((v): Lado[] => { const d = v === p.valor ? doc : remodelar(doc, { [p.parametro]: v }, {}, t)?.doc, ponte = d && lerPonte(d, t); return ponte ? [{ doc: d, ponte }] : [] })
+  const l = [0, p.opcoes[p.opcoes.length - 1]].flatMap((v): Lado[] => { const d = v === p.valor ? doc : remodelar(doc, { [p.parametro]: v }, {}, t)?.doc, ponte = d && lerPonte(d, t); return ponte ? [{ doc: d, ponte, texto: v ? ponte.corrige : ponte.porque }] : [] })
   return l.length === 2 ? [l[0], l[1]] : null
 }
 export const dizerU = (U: number) => `${decimal(U, 2)} W/(m²·K)`
 /** Uma linha com o U da zona, ou porque não se dá. */
-export function dizerZona({ local }: Ponte, t: Textos): string {
+export function dizerZona({ local }: PonteDesenhada, t: Textos): string {
   const x = t.ponte
   if (!local) return x.pelosPsi
   return `${x.zona[local.nome]}: ${local.U === null ? `${x.preencher}${local.faltam.length ? ` (${enumerar(local.faltam, t.relatorios.e)})` : ''}` : dizerU(local.U)}`
@@ -40,15 +47,15 @@ function semNotas(doc: Documento, escala: Escala): Documento {
 }
 
 export function comporComparacao(lados: [Lado, Lado], t: Textos, data: Date): { formas: Forma[]; cabe: boolean; escala: Escala; semLetra: string[] } {
-  const x = t.ponte, { id } = lados[0].ponte, desenhar = (escala: Escala) => {
+  const x = t.ponte, desenhar = (escala: Escala) => {
     const f = lados.map(({ doc, ponte }) => [...formasDesenho(semNotas(doc, escala), TINTA), ...formasPonte(ponte, escala)]), cs = f.map(caixaFormas).filter((c) => c !== null)
     // A mesma janela para os dois: ficam alinhados e à mesma escala
     const c = { x1: Math.min(...cs.map((q) => q.x1)), x2: Math.max(...cs.map((q) => q.x2)), y1: Math.min(...cs.map((q) => q.y1)), y2: Math.max(...cs.map((q) => q.y2)) }
     return { f, c, escala, cabe: (c.x2 - c.x1) / escala <= CAIXA.largura && (c.y2 - c.y1) / escala <= CAIXA.altura }
   }
   const tentativas = ESCALAS.map(desenhar), { f, c, escala, cabe } = tentativas.find((q) => q.cabe) ?? tentativas[tentativas.length - 1], k = 1 / escala
-  const textos = lados.flatMap(({ ponte }, i): Forma[] => {
-    const X = COLUNAS[i], L = CAIXA.largura, corpo = x.lista[id][i ? 'corrige' : 'porque']
+  const textos = lados.flatMap(({ ponte, texto: corpo }, i): Forma[] => {
+    const X = COLUNAS[i], L = CAIXA.largura
     return [escrever(X, 192, i ? x.com : x.sem, 4, L, { negrito: true }), escrever(X, 89, dizerZona(ponte, t), 3, L, { negrito: true }), ...partir(corpo, 3, L).map((l, n) => escrever(X, 83 - n * 4.4, l, 3, L))]
   })
   // A legenda junta os materiais dos dois desenhos

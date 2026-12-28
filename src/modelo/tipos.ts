@@ -1,6 +1,7 @@
 // Tipos do documento. Geometria em milímetros reais, com y para cima.
 import type { Arte, Material } from './materiais'
 import type { Fundo } from './fundo'
+import type { Escolha, NomeLigacao } from './catalogo'
 import type { Medidas, NomeModelo, Trocas } from './modelos'
 
 export interface Ponto { x: number; y: number }
@@ -41,17 +42,19 @@ export interface LinhaCalculo { id: string; a: Ponto; b: Ponto
 
 /** De que modelo veio o desenho. `pecas` são os ids dos objetos, pela ordem em que o modelo os desenha. */
 export interface DeModelo { id: NomeModelo; medidas: Medidas; materiais: Trocas; pecas: string[] }
+/** De que situação do catálogo de pontes térmicas veio o desenho. */
+export interface DeLigacao { id: NomeLigacao; escolha: Escolha; pecas: string[] }
 /** Nota presa a um ponto do desenho. A data está em ISO 8601. */
 export interface Comentario { id: string; letra: string; ponto: Ponto; texto: string; data: string; resolvido: boolean }
 /** O que uma versão guarda. Artes, materiais e fundo são os atuais do projeto. */
-export interface DesenhoGuardado { escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; linhas?: LinhaCalculo[] }
+export interface DesenhoGuardado { escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; ligacao?: DeLigacao; linhas?: LinhaCalculo[] }
 export interface Versao extends DesenhoGuardado { numero: number; data: string; nota: string }
 /** Ponte térmica linear de um detalhe, tal como a escreveu quem faz o relatório. */
 export interface Psi { /** m */ comprimento?: number; /** W/(m·K) */ valor?: number; /** Ficha ou cálculo de onde vem o valor. */ referencia?: string; /** Isolamento da ficha, em mm. */ isolamento?: number
   /** Não entra no relatório. */
   fora?: true }
 /** Um desenho do projeto. `varianteDe` é o id do detalhe de que foi copiado. */
-export interface Detalhe { id: string; codigo: string; nome: string; nota: string; varianteDe?: string; escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; linhas?: LinhaCalculo[]; fundo?: Fundo; comentarios?: Comentario[]; versoes?: Versao[]
+export interface Detalhe { id: string; codigo: string; nome: string; nota: string; varianteDe?: string; escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; ligacao?: DeLigacao; linhas?: LinhaCalculo[]; fundo?: Fundo; comentarios?: Comentario[]; versoes?: Versao[]
   /** Pôr na folha PDF o QR da versão igual ao desenho. */
   qr?: boolean; psi?: Psi }
 /** O que se guarda no ficheiro. */
@@ -68,6 +71,7 @@ export interface Documento { codigo: string; nome: string
   /** Cópia dos materiais próprios usados, para o ficheiro abrir noutro computador. */
   materiais: Material[]
   modelo?: DeModelo
+  ligacao?: DeLigacao
   linhas?: LinhaCalculo[]
   fundo?: Fundo
   comentarios?: Comentario[]

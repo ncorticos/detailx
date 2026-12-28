@@ -1,10 +1,11 @@
 // Ficheiro do projeto: JSON aberto, com formato e versão. Ao abrir, tudo é validado e só entram campos conhecidos.
 import { lerMateriais } from './biblioteca'
 import { escreverFundo, lerFundo } from './fundo'
+import { acertar, ligacaoDe, type Escolha } from './catalogo'
 import type { Arte } from './materiais'
 import { modelos, type Medidas, type Trocas } from './modelos'
 import { projetoDe } from './projeto'
-import type { Camada, Comentario, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, LinhaCalculo, Objeto, Projeto, Psi, Versao } from './tipos'
+import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, LinhaCalculo, Objeto, Projeto, Psi, Versao } from './tipos'
 import { cor, data, falhar, id, Invalido, lista, medida, numero, objeto, ponto, semRepetir, sim, texto, um, type Dados } from './validar'
 
 export const FORMATO = 'detalhes-construtivos'
@@ -76,6 +77,16 @@ function lerModelo(v: unknown, onde: string): DeModelo {
   return { id: m.id, medidas, materiais, pecas }
 }
 
+function lerLigacao(v: unknown, onde: string): DeLigacao {
+  const d = objeto(v, onde), l = ligacaoDe(texto(d.id, `${onde}.id`)) ?? falhar(`${onde}.id`), de = objeto(d.escolha, `${onde}.escolha`)
+  const escolha = acertar(l, de as Escolha)
+  // Só entram combinações que existem
+  for (const [k, x] of Object.entries(escolha)) if (de[k] !== x) falhar(`${onde}.escolha.${k}`)
+  const pecas = lista(d.pecas, `${onde}.pecas`).map((x, i) => id(x, `${onde}.pecas[${i}]`))
+  semRepetir(pecas, `${onde}.pecas`)
+  return { id: l.id, escolha, pecas }
+}
+
 function lerLinhas(v: unknown, onde: string): LinhaCalculo[] {
   const linhas = lista(v, onde).map((x, i): LinhaCalculo => {
     const em = `${onde}[${i}]`, l = objeto(x, em), a = ponto(l.a, `${em}.a`), b = ponto(l.b, `${em}.b`)
@@ -87,8 +98,8 @@ function lerLinhas(v: unknown, onde: string): LinhaCalculo[] {
   return linhas
 }
 
-const lerOrigem = (d: Dados, em: (c: string) => string): Pick<DesenhoGuardado, 'modelo' | 'linhas'> =>
-  ({ ...(d.modelo === undefined ? {} : { modelo: lerModelo(d.modelo, em('modelo')) }), ...(d.linhas === undefined ? {} : { linhas: lerLinhas(d.linhas, em('linhas')) }) })
+const lerOrigem = (d: Dados, em: (c: string) => string): Pick<DesenhoGuardado, 'modelo' | 'ligacao' | 'linhas'> =>
+  ({ ...(d.modelo === undefined ? {} : { modelo: lerModelo(d.modelo, em('modelo')) }), ...(d.ligacao === undefined ? {} : { ligacao: lerLigacao(d.ligacao, em('ligacao')) }), ...(d.linhas === undefined ? {} : { linhas: lerLinhas(d.linhas, em('linhas')) }) })
 function lerComentarios(v: unknown, onde: string): Comentario[] {
   const r = lista(v, onde).map((x, i): Comentario => {
     const em = (c: string) => `${onde}[${i}].${c}`, c = objeto(x, `${onde}[${i}]`), letra = texto(c.letra, em('letra'))

@@ -65,7 +65,7 @@ export const modelos: Modelo[] = [
   // Pontes térmicas: abrem sem correção, para se ver o problema
   definir('pilar', modeloPilar, { isolamentoBetao: [0, [0, 30, 80]] }, 'paredes'),
   definir('viga', modeloViga, { isolamentoBetao: [0, [0, 30, 80]] }, 'pavimentos'),
-  definir('varanda', modeloVaranda, { corteTermico: [0, [0, 80]] }, 'pavimentos'),
+  definir('varanda', modeloVaranda, { corteTermico: [0, [0, 80]] }, 'varandas'),
   definir('pavimento', modeloPavimento, { isolamentoViga: [0, [0, 80]] }, 'pavimentos'),
   definir('platibanda', modeloPlatibanda, { isolamentoPlatibanda: [0, [0, 50]] }, 'coberturas'),
   definir('estore', modeloEstore, { isolamentoCaixa: [0, [0, 30]] }, 'vaos'),

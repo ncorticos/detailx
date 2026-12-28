@@ -8,7 +8,7 @@ import { formatarMm } from '../modelo/numeros'
 import { contornos, pecaEm, pecasDe } from '../modelo/pecas'
 import type { Grelha, Ponto } from '../modelo/tipos'
 import { limitesFundo, pontosFundo } from '../modelo/fundo'
-import { lerPonte } from '../modelo/ponteTermica'
+import { lerMarca } from '../modelo/ponteTermica'
 import { ampliar, enquadrar, paraEcra, paraModelo, type Vista } from '../modelo/vista'
 import { centro, dizerPonto, dizerSelecao, passoDaSeta, seguinte, trazer } from '../modelo/teclado'
 import { t } from '../textos'
@@ -53,7 +53,7 @@ export function AreaDesenho() {
     const layers = new Map(doc.layers.map((l) => [l.id, l]))
     return doc.objetos.flatMap((o) => { const l = layers.get(o.layerId); return l?.visivel ? [{ o, cor: l.cor }] : [] })
   }, [doc])
-  const ponte = useMemo(() => (verPonte ? lerPonte(doc, t) : null), [doc, verPonte])
+  const ponte = useMemo(() => (verPonte ? lerMarca(doc, t) : null), [doc, verPonte])
   const pecas = useMemo(() => visiveis.flatMap(({ o }) => pecasDe(o)), [visiveis])
   const arestas = useMemo(() => contornos(pecas), [pecas])
   const numeros = useMemo(() => {

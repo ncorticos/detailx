@@ -18,7 +18,7 @@ import { Separadores } from './Separadores'
 import { PainelLayers } from './PainelLayers'
 import { PainelMateriais } from './PainelMateriais'
 import { PainelSelecao } from './PainelSelecao'
-import { ePonte } from '../modelo/ponteTermica'
+import { temPonte } from '../modelo/ponteTermica'
 import { PainelPonte } from './PainelPonte'
 import { PainelRevisao } from './PainelRevisao'
 import { Partilhar } from './Partilhar'
@@ -55,7 +55,7 @@ function EstadoFicheiro({ comAviso }: { comAviso: boolean }) {
 export function App({ inicial }: { inicial: Pagina }) {
   const { doc, projeto, ativo, ferramenta, passado, futuro, selecao, abertura } = useEditor()
   const a = useEditor.getState()
-  const daPonte = ePonte(doc.modelo?.id)
+  const daPonte = temPonte(doc)
   const [escolhido, setSeparador] = useState<'selecao' | 'materiais' | 'layers' | 'pedir' | 'revisao' | 'ponte'>('selecao')
   /** O separador da ponte térmica só existe nos detalhes que a têm. */
   const separador = escolhido === 'ponte' && !daPonte ? 'selecao' : escolhido
@@ -81,7 +81,7 @@ export function App({ inicial }: { inicial: Pagina }) {
   useEffect(() => { if (selecao.length) setSeparador((s) => (s === 'materiais' || s === 'pedir' || s === 'revisao' ? s : 'selecao')) }, [selecao])
 
   // Ao abrir um destes detalhes, a explicação fica logo à vista
-  useEffect(() => { if (ePonte(useEditor.getState().doc.modelo?.id)) { setSeparador('ponte'); useEditor.getState().mostrarRevisao(false) } }, [ativo])
+  useEffect(() => { if (temPonte(useEditor.getState().doc)) { setSeparador('ponte'); useEditor.getState().mostrarRevisao(false) } }, [ativo])
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {

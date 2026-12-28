@@ -10,7 +10,7 @@ const tramas = [...new Set(materiais.map((m) => m.trama))]
 
 describe('biblioteca', () => {
   it('tem 52 materiais, sem repetidos, todos com arte existente', () => {
-    expect(materiais).toHaveLength(52)
+    expect(materiais).toHaveLength(53)
     expect(new Set(materiais.map((m) => m.id)).size).toBe(materiais.length)
     expect(new Set(materiais.map((m) => m.nome)).size).toBe(materiais.length)
     const artes = new Set(artesIniciais().map((a) => a.id)); materiais.forEach((m) => expect(artes.has(m.arte)).toBe(true))

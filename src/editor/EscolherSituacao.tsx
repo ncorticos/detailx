@@ -1,0 +1,58 @@
+// Escolher uma situação do catálogo de pontes térmicas: parede, pilar e isolamento, com o desenho à vista.
+import { useId, useMemo, useState } from 'react'
+import { useEditor } from '../estado/editor'
+import { acertar, criarSituacao, enderecoFicha, type Escolha, type TipoLigacao } from '../modelo/catalogo'
+import { construirLegenda } from '../modelo/legenda'
+import { t } from '../textos'
+import { ItensLegenda } from './ItensLegenda'
+import { Previsao } from './Previsao'
+
+const x = t.catalogo
+
+/** O que se pode escolher. No painel estreito, a parede é uma lista de abrir. */
+export function Eixos({ tipo, escolha, aoMudar, curto }: { tipo: TipoLigacao; escolha: Escolha; aoMudar(e: Escolha): void; curto?: boolean }) {
+  const id = useId()
+  return (
+    <>{tipo.eixos(escolha).filter(([, o]) => o.length > 1).map(([k, opcoes]) => {
+      const dizer = (v: string) => x.opcoes[k]?.[v] ?? v, mudar = (v: string) => aoMudar(acertar(tipo, { ...escolha, [k]: v })), numeros = !x.opcoes[k]
+      if (curto && !numeros) return <div key={k} className="campo"><label htmlFor={`${id}-${k}`}>{x.eixos[k]}</label><select id={`${id}-${k}`} value={escolha[k]} onChange={(e) => mudar(e.target.value)}>{opcoes.map((v) => <option key={v} value={v}>{dizer(v)}</option>)}</select></div>
+      return (
+        <div key={k} className="eixo"><h2 id={`${id}-${k}`}>{x.eixos[k]}</h2>
+          <div className={numeros ? 'segmentos' : 'empilhados'} role="group" aria-labelledby={`${id}-${k}`}>{opcoes.map((v) => <button key={v} aria-pressed={v === escolha[k]} onClick={() => mudar(v)}>{dizer(v)}</button>)}</div></div>
+      )
+    })}</>
+  )
+}
+export function Ficha({ tipo, escolha }: { tipo: TipoLigacao; escolha: Escolha }) {
+  const n = tipo.ficha(escolha)
+  return (
+    <>
+      {n === null && <p className="diferente">{x.semFicha}</p>}
+      <p><a href={enderecoFicha(n ?? tipo.pagina)} target="_blank" rel="noopener noreferrer">{n === null ? x.maisParecida : x.fichaLonga}</a></p>
+      {n !== null && <p className="nota">{x.fontes}</p>}
+    </>
+  )
+}
+
+export function EscolherSituacao({ tipo, partida, aoVoltar, aoUsar }: { tipo: TipoLigacao; partida: Escolha; aoVoltar(): void; aoUsar(): void }) {
+  const [escolha, setEscolha] = useState(() => acertar(tipo, partida)), [marca, setMarca] = useState(true)
+  const doc = useMemo(() => criarSituacao(tipo, escolha, t), [tipo, escolha]), legenda = useMemo(() => construirLegenda(doc), [doc])
+  const { chave } = tipo.explicar(escolha)
+  return (
+    <section role="main" className="pagina medir" aria-labelledby="titulo-modelo">
+      <Previsao doc={doc} comPonte={marca} />
+      <div className="lateral situacao">
+        <button className="simples" autoFocus onClick={aoVoltar}>{t.modelos.voltar}</button>
+        <h1 id="titulo-modelo">{x.lista[tipo.id].nome}</h1>
+        <p className="nota">{x.situacoes.replace('{n}', String(tipo.situacoes))}</p>
+        <Eixos tipo={tipo} escolha={escolha} aoMudar={setEscolha} />
+        <label className="visto"><input type="checkbox" checked={marca} onChange={(e) => setMarca(e.target.checked)} />{t.ponte.assinalar}</label>
+        <p aria-live="polite">{x.explicacoes[chave].porque}</p>
+        <Ficha tipo={tipo} escolha={escolha} />
+        <button className="principal" onClick={() => { useEditor.getState().novoDetalhe(doc); aoUsar() }}>{t.modelos.usar}</button>
+        <p className="nota">{t.modelos.aviso} {t.modelos.depois}</p>
+        <ItensLegenda legenda={legenda} />
+      </div>
+    </section>
+  )
+}

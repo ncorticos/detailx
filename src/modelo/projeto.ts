@@ -2,7 +2,7 @@
 import { documentoVazio } from './exemplo'
 import { novoId, type Detalhe, type Documento, type Projeto } from './tipos'
 
-const daqui = ({ modelo, linhas, fundo, comentarios }: Pick<Detalhe, 'modelo' | 'linhas' | 'fundo' | 'comentarios'>) => ({ ...(modelo ? { modelo } : {}), ...(linhas ? { linhas } : {}), ...(fundo ? { fundo } : {}), ...(comentarios?.length ? { comentarios } : {}) })
+const daqui = ({ modelo, ligacao, linhas, fundo, comentarios }: Pick<Detalhe, 'modelo' | 'ligacao' | 'linhas' | 'fundo' | 'comentarios'>) => ({ ...(modelo ? { modelo } : {}), ...(ligacao ? { ligacao } : {}), ...(linhas ? { linhas } : {}), ...(fundo ? { fundo } : {}), ...(comentarios?.length ? { comentarios } : {}) })
 
 /** Vista de um detalhe com o que é comum ao projeto. */
 export function documentoDe(p: Projeto, id: string): Documento {

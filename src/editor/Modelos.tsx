@@ -4,18 +4,25 @@ import { useEditor } from '../estado/editor'
 import { construirLegenda } from '../modelo/legenda'
 import { medidasIniciais, modelos, type GrupoPonte, type Medidas, type Modelo } from '../modelo/modelos'
 import { t } from '../textos'
-import { Amostra } from './DesenhoTrama'
+import { criarSituacao, ligacoes, type Escolha, type TipoLigacao } from '../modelo/catalogo'
 import { Descrever } from './Descrever'
+import { EscolherSituacao } from './EscolherSituacao'
+import { ItensLegenda } from './ItensLegenda'
+import { ListaSituacoes } from './ListaSituacoes'
 import { Previsao } from './Previsao'
 
 const x = t.modelos
 
 export function Modelos({ aoUsar }: { aoUsar(): void }) {
   const [escolhido, setEscolhido] = useState<Modelo | null>(null)
+  const [situacao, setSituacao] = useState<{ tipo: TipoLigacao; escolha: Escolha } | null>(null)
+  const [lista, setLista] = useState(false)
   const [grupo, setGrupo] = useState<GrupoPonte | null>(null)
-  const iniciais = useMemo(() => modelos.map((m) => ({ m, doc: m.criar({}, t) })), [])
+  const iniciais = useMemo(() => modelos.filter((m) => !m.ponte || !ligacoes.some((l) => l.grupo === m.ponte)).map((m) => ({ m, doc: m.criar({}, t) })), []), tipos = useMemo(() => ligacoes.map((l) => ({ l, doc: criarSituacao(l, {}, t) })), [])
   if (escolhido) return <Medir modelo={escolhido} aoVoltar={() => setEscolhido(null)} aoUsar={aoUsar} />
-  const cartoes = (pontes: boolean) => iniciais.filter(({ m }) => !!m.ponte === pontes && (!pontes || !grupo || m.ponte === grupo)).map(({ m, doc }) => (
+  if (situacao) return <EscolherSituacao tipo={situacao.tipo} partida={situacao.escolha} aoVoltar={() => setSituacao(null)} aoUsar={aoUsar} />
+  if (lista) return <ListaSituacoes aoVer={(tipo, escolha) => setSituacao({ tipo, escolha })} aoVoltar={() => setLista(false)} />
+  const cartoes = (g?: GrupoPonte) => iniciais.filter(({ m }) => m.ponte === g).map(({ m, doc }) => (
     <li key={m.id}><button onClick={() => setEscolhido(m)}>
       <Previsao doc={doc} comPonte />
       <strong>{x.lista[m.id].nome}</strong>
@@ -27,12 +34,17 @@ export function Modelos({ aoUsar }: { aoUsar(): void }) {
       <div className="topo"><h1 id="titulo-modelos">{x.titulo}</h1><button onClick={() => { useEditor.getState().novoDetalhe(); aoUsar() }}>{x.branco}</button></div>
       <Descrever aoUsar={aoUsar} />
       <h2>{t.descrever.ou}</h2>
-      <ul>{cartoes(false)}</ul>
+      <ul>{cartoes()}</ul>
       <h2 id="titulo-pontes">{x.pontes}</h2>
       <p className="nota">{x.pontesNota}</p>
       <div className="por-grupo" role="group" aria-label={x.filtrar}>
-        {([null, ...(Object.keys(x.grupos) as GrupoPonte[])]).map((g) => <button key={g} aria-pressed={g === grupo} onClick={() => setGrupo(g)}>{g ? x.grupos[g] : x.todas}</button>)}</div>
-      <ul aria-labelledby="titulo-pontes">{cartoes(true)}</ul>
+        {([null, ...(Object.keys(x.grupos) as GrupoPonte[])]).map((g) => <button key={g} aria-pressed={g === grupo} onClick={() => setGrupo(g)}>{g ? x.grupos[g] : x.todas}</button>)}<span className="espaco" /><button onClick={() => setLista(true)}>{t.catalogo.lista_}</button></div>
+      {(Object.keys(x.grupos) as GrupoPonte[]).filter((g) => !grupo || g === grupo).map((g) => (
+        <section key={g} aria-labelledby={`grupo-${g}`}><h3 id={`grupo-${g}`}>{x.grupos[g]}</h3><ul aria-labelledby={`grupo-${g}`}>
+          {tipos.filter(({ l }) => l.grupo === g).map(({ l, doc }) => (
+            <li key={l.id}><button onClick={() => setSituacao({ tipo: l, escolha: {} })}><Previsao doc={doc} comPonte /><strong>{t.catalogo.lista[l.id].nome}</strong><span className="nota">{t.catalogo.situacoes.replace('{n}', String(l.situacoes))}</span></button></li>))}
+          {cartoes(g)}</ul></section>
+      ))}
     </section>
   )
 }
@@ -56,9 +68,7 @@ function Medir({ modelo, aoVoltar, aoUsar }: { modelo: Modelo; aoVoltar(): void;
         ))}
         <button className="principal" onClick={() => { useEditor.getState().novoDetalhe(doc); aoUsar() }}>{x.usar}</button>
         <p className="nota">{x.aviso} {x.depois}</p>
-        <div className="legenda">{legenda.map((g) => (
-          <div key={g.arteId}><h3>{g.nome}</h3><ul>{g.itens.map(({ numero, material: m }) => <li key={m.id}><b>{numero}</b><Amostra cor={m.cor} trama={m.trama} /><span>{m.nome}</span></li>)}</ul></div>
-        ))}</div>
+        <ItensLegenda legenda={legenda} />
       </div>
     </section>
   )

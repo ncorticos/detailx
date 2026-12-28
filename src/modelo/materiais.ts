@@ -78,6 +78,7 @@ export const materiais: Material[] = [
   ...grupo('alvenarias', [
     ['tijolo', 'Tijolo cerâmico furado', '#e6b8a4', 'diagonal', 0.4], ['tijolo-macico', 'Tijolo cerâmico maciço', '#d99a80', 'diagonal-densa', 0.4],
     ['bloco-betao', 'Bloco de betão', '#cfd3d2', 'diagonal', 0.4], ['bloco-leve', 'Bloco de betão leve', '#dfe0d8', 'diagonal-larga', 0.4],
+    ['bloco-canhamo', 'Bloco de cânhamo', '#d3cda6', 'pontos-grossos', 0.4],
     ['pedra', 'Alvenaria de pedra', '#c9c1b2', 'pedra', 0.4], ['argamassa', 'Argamassa de assentamento', '#dedacf', 'pontos-finos'],
   ]),
   ...grupo('isolamentos', [

@@ -6,6 +6,8 @@ import { material, type Material } from '../modelo/materiais'
 import { documentoVazio } from '../modelo/exemplo'
 import { modelos } from '../modelo/modelos'
 import { lerAtual, mudarEspessura, remodelar } from '../modelo/modelos/remodelar'
+import type { Escolha } from '../modelo/catalogo'
+import { trocarSituacao } from '../modelo/ponteTermica'
 import { formatarMm } from '../modelo/numeros'
 import * as P from '../modelo/projeto'
 import type { Fundo } from '../modelo/fundo'
@@ -69,6 +71,8 @@ export interface Estado {
   alterarDesenho(doc: Documento): void
   /** Muda o isolamento que corrige a ponte térmica do detalhe aberto. */
   corrigirPonte(valor: number): void
+  /** Muda a situação do catálogo de pontes térmicas e refaz o desenho. */
+  trocarSituacao(escolha: Escolha): void
   mostrarPonte(sim: boolean): void
   moverSelecao(dx: number, dy: number): void
   apagarSelecao(): void
@@ -210,6 +214,13 @@ export const criarEstado = () => create<Estado>()((set, get) => {
       if (r.bloqueado) { set({ aviso: a.bloqueado }); return }
       get().alterarDesenho(r.doc)
       set({ aviso: [...(r.mexidas ? [a.mexidas] : []), ...(r.acrescentados ? [a.acrescentados] : [])].join(' ') || null })
+    },
+    trocarSituacao: (escolha) => {
+      const s = get(), r = trocarSituacao(s.doc, escolha, t), a = t.catalogo
+      if (!r) return
+      if (r.bloqueado) { set({ aviso: t.selecao.modelo.bloqueado }); return }
+      get().alterarDesenho(r.doc)
+      set({ aviso: [...(r.mexido ? [a.refeito] : []), ...(s.projeto.detalhes.find((d) => d.id === s.ativo)?.psi?.valor === undefined ? [] : [a.psiAnterior])].join(' ') || null })
     },
     mostrarPonte: (verPonte) => set({ verPonte }),
     alterarDesenho: (doc) => { alterar(() => doc); set((s) => acertar(s.doc, s)) },

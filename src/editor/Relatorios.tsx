@@ -13,7 +13,7 @@ import { relatorioCarbono } from '../modelo/relatorioCarbono'
 import { relatorioSom } from '../modelo/relatorioSom'
 import { relatorioTermico } from '../modelo/relatorioTermico'
 import { calcularSom } from '../modelo/som'
-import { formasPonte, lerPonte } from '../modelo/ponteTermica'
+import { formasPonte, lerMarca } from '../modelo/ponteTermica'
 import { ligacoesDe, relatorioPontes } from '../modelo/relatorioPontes'
 import { atravessar, calcularTermica } from '../modelo/termica'
 import { novoId, type Documento, type LinhaCalculo, type Ponto } from '../modelo/tipos'
@@ -34,7 +34,7 @@ function Desenho({ doc, linha, marcar, aoMarcar, comPonte }: { comPonte: boolean
   useEffect(() => { setA(null); setCursor(null); setAponta(false); if (marcar) svg.current?.focus({ preventScroll: true }) }, [marcar])
   const k = 1 / doc.escala
   const quadro = useMemo(() => {
-    const travessia = linha && !marcar ? atravessar(doc, linha) : null, ponte = comPonte ? lerPonte(doc, t) : null
+    const travessia = linha && !marcar ? atravessar(doc, linha) : null, ponte = comPonte ? lerMarca(doc, t) : null
     // Sem as etiquetas da legenda: aqui os números são os da tabela, pela ordem das camadas
     const formas = [...formasDesenho({ ...doc, objetos: doc.objetos.filter((o) => o.tipo !== 'etiqueta') }), ...(travessia ? formasLinha(travessia, doc.escala) : []), ...(ponte ? formasPonte(ponte, doc.escala) : [])], c = caixaFormas(formas)
     if (!c) return null

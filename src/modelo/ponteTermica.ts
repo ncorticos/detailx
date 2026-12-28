@@ -1,10 +1,12 @@
 // Pontes térmicas dos modelos: onde ficam no desenho, por onde sai o calor e quanto se perde. As posições são as de `modelos/pontesTermicas.ts`.
 import type { Textos } from '../textos/pt'
+import { criarSituacao, enderecoFicha, ligacaoDe, type Escolha, type NomeLigacao } from './catalogo'
 import type { Forma } from './desenho'
 import { modelos, type NomeModelo, type NomeParametro } from './modelos'
-import { deslocacao, lerAtual, porLugar } from './modelos/remodelar'
+import { mover } from './geometria'
+import { deslocacao, lerAtual, materiaisDe, numeros, porLugar } from './modelos/remodelar'
 import { calcularTermica } from './termica'
-import type { Documento, Ponto } from './tipos'
+import type { Documento, Objeto, Ponto } from './tipos'
 import type { Segmento } from './tramas'
 
 type P = [x: number, y: number]
@@ -28,17 +30,69 @@ const PONTES: Partial<Record<NomeModelo, { catalogo: number; marca(g: number): M
     zona: [[106, -290], [179, -290], [179, 10], [106, 10]], setas: [[[380, -140], [110, -140]]], corrente: 400, linha: { nome: 'tampa', de: [149 - g / 2, -200], ate: [164, -200] } }) },
 }
 
-export interface Conta { U: number | null; /** Isolamento atravessado, em mm. */ isolamento: number; /** Materiais sem valor térmico. */ faltam: string[] }
-export interface Ponte {
+export interface Conta { U: number | null; /** Isolamento atravessado, em mm. */ isolamento: number; /** Materiais sem valor térmico. */ faltam: string[]; /** Atravessa uma caixa de ar. */ vazio: boolean }
+/** O que se desenha e se diz de qualquer ponte térmica. */
+export interface PonteDesenhada {
+  corrigida: boolean; zona: Ponto[]; setas: [de: Ponto, ate: Ponto][]
+  corrente: Conta; local?: Conta & { nome: 'betao' | 'tampa' }; catalogo: string
+  /** Porque acontece e como se corrige. */
+  porque: string; corrige: string
+}
+/** Ponte de um modelo com medidas. */
+export interface Ponte extends PonteDesenhada {
   id: keyof Textos['ponte']['lista']; parametro: NomeParametro
   /** Isolamento que está no desenho e os que se podem escolher, em mm. O último é a correção completa. */
-  valor: number; opcoes: number[]; corrigida: boolean
-  zona: Ponto[]; setas: [de: Ponto, ate: Ponto][]
-  corrente: Conta; local?: Conta & { nome: 'betao' | 'tampa' }; catalogo: string
+  valor: number; opcoes: number[]
 }
-/** Página do catálogo do Itecons com este tipo de ligação, ou a do catálogo inteiro. */
-export const catalogoDe = (id?: NomeModelo) => (id && PONTES[id] ? `https://www.itecons.uc.pt/catalogoptl/index.php?module=nivs&id=${PONTES[id]!.catalogo}` : CATALOGO_PTL)
+/** Ponte de uma situação do catálogo. */
+export interface PonteSituacao extends PonteDesenhada { ligacao: NomeLigacao; escolha: Escolha; /** O catálogo tem esta situação. */ temFicha: boolean }
+type Origem = Pick<Documento, 'modelo' | 'ligacao'>
+/** Página do catálogo do Itecons com a situação ou o tipo de ligação, ou a do catálogo inteiro. */
+export function catalogoDe({ modelo, ligacao }: Origem): string {
+  const l = ligacaoDe(ligacao?.id), n = l ? l.ficha(ligacao!.escolha) ?? l.pagina : modelo && PONTES[modelo.id]?.catalogo
+  return n ? enderecoFicha(n) : CATALOGO_PTL
+}
+export const temPonte = (d: Origem) => !!d.ligacao || ePonte(d.modelo?.id)
 export const ePonte = (id?: NomeModelo): id is Ponte['id'] => !!id && !!PONTES[id]
+
+function contaEm(doc: Documento, a: Ponto, b: Ponto): Conta {
+  const r = calcularTermica(doc, { id: '', a, b })
+  const isolamento = r?.camadas.reduce((s, c) => s + (c.material?.arte === 'isolamentos' ? c.espessura : 0), 0) ?? 0
+  return { isolamento, U: r && !r.faltam.length ? r.U : null, faltam: [...new Set(r?.faltam.flatMap((c) => (c.material ? [c.material.nome] : [])))], vazio: !!r?.faltam.some((c) => !c.material) }
+}
+
+/** É null se o detalhe não veio do catálogo. Segue o desenho, se tiver sido arrastado. */
+export function lerSituacao(doc: Documento, t: Textos): PonteSituacao | null {
+  const d = doc.ligacao, l = ligacaoDe(d?.id)
+  if (!d || !l) return null
+  const [dx, dy] = deslocacaoSituacao(doc, t), em = ([x, y]: P): Ponto => ({ x: x + dx, y: y + dy }), { marca } = l.desenhar(d.escolha, t), { chave, bom } = l.explicar(d.escolha)
+  return {
+    ligacao: l.id, escolha: d.escolha, temFicha: l.ficha(d.escolha) !== null, corrigida: bom, zona: marca.zona.map(em), setas: marca.setas.map(([a, b]) => [em(a), em(b)]),
+    corrente: contaEm(doc, em([20, marca.corrente]), em([marca.largura - 5, marca.corrente])), catalogo: catalogoDe(doc), ...t.catalogo.explicacoes[chave],
+  }
+}
+export const lerMarca = (doc: Documento, t: Textos): Ponte | PonteSituacao | null => lerPonte(doc, t) ?? lerSituacao(doc, t)
+
+const lugares = (d: Documento) => { const m = new Map(d.objetos.map((o) => [o.id, o])); return d.ligacao!.pecas.map((id) => m.get(id) ?? null) }
+const deSituacao = (doc: Documento, t: Textos) => lugares(criarSituacao(ligacaoDe(doc.ligacao!.id)!, doc.ligacao!.escolha, t))
+const deslocacaoSituacao = (doc: Documento, t: Textos) => deslocacao(doc, deSituacao(doc, t), doc.ligacao!.pecas)
+/** Troca a situação: o desenho é refeito no mesmo sítio. `mexido` diz se se perde o que foi mudado à mão. */
+export function trocarSituacao(doc: Documento, escolha: Escolha, t: Textos): { doc: Documento; mexido: boolean; bloqueado: boolean } | null {
+  const l = ligacaoDe(doc.ligacao?.id)
+  if (!l) return null
+  const [dx, dy] = deslocacaoSituacao(doc, t), base = deSituacao(doc, t), agora = lugares(doc), novo = criarSituacao(l, escolha, t)
+  const igual = (o: Objeto | null, b: Objeto | null) => {
+    if (!o || !b) return o === b
+    const p = numeros(o).v, q = numeros(mover(b, dx, dy)).v
+    return o.tipo === b.tipo && p.length === q.length && p.every((v, i) => Math.abs(v - q[i]) < 0.01) && String(materiaisDe(o)) === String(materiaisDe(b))
+  }
+  const layer = (id: string) => (doc.layers.some((x) => x.id === id) ? id : doc.layers[0].id), objetos = novo.objetos.map((o) => ({ ...mover(o, dx, dy), layerId: layer(o.layerId) })), anda = (p: Ponto): Ponto => ({ x: p.x + dx, y: p.y + dy })
+  const presos = new Set(doc.layers.filter((x) => x.bloqueado).map((x) => x.id))
+  return {
+    doc: { ...doc, objetos, ligacao: novo.ligacao, linhas: novo.linhas!.map((x) => ({ ...x, a: anda(x.a), b: anda(x.b) })) },
+    mexido: doc.objetos.length !== base.filter(Boolean).length || !base.every((b, i) => igual(agora[i], b)), bloqueado: [...doc.objetos, ...objetos].some((o) => presos.has(o.layerId)),
+  }
+}
 
 /** É null se o detalhe não veio de um modelo de ponte térmica. Segue o desenho, se tiver sido arrastado. */
 export function lerPonte(doc: Documento, t: Textos): Ponte | null {
@@ -48,14 +102,10 @@ export function lerPonte(doc: Documento, t: Textos): Ponte | null {
   if (!atual) return null
   const [dx, dy] = deslocacao(doc, porLugar(m.criar(atual.medidas, t, atual.materiais))), em = ([x, y]: P): Ponto => ({ x: x + dx, y: y + dy })
   const valor = atual.medidas[parametro]!, { marca } = PONTES[id]!, q = marca(valor)
-  const contar = (de: P, ate: P): Conta => {
-    const r = calcularTermica(doc, { id: '', a: em(de), b: em(ate) })
-    const isolamento = r?.camadas.reduce((s, c) => s + (c.material?.arte === 'isolamentos' ? c.espessura : 0), 0) ?? 0
-    return { isolamento, U: r && !r.faltam.length ? r.U : null, faltam: [...new Set(r?.faltam.flatMap((c) => (c.material ? [c.material.nome] : [])))] }
-  }
+  const contar = (de: P, ate: P) => contaEm(doc, em(de), em(ate))
   return {
     id, parametro, valor, opcoes: [...new Set([...opcoes, valor])].sort((a, b) => a - b), corrigida: valor === opcoes[opcoes.length - 1],
-    zona: q.zona.map(em), setas: q.setas.map(([a, b]) => [em(a), em(b)]), catalogo: catalogoDe(id),
+    zona: q.zona.map(em), setas: q.setas.map(([a, b]) => [em(a), em(b)]), catalogo: catalogoDe(doc), ...t.ponte.lista[id],
     corrente: contar([10, q.corrente], [100, q.corrente]), ...(q.linha ? { local: { nome: q.linha.nome, ...contar(q.linha.de, q.linha.ate) } } : {}),
   }
 }
@@ -70,7 +120,7 @@ function tracejar(pontos: Ponto[], traco: number, falha: number): Segmento[] {
   })
 }
 /** Zona e setas em mm do modelo. A correção completa é mais fina, para se distinguir também sem cor. */
-export function formasPonte(p: Ponte, escala: number): Forma[] {
+export function formasPonte(p: PonteDesenhada, escala: number): Forma[] {
   const base = { layer: null, cor: p.corrigida ? '#1f6e4a' : '#b5371f' }, k = escala, fino = p.corrigida, ponta = (fino ? 2.4 : 3.6) * k, meia = ponta * 0.36
   return [
     { ...base, t: 'tracos', segmentos: tracejar(p.zona, 2 * k, 1.2 * k), espessura: (fino ? 0.3 : 0.5) * k },

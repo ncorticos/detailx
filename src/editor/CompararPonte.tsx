@@ -29,7 +29,7 @@ export function CompararPonte({ aoFechar }: { aoFechar(): void }) {
       {folha && !folha.cabe && <p className="erro">{x.naoCabe}</p>}
       <div className="lados">{lados?.map((l, i) => (
         <figure key={i}><h3>{i ? x.com : x.sem}</h3>{imagens[i] && <img src={imagens[i]} alt={i ? x.com : x.sem} />}
-          <p>{x.lista[l.ponte.id][i ? 'corrige' : 'porque']}</p><p><b>{dizerZona(l.ponte, t)}</b></p></figure>
+          <p>{l.texto}</p><p><b>{dizerZona(l.ponte, t)}</b></p></figure>
       ))}</div>
     </dialog>
   )
