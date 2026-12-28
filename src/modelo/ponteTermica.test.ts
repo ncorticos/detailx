@@ -29,7 +29,7 @@ describe('ponte térmica', () => {
   })
   it('na caixa de estore conta o MDF, e sem o valor diz o que falta', () => {
     for (const v of [0, 30]) {
-      const d = criar('estore', { isolamentoCaixa: v }), l = lerPonte(d, t)!.local!; expect(l.faltam).toEqual([]); expect(l.U).toBeCloseTo(1 / (0.17 + 0.015 / 0.2 + v / 1000 / 0.037), 6)
+      const d = criar('estore', { isolamentoCaixa: v }), l = lerPonte(d, t)!.local!; expect(l.faltam).toEqual([]); expect(l.U).toBeCloseTo(1 / (0.17 + 0.015 / 0.18 + v / 1000 / 0.037), 6)
       // Com um material sem λ no lugar do MDF
       const e = { ...d, objetos: d.objetos.map((o) => ('materialId' in o && o.materialId === 'mdf' ? { ...o, materialId: 'banda-resiliente' } : o)) }
       expect(lerPonte(e, t)!.local).toMatchObject({ U: null, faltam: ['Banda resiliente'] }); expect(dizerZona(lerPonte(e, t)!, t)).toContain('por preencher (Banda resiliente)')

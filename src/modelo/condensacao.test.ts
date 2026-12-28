@@ -91,11 +91,11 @@ describe('barreira no desenho', () => {
       if (c.estado !== 'feito') semDiagrama.push(...c.camadas.filter((k) => k.R === null).map((k) => k.material!.id))
       if (!c.risco.length) continue
       risco.push(l.id); const m = porBarreira(d, li, espessuraBarreira(c.barreiraMinima!, [])!)
-      // Nas duas coberturas com parede de madeira a linha passa onde o isolamento não tem face direita
+      // Nas três coberturas com parede de madeira ou de aço leve, a linha passa onde o isolamento não tem face direita
       if (!m) { tortas++; continue }
       expect('doc' in m && 'doc' in m && calcularCondensacao(calcularTermica(m.doc, li)!, li), `${l.id} ${JSON.stringify(escolha)}`).toMatchObject({ risco: [], riscoNoMaximo: false })
     }
-    expect(semDiagrama).toEqual([]); expect(risco).toHaveLength(11); expect(tortas).toBe(2)
+    expect(semDiagrama).toEqual([]); expect(risco).toHaveLength(26); expect(tortas).toBe(3)
     expect([1, 20, 24.65, 50, 51].map((x) => espessuraBarreira(x, []))).toEqual([0.2, 0.2, 0.3, 0.5, null])
   })
   it('serve em todos os desenhos do catálogo com isolamento na linha', () => {

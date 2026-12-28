@@ -1,6 +1,6 @@
 // Biblioteca genérica: nome, arte, cor, trama e espessura do contorno (mm de papel).
 // Propriedades físicas só entram com fonte citada; até lá mostram-se «por preencher».
-import { ARTEBEL, CANHAMOR, CTE_MATERIAIS, DO_U, GUIA, INTERVALO, ITE50, MOODLAM, PRECERAM, REVISAO, REVISAO_CARBONO } from './fontes'
+import { ARTEBEL, CANHAMOR, CTE_MATERIAIS, DO_U, GUIA, ITE50, MOODLAM, PRECERAM, REVISAO, REVISAO_CARBONO } from './fontes'
 import { fonteRegisto, REGISTOS } from './registosCarbono'
 import type { NomeTrama } from './tramas'
 
@@ -50,16 +50,16 @@ export const artesIniciais = (): Arte[] => [
 const CONDUTIBILIDADES: Record<string, [valor: number, pagina: number]> = {
   cortica: [0.045, 17], 'reboco-armado': [1.8, 17], ceramico: [1.3, 17], reboco: [1.3, 21], argamassa: [1.3, 21], 'betao-armado': [2, 21], xps: [0.037, 21], betonilha: [1.3, 25],
 }
-/** W/(m·K) e página do catálogo espanhol, para o que o Guia SCE não traz. Com intervalo, conta o valor mais alto, que isola menos; o terceiro número é o mais baixo. */
-const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number, desde?: number]> = {
-  'betao-limpeza': [2, 5, 1.65], 'betao-leve': [1.35, 5, 1.15], 'aco-estrutural': [50, 3], 'madeira-lamelada': [0.15, 4], 'bloco-betao': [1.18, 7], 'bloco-leve': [0.45, 7],
-  eps: [0.039, 9, 0.029], pir: [0.03, 9, 0.027], 'la-mineral': [0.05, 9, 0.031], 'fibra-madeira': [0.07, 4],
-  'barreira-vapor': [0.33, 10], 'membrana-betuminosa': [0.23, 11], 'membrana-pvc': [0.17, 10], 'gesso-cartonado': [0.25, 8], telha: [1, 12],
-  madeira: [0.15, 4], contraplacado: [0.15, 4], osb: [0.13, 4], mdf: [0.2, 4, 0.18],
-  aco: [50, 3], aluminio: [230, 3], zinco: [110, 3], 'aco-inox': [17, 3], poliamida: [0.3, 10], pvc: [0.17, 10], epdm: [0.25, 11], vidro: [1, 13], silicone: [0.5, 11],
-}
-/** W/(m·K), página do ITE 50 (quadro I.2) e o que lá está escrito, para o que nenhuma das outras traz. */
+/** W/(m·K) e página do catálogo espanhol: só o que nem o Guia SCE nem o ITE 50 dão. Os blocos têm no ITE 50 a resistência por espessura; isto serve às outras espessuras. */
+const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number]> = { 'bloco-betao': [1.18, 7], 'bloco-leve': [0.45, 7], telha: [1, 12] }
+/** W/(m·K), página do ITE 50 e o que lá está escrito. Com intervalo, conta o valor mais alto, que isola menos. */
 const CONDUTIBILIDADES_ITE: Record<string, [valor: number, pagina: string, nota: string]> = {
+  eps: [0.042, 'I.3', '13 a 15 kg/m³; de 0,055 a 0,037 conforme a densidade'], pir: [0.04, 'I.3', 'em placas'], 'la-mineral': [0.045, 'I.3', 'lã de rocha ou de vidro, de 0,040 a 0,045: conta o mais alto'],
+  'betao-limpeza': [2, 'I.5', 'betão normal, de 1,65 a 2: conta o mais alto'], 'betao-leve': [1.05, 'I.5', 'betão estrutural de argila expandida, de 0,85 a 1,05: conta o mais alto'],
+  'gesso-cartonado': [0.25, 'I.7', 'placas de gesso cartonado'], madeira: [0.15, 'I.7', 'resinosas semidensas, 435 a 520 kg/m³'], 'madeira-lamelada': [0.15, 'I.7', 'resinosas semidensas, 435 a 520 kg/m³'], contraplacado: [0.17, 'I.7', '700 kg/m³; com 500 kg/m³ é 0,13'],
+  'fibra-madeira': [0.07, 'I.8', '250 kg/m³'], osb: [0.13, 'I.8', 'até 650 kg/m³'], mdf: [0.18, 'I.8', '800 kg/m³'], 'barreira-vapor': [0.33, 'I.8', 'polietileno de baixa densidade'], poliamida: [0.3, 'I.8', 'com 25% de fibra de vidro'], pvc: [0.17, 'I.8', 'cloreto de polivinilo'],
+  'membrana-betuminosa': [0.23, 'I.9', 'membranas impregnadas com betume'], 'membrana-pvc': [0.14, 'I.9', 'PVC flexível'], epdm: [0.25, 'I.9', 'EPDM'], silicone: [0.5, 'I.9', 'mástique de silicone'],
+  'aco-estrutural': [50, 'I.9', 'aço'], aco: [50, 'I.9', 'aço'], 'aco-inox': [17, 'I.9', 'aço inoxidável'], aluminio: [230, 'I.9', 'alumínio'], zinco: [110, 'I.9', 'zinco'], vidro: [1, 'I.10', 'sódico-calcário'],
   brita: [2, 'I.9', 'areia, gravilha, seixo, brita'], areia: [2, 'I.9', 'areia, gravilha, seixo, brita'], fibrocimento: [0.46, 'I.7', 'fibras celulósicas, 1400 a 1800 kg/m³'],
   'clt-leve': [0.13, 'I.7', 'resinosas leves, até 435 kg/m³'], clt: [0.15, 'I.7', 'resinosas semidensas, 435 a 520 kg/m³'], 'clt-denso': [0.18, 'I.7', 'resinosas densas, 520 a 610 kg/m³'],
   geotextil: [0.22, 'I.8', 'polipropileno compacto, à falta do valor do geotêxtil'],
@@ -78,7 +78,7 @@ const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number]> = {
 const comPagina = (id: string): Pick<Material['propriedades'], 'condutibilidade' | 'difusao'> => {
   const l = CONDUTIBILIDADES[id], c = CONDUTIBILIDADES_CTE[id], i = CONDUTIBILIDADES_ITE[id], d = DIFUSAO[id]
   return {
-    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]) + (c[2] ? INTERVALO(c[2], c[0]) : ''), revisao: REVISAO_CARBONO } } : i ? { condutibilidade: { valor: i[0], fonte: `${ITE50('I.2', i[1])} (${i[2]})`, revisao: REVISAO_CARBONO } } : {}),
+    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]), revisao: REVISAO_CARBONO } } : i ? { condutibilidade: { valor: i[0], fonte: `${ITE50(i[1] === 'I.3' ? 'I.1' : 'I.2', i[1])} (${i[2]})`, revisao: REVISAO_CARBONO } } : {}),
     ...(d ? { difusao: { valor: d[0], fonte: CTE_MATERIAIS(d[1]), revisao: REVISAO_CARBONO, ...(d[2] ? { ate: d[2] } : {}) } } : {}),
   }
 }
@@ -94,8 +94,13 @@ const RESISTENCIAS_ITE: Record<string, [espessura: number, valor: number][]> = {
   'bloco-betao': doITE([[100, 110], [150], [190, 200, 220], [240, 250], [300]], [0.16, 0.2, 0.3, 0.33, 0.37]), 'bloco-leve': doITE([[100, 110], [150], [190, 200, 220], [240, 250], [300]], [0.27, 0.31, 0.49, 0.54, 0.59]),
 }
 const resistenciasDe = (id: string): Resistencia[] => {
-  const l: Resistencia[] = [...(RESISTENCIAS[id] ?? []).map(([espessura, valor, p]) => ({ espessura, valor, fonte: GUIA(p), revisao: REVISAO })), ...(id === 'tijolo-macico' ? MACICO.map(([espessura, valor]) => ({ espessura, valor, fonte: CTE_MATERIAIS(14), revisao: REVISAO_CARBONO })) : [])]
-  return [...l, ...(RESISTENCIAS_ITE[id] ?? []).filter(([e]) => !l.some((r) => r.espessura === e)).map(([espessura, valor]) => ({ espessura, valor, fonte: ITE50('I.5', 'I.12'), revisao: REVISAO_CARBONO }))].sort((a, b) => a.espessura - b.espessura)
+  // Na mesma espessura manda o Guia SCE, depois o ITE 50 e só no fim o catálogo espanhol
+  const l: Resistencia[] = [
+    ...(RESISTENCIAS[id] ?? []).map(([espessura, valor, p]) => ({ espessura, valor, fonte: GUIA(p), revisao: REVISAO })),
+    ...(RESISTENCIAS_ITE[id] ?? []).map(([espessura, valor]) => ({ espessura, valor, fonte: ITE50('I.5', 'I.12'), revisao: REVISAO_CARBONO })),
+    ...(id === 'tijolo-macico' ? MACICO.map(([espessura, valor]) => ({ espessura, valor, fonte: CTE_MATERIAIS(14), revisao: REVISAO_CARBONO })) : []),
+  ]
+  return l.filter((r, i) => l.findIndex((o) => o.espessura === r.espessura) === i).sort((a, b) => a.espessura - b.espessura)
 }
 /** Produtos à venda em Portugal, com os valores que o fabricante publica. */
 const daFicha = (valor: number, fonte: string): Propriedade => ({ valor, fonte, revisao: REVISAO_CARBONO })
