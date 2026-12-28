@@ -30,11 +30,11 @@ function cartao(id: Exemplo, t: Textos, ano: number, obra: string | null): strin
 
 export function corpoEntrada(t: Textos, ano: number, obra: Record<Exemplo, string | null>): string {
   const x = t.entrada, lista = (l: string[]) => `<ul>${l.map((s) => `<li>${seguro(s)}</li>`).join('')}</ul>`
-  return `<header><b>${t.contas.app}</b><nav aria-label="${x.menu}"><a href="#exemplos">${x.verExemplosCurto}</a><a href="./contas/">${x.contas}</a><a class="botao principal computador" href="./app/">${x.abrir}</a></nav></header>
+  return `<header><b>${t.contas.app}</b><nav aria-label="${x.menu}"><a href="#exemplos">${x.verExemplosCurto}</a><a href="./contas/">${x.contas}</a><a href="./opiniao/">${t.opiniao.menu}</a><a class="botao principal computador" href="./app/">${x.abrir}</a></nav></header>
 <main><div class="abertura"><div><h1>${seguro(x.titulo)}</h1><p>${seguro(x.resumo)}</p>
 <p class="ligacoes"><a class="botao principal computador" href="./app/">${x.abrir}</a><a class="botao" href="#exemplos">${x.verExemplos}</a></p><p class="nota computador">${seguro(x.gratuita)}</p><p class="nota telemovel">${seguro(x.noTelemovel)}</p></div>
 <div class="desenho" aria-hidden="true">${desenho(criarExemplo('parede', t))}</div></div>
 <section id="exemplos" aria-labelledby="titulo-exemplos"><h2 id="titulo-exemplos">${seguro(x.tresExemplos)}</h2><p class="nota">${seguro(x.zonaCorrente)}</p><ul class="exemplos">${EXEMPLOS.map((e) => cartao(e, t, ano, obra[e])).join('')}</ul></section>
 <div class="dois"><section aria-labelledby="faz"><h2 id="faz">${x.faz}</h2>${lista(x.fazLista)}</section><section aria-labelledby="nao-faz"><h2 id="nao-faz">${x.naoFaz}</h2>${lista(x.naoFazLista)}</section></div></main>
-<footer><a href="./contas/">${x.comoContas}</a><a href="https://github.com/ncorticos/detalhes-construtivos" rel="noopener noreferrer">${x.codigo}</a></footer>`
+<footer><a href="./contas/">${x.comoContas}</a><a href="./opiniao/">${t.opiniao.dar}</a><a href="https://github.com/ncorticos/detalhes-construtivos" rel="noopener noreferrer">${x.codigo}</a></footer>`
 }

@@ -1,0 +1,4 @@
+.nota { font-size: 14px; color: #4c585c; } fieldset { border: 0; margin: 26px 0 0; padding: 0; } legend, .pergunta { display: block; padding: 0; margin: 26px 0 6px; font-weight: 600; } legend { margin-top: 0; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 0 24px; } .opcoes label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; } input[type=radio] { width: 20px; height: 20px; margin: 0; accent-color: #1d5fd1; }
+textarea { display: block; width: 100%; padding: 10px 12px; border: 1px solid #7d8c92; border-radius: 6px; font: inherit; color: inherit; resize: vertical; } [hidden] { display: none; }
+button { min-height: 44px; margin: 26px 0 12px; padding: 0 18px; border: 0; border-radius: 6px; background: #1d5fd1; color: #fff; font: inherit; cursor: pointer; } button:hover { background: #174ca8; } #estado { font-weight: 600; min-height: 1.5em; }

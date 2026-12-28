@@ -130,6 +130,19 @@ export const pt = {
     naoFaz: 'O que não faz', naoFazLista: ['Não calcula pontes térmicas, condensações nem estruturas.', 'Não substitui o projeto nem a verificação regulamentar.', 'Não inventa valores: os que faltam aparecem como «por preencher».', 'Não se desenha no telemóvel: aí só se consulta.'],
     comoContas: 'Como se fazem as contas', codigo: 'Código no GitHub',
   },
+  opiniao: {
+    menu: 'Opinião', dar: 'Dar opinião', titulo: 'A tua opinião', exemplos: 'Ver exemplos', assunto: 'Opinião sobre a app Detalhes construtivos',
+    intro: 'Experimenta a app durante 15 minutos, num computador: abre o exemplo da parede, muda o isolamento para 120 mm, exporta o PDF e abre o detalhe no telemóvel. Depois responde.',
+    dados: 'Usa o exemplo, sem dados de clientes nem de projetos teus.',
+    perguntas: [
+      { id: 'ajuda', texto: 'Conseguiste fazer tudo sem ajuda?', opcoes: ['Sim', 'Quase tudo', 'Não'] },
+      { id: 'parou', texto: 'Onde paraste ou hesitaste?', opcoes: null },
+      { id: 'falta', texto: 'O que falta para a usares num projeto teu?', opcoes: null },
+      { id: 'confia', texto: 'Confias nos valores que a app mostra?', opcoes: ['Sim', 'Só depois de os conferir', 'Não'] },
+    ],
+    copiar: 'Copiar respostas', nada: 'Nada é enviado por esta página. Cola as respostas na mensagem a quem te mandou a ligação.', semResposta: '(sem resposta)', respostas: 'Respostas para copiar',
+    copiado: 'Respostas copiadas. Cola-as na mensagem.', naoCopiou: 'O browser não deixou copiar. Copia o texto daqui:', vazio: 'Responde pelo menos a uma pergunta.',
+  },
   contas: {
     app: 'Detalhes construtivos', abrir: 'Abrir a app', titulo: 'Contas conferidas', indice: 'Contas desta página',
     intro: ['Estas contas foram feitas à parte e comparadas com a app. O valor «na app» é calculado agora, pelas mesmas funções que fazem os relatórios. Os mesmos casos são testados antes de cada publicação.', 'As parcelas aparecem arredondadas, mas o total soma os valores completos.'],
