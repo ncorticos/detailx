@@ -49,7 +49,7 @@ export function todasEscolhas(l: TipoLigacao): Escolha[] {
   return r
 }
 /** Escolhas acrescentadas depois da primeira versão, com o valor que os ficheiros antigos desenhavam. */
-export const ANTES: Escolha = { bloco: 'simples', pilar: 'face', sitio: 'peitoril', revestimento: 'chapa', desvao: 'sem', platibanda: 'volta' }
+export const ANTES: Escolha = { bloco: 'simples', pilar: 'face', sitio: 'peitoril', caixilho: 'contacto', revestimento: 'chapa', desvao: 'sem', platibanda: 'volta' }
 /** As construções de cada ficha do catálogo do Itecons, com as medidas de partida. */
 export function situacoesDe(l: TipoLigacao): { escolha: Escolha; ficha: number }[] {
   const r = new Map<string, { escolha: Escolha; ficha: number }>()

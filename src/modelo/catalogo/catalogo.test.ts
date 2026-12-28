@@ -46,7 +46,7 @@ describe('situações do Itecons', () => {
       fachadaVaranda: [173, 174, 175, 176, 178, 179, 180, 181, 183, 184, 185, 186, 187, 188, 211, 213, 215, 217, 219, 221, 494, 497], varandaInterior: [226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 604], varandaNaoUtil: [163, 165, 167, 168, 169, 170, 171, 438, 456],
       cobertura: [280, 282, 285, 287, 290, 291, 294, 357, 359, 361, 363, 365, 367, 369, 371, 501, 503, 580, 610], coberturaPlatibanda: [256, 258, 261, 263, 265, 268, 270, 272, 274, 276, 373, 375, 377, 379, 381, 517, 519, 578],
       coberturaContinua: [299, 300, 301, 302, 306, 307, 313, 315, 317, 319, 321, 323, 325, 327, 329, 331, 333, 335, 337, 339, 341, 343, 345, 347, 349, 351, 353, 355, 512, 514],
-      vao: [386, 388, 390, 392, 393, 465, 588, 612], caixaEstore: [426, 428, 468, 470, 533, 590], soleira: [433, 449, 452] })
+      vao: [386, 388, 390, 392, 393, 465, 588, 612], caixaEstore: [426, 428, 468, 470, 533, 546, 590], soleira: [433, 449, 452] })
     for (const l of ligacoes) expect(f[l.id], l.id).toHaveLength(l.situacoes)
   })
   it('uma escolha impossível passa à mais próxima, e a que já serve não muda', () => {
@@ -135,7 +135,7 @@ describe('usar e trocar uma situação', () => {
     s().alterarLayer('cotas', { bloqueado: true }); const d = s().doc; s().trocarSituacao(antes.escolha); expect(s().doc).toBe(d); expect(s().aviso).toBe(t.selecao.modelo.bloqueado)
   })
   it('um ficheiro anterior às escolhas novas abre com o desenho que tinha', () => {
-    for (const [id, e, falta] of [['cunhal', { parede: 'termico', pilar: 'face' }, ['bloco', 'pilar']], ['vao', {}, ['sitio']], ['cobertura', { parede: 'painel', revestimento: 'chapa' }, ['revestimento']], ['cobertura', { parede: 'aco' }, ['desvao']], ['coberturaPlatibanda', { parede: 'aco' }, ['platibanda']], ['intermedio', { parede: 'termico' }, ['bloco']], ['caixaEstore', { parede: 'termico', bloco: 'simples' }, ['bloco']]] as [string, Escolha, string[]][]) {
+    for (const [id, e, falta] of [['cunhal', { parede: 'termico', pilar: 'face' }, ['bloco', 'pilar']], ['vao', {}, ['sitio']], ['vao', { parede: 'aco', caixilho: 'contacto' }, ['sitio', 'caixilho']], ['cobertura', { parede: 'painel', revestimento: 'chapa' }, ['revestimento']], ['cobertura', { parede: 'aco' }, ['desvao']], ['coberturaPlatibanda', { parede: 'aco' }, ['platibanda']], ['intermedio', { parede: 'termico' }, ['bloco']], ['caixaEstore', { parede: 'termico', bloco: 'simples' }, ['bloco']]] as [string, Escolha, string[]][]) {
       const projeto = projetoDe(criar(id, e)), antigo = JSON.parse(escreverProjeto(projeto), (k, v) => (k === 'escolha' ? Object.fromEntries(Object.entries(v).filter(([x]) => !falta.includes(x))) : v))
       expect(lerProjeto(JSON.stringify(antigo)), id).toEqual({ projeto })
     }

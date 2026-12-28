@@ -63,7 +63,7 @@ const vao: TipoLigacao = {
   id: 'vao', grupo: 'vaos', pagina: 15, situacoes: 8,
   eixos: (e) => {
     const p: Eixo = ['parede', ['exterior', 'interior', 'dupla', 'painel', 'aco']], s: Eixo = ['sitio', ['peitoril', 'ombreira']]
-    if (e.parede === 'aco') return [p, s]
+    if (e.parede === 'aco') return [p, s, ['caixilho', e.sitio === 'ombreira' ? ['contacto'] : ['afastado', 'contacto']]]
     if (e.parede === 'painel') return [p, ['painel', ['madeira', 'cortica', 'lamelada']], s]
     return [p, s, ['caixilho', ['afastado', 'contacto']], isolamentoDe(e)]
   },
@@ -81,47 +81,48 @@ const vao: TipoLigacao = {
     if (e.sitio === 'ombreira') return desenharOmbreira(e, t)
     const a = fachada(e), { c, f, k, n, W, x1, x2 } = a, painel = e.parede === 'painel', aco = e.parede === 'aco', leve = painel || aco, base = -260, toca = e.caixilho === 'contacto', dentro = e.parede === 'interior', dupla = e.parede === 'dupla'
     // Altura do aro e do peitoril interior, e onde começa o caixilho
-    const Y = leve ? 45 : 70, B = 45, xf = painel ? Math.round((W - ARO) / 2) : aco ? f[1][0] + 20 : dupla ? f[3][0] - 10 : x1 + (dentro ? 40 : 30), q = xf + ARO, ate = dentro ? x2 : f[n][0]
+    const inteiro = aco && !toca, Y = inteiro ? 30 : leve ? 45 : 70, B = 45, xf = painel ? Math.round((W - ARO) / 2) : inteiro ? f[3][0] + 20 : aco ? f[1][0] + 20 : dupla ? f[3][0] - 10 : x1 + (dentro ? 40 : 30), q = xf + ARO, ate = dentro ? x2 : f[n][0]
     const cx = caixilho(painel ? 'madeira' : aco ? 'pvc' : 'aluminio', xf, Y, 1, 230), b = (x: number) => 40 - (xf - x) * 0.05, X = -50, tampo = painel ? 'mdf' : 'madeira'
-    const sobe = (j: number) => (painel ? 0 : aco ? (j < 2 || j === n ? 45 : j === 3 ? -2 : 0) : j < k ? 30 : (dentro && j >= n - 1) || j === n ? B : dupla && toca && j === 3 ? Y : 0)
-    const enchimento = painel ? [ret(MADEIRA, 0, 0, W, 45)] : aco ? [ret('aco', f[3][0], -2, f[3][1], 0), ret('eps', f[2][0], 0, f[n][0], 45)]
+    const sobe = (j: number) => (painel ? 0 : inteiro ? (j === 3 ? -2 : 0) : aco ? (j < 2 || j === n ? 45 : j === 3 ? -2 : 0) : j < k ? 30 : (dentro && j >= n - 1) || j === n ? B : dupla && toca && j === 3 ? Y : 0)
+    const enchimento = painel ? [ret(MADEIRA, 0, 0, W, 45)] : aco ? [ret('aco', f[3][0], -2, f[3][1], 0), ...(inteiro ? [] : [ret('eps', f[2][0], 0, f[n][0], 45)])]
       : dentro && toca ? [ret('argamassa', x1, 0, x2, 15), ret('argamassa', x1, 15, xf, 30), ret('xps', xf, 15, q, Y), ret('xps', q, 15, x2, B)]
         : dupla && toca ? [ret('argamassa', x1, 0, xf, 30), ret('argamassa', xf, 0, f[3][0], Y), ret('argamassa', q, 0, ate, B)]
           : [ret(toca ? 'xps' : 'argamassa', x1, 0, xf, 30), ret(toca ? 'xps' : 'argamassa', xf, 0, q, Y), ret('argamassa', q, 0, ate, B)]
-    const peitoril = leve ? [area('aluminio', [[-30, 25], [-28, 25], [-28, 47], [xf, 53], [xf, 55], [-30, 49]])] : [
+    // No aço leve sem contacto, uma só pedra atravessa a parede por baixo do caixilho
+    const peitoril = inteiro ? [area('pedra-natural', [[X, 0], [X + 20, 0], [X + 20, 10], [X + 30, 10], [X + 30, 0], [W + 30, 0], [W + 30, 30], [xf, 30], [X, 26]]), ret('silicone', xf - 6, Y, xf, Y + 6)] : leve ? [area('aluminio', [[-30, 25], [-28, 25], [-28, 47], [xf, 53], [xf, 55], [-30, 49]])] : [
       area('argamassa', [[0, 30], [xf, 30], [xf, 40], [0, b(0)]]),
       // Pingadeira de 10 × 10 mm, a 20 mm da extremidade
       area('pedra-natural', [[X, b(X)], [X + 20, b(X + 20)], [X + 20, b(X + 20) + 10], [X + 30, b(X + 30) + 10], [X + 30, b(X + 30)], [xf, 40], [xf, Y], [X, b(X) + 30]]), ret('silicone', xf - 6, Y, xf, Y + 6),
     ]
     const L = -135, R = W + 130, pecas = [
-      ...muro('Fachada', a, () => base, sobe), ...enchimento, ...peitoril, ret(tampo, q, B, W + 30, Y + (leve ? 20 : 0)), ...cx.pecas,
+      ...muro('Fachada', a, () => base, sobe), ...enchimento, ...peitoril, ...(inteiro ? [] : [ret(tampo, q, B, W + 30, Y + (leve ? 20 : 0))]), ...cx.pecas,
       rotura([0, base], [W, base]), ...cotasFachada(c, base, -1), texto(t.modelos.textos.exterior, -190, 270), texto(t.modelos.textos.interior, W + 30, 270),
     ]
     const desenho = juntar('vao', 5, pecas, c, -50, [
-      ...cx.pontos.slice().reverse().map(([m, x, y], i): Etiqueta => [m, x, y, L, Y + 155 - i * 42]), ...(leve ? [] : [['silicone', xf - 3, Y + 3, L, Y + 29] as Etiqueta]), ['vidro', cx.vidro[0], cx.vidro[1], cx.vidro[0] + 110, cx.vidro[1]],
-      ...(leve ? [['aluminio', -29, 35, L, 35] as Etiqueta] : [['pedra-natural', X + 45, b(X + 45) + 12, L, 40] as Etiqueta]), [tampo, W + 10, B + 8, R, Y + 35], ...(toca && !leve && !dupla ? [['xps', xf + 55, 25, R, 57] as Etiqueta] : []), ...(leve ? [] : [['argamassa', q + 12, 7.5, R, 7.5] as Etiqueta]), ...(painel ? [[MADEIRA, W - 25, 22, R, 22] as Etiqueta] : []), ...(aco ? [['aco', f[3][0] + 100, -1, R, 0] as Etiqueta] : []),
+      ...cx.pontos.slice().reverse().map(([m, x, y], i): Etiqueta => [m, x, y, L, Y + 155 - i * 42]), ...(leve && !inteiro ? [] : [['silicone', xf - 3, Y + 3, L, Y + 29] as Etiqueta]), ['vidro', cx.vidro[0], cx.vidro[1], cx.vidro[0] + 110, cx.vidro[1]],
+      ...(inteiro ? [['pedra-natural', -10, 15, L, 15] as Etiqueta] : leve ? [['aluminio', -29, 35, L, 35] as Etiqueta] : [['pedra-natural', X + 45, b(X + 45) + 12, L, 40] as Etiqueta]), ...(inteiro ? [] : [[tampo, W + 10, B + 8, R, Y + 35] as Etiqueta]), ...(toca && !leve && !dupla ? [['xps', xf + 55, 25, R, 57] as Etiqueta] : []), ...(leve ? [] : [['argamassa', q + 12, 7.5, R, 7.5] as Etiqueta]), ...(painel ? [[MADEIRA, W - 25, 22, R, 22] as Etiqueta] : []), ...(aco ? [['aco', f[3][0] + 100, -1, R, 0] as Etiqueta] : []),
     ], t)
     const { bom } = vao.explicar(e)
     return { desenho, marca: { zona: retangulo(-58, -20, W + 38, Y + 62), setas: bom ? [[[W + 85, -20], [-75, Y + 25]]] : [[[W + 85, -25], [q - 10, 15]], [[xf + 10, 15], [-90, 15]]], corrente: -200, largura: W } }
   },
   explicar: (e) => {
-    if (e.parede === 'aco') return { chave: 'vaoAco', bom: true }
+    if (e.parede === 'aco') return e.caixilho === 'afastado' ? { chave: 'vaoAcoPedra', bom: false } : { chave: 'vaoAco', bom: true }
     if (e.parede === 'painel') return { chave: 'vaoMadeira', bom: true }
     if (e.caixilho === 'contacto') return { chave: 'vaoContacto', bom: true }
     return { chave: e.parede === 'interior' ? 'vaoDentro' : e.parede === 'dupla' ? 'vaoDupla' : 'vaoFora', bom: false }
   },
-  par: (e) => (['painel', 'aco'].includes(e.parede!) ? null : [{ ...e, caixilho: 'afastado' }, { ...e, caixilho: 'contacto' }]),
+  par: (e) => (e.parede === 'painel' || (e.parede === 'aco' && e.sitio === 'ombreira') ? null : [{ ...e, caixilho: 'afastado' }, { ...e, caixilho: 'contacto' }]),
 }
 
 // Caixa de estore por cima do vão
 
 const caixaEstore: TipoLigacao = {
-  id: 'caixaEstore', grupo: 'vaos', pagina: 17, situacoes: 6,
+  id: 'caixaEstore', grupo: 'vaos', pagina: 17, situacoes: 7,
   eixos: (e) => {
-    const p: Eixo = ['parede', ['exterior', 'interior', 'termico', 'aco']]
-    return e.parede === 'termico' ? [p, ['bloco', ['isolado', 'simples']]] : e.parede === 'aco' ? [p] : [p, ['estore', ['lado', 'volta']], isolamentoDe(e)]
+    const p: Eixo = ['parede', ['exterior', 'interior', 'dupla', 'termico', 'aco']]
+    return e.parede === 'termico' ? [p, ['bloco', ['isolado', 'simples']]] : e.parede === 'aco' ? [p] : e.parede === 'dupla' ? [p, isolamentoDe(e)] : [p, ['estore', ['lado', 'volta']], isolamentoDe(e)]
   },
-  ficha: (e) => (e.parede === 'termico' ? (e.bloco === 'isolado' ? 533 : null) : e.parede === 'aco' ? 590 : e.parede === 'interior' ? (e.estore === 'volta' ? 428 : 426) : e.estore === 'volta' ? 470 : 468),
+  ficha: (e) => (e.parede === 'termico' ? (e.bloco === 'isolado' ? 533 : null) : e.parede === 'aco' ? 590 : e.parede === 'dupla' ? 546 : e.parede === 'interior' ? (e.estore === 'volta' ? 428 : 426) : e.estore === 'volta' ? 470 : 468),
   desenhar: (e, t) => {
     const a = fachada(e), { c, f, k, n, W, x1, x2 } = a, topo = 400, H = -270, fora = e.parede === 'exterior', dentro = e.parede === 'interior', aco = e.parede === 'aco', volta = e.estore === 'volta', FORRO = 60
     // Casca da caixa: material, espessura, faces e topo
@@ -146,6 +147,8 @@ const caixaEstore: TipoLigacao = {
   explicar: (e) => {
     if (e.parede === 'aco') return { chave: 'estoreAco', bom: false }
     if (e.parede === 'termico') return { chave: 'estoreBloco', bom: false }
+    // A ficha 546 existe, mas o menu do catálogo não a mostra
+    if (e.parede === 'dupla') return { chave: 'estoreDupla', bom: false }
     return e.estore === 'volta' ? { chave: 'estoreVolta', bom: true } : { chave: e.parede === 'interior' ? 'estoreTampa' : 'estoreTopo', bom: false }
   },
   par: (e) => (e.estore ? [{ ...e, estore: 'lado' }, { ...e, estore: 'volta' }] : null),
