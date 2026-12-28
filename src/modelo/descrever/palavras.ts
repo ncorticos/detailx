@@ -10,7 +10,7 @@ export const VENTILADA = /(fachadas?|paredes?)( (exterior(es)?|em|de|com))*( (pe
 /** Remates da fachada ventilada, quando a frase fala dela. */
 export const REMATES: [NomeModelo[], RegExp][] = [
   [['ventiladaTopo'], /platibandas?|topo(?! da laje)|coroamento|capeamento|rufo|coberturas?/g], [['ventiladaArranque'], /arranque|embasamento|fundac(ao|oes)|sapatas?|terreno|(pavimento|chao|piso) terreo/g],
-  [['ventiladaPeitoril'], /peitor(il|is)/g], [['ventiladaPadieira'], /padieiras?|vergas?/g], [['ventiladaPeitoril', 'ventiladaPadieira'], /janelas?|vaos?|caixilh(o|os|aria|arias)/g],
+  [['ventiladaPeitoril'], /peitor(il|is)/g], [['ventiladaPadieira'], /padieiras?|vergas?/g], [['ventiladaOmbreira'], /ombreiras?/g], [['ventiladaPeitoril', 'ventiladaPadieira', 'ventiladaOmbreira'], /janelas?|vaos?|caixilh(o|os|aria|arias)/g],
 ]
 /** Palavras que identificam o pormenor. «parede» só decide quando não há outra mais específica. */
 export const MODELOS: [NomeModelo, RegExp][] = [

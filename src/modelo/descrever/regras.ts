@@ -83,7 +83,7 @@ export function lerFachada(frase: string, limites: Limites): Interpretacao {
 
 function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeModelo; t: Trecho | null }, seguintePrimeiro: boolean, limitesDe: Limites = limitesDoModelo): Interpretacao {
   // Os remates da fachada ventilada leem-se como o pormenor corrente a que se parecem
-  const { id } = qual, como: NomeModelo = id === 'ventiladaTopo' ? 'cobertura' : id === 'ventiladaArranque' ? 'fundacao' : id === 'ventiladaPeitoril' || id === 'ventiladaPadieira' ? 'caixilho' : id
+  const { id } = qual, como: NomeModelo = id === 'ventiladaTopo' ? 'cobertura' : id === 'ventiladaArranque' ? 'fundacao' : id === 'ventiladaPeitoril' || id === 'ventiladaPadieira' || id === 'ventiladaOmbreira' ? 'caixilho' : id
   const i: Interpretacao = { modelo: { valor: id, origem: qual.t ? { tipo: 'frase', trecho: trecho(qual.t) } : { tipo: 'escolha' } }, medidas: {}, materiais: {}, perguntas: [], faltas: [], porVerificar: [], semUso: [] }
 
   const mencoes = mencoesEm(s).filter((m) => (m.palavra !== 'corteTermico' || id === 'varanda') && (m.palavra !== 'caixaAr' || id.startsWith('ventilada')))

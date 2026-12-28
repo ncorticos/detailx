@@ -14,7 +14,7 @@ const perfurado = (d: number, e: number, y: number) => { const p = (e - d) / 8; 
 /** Chapa dobrada, inclinada, com uma aba à frente da placa. `y` dá a face de baixo. */
 const chapa = (x1: number, x2: number, y: (x: number) => number, aba: number, abaDentro?: number) => area('aluminio', [
   [x1, aba], [x1 + CHAPA, aba], [x1 + CHAPA, y(x1 + CHAPA)], ...(abaDentro === undefined ? [[x2, y(x2)] as [number, number]] : [[x2 - CHAPA, y(x2 - CHAPA)], [x2 - CHAPA, abaDentro], [x2, abaDentro]] as [number, number][]), [x2, y(x2) + CHAPA], [x1, y(x1) + CHAPA]])
-/** Aro e folha do modelo de caixilharia. `s` = 1 no peitoril e -1 na padieira, onde ficam ao contrário. */
+/** Aro e folha do modelo de caixilharia. `s` = 1 no peitoril e -1 na padieira e na ombreira, onde ficam ao contrário. */
 const caixilho = (s: 1 | -1, fim: number): Objeto[] => {
   const r = (m: string, x1: number, y1: number, x2: number, y2: number) => (s === 1 ? ret(m, x1, y1, x2, y2) : ret(m, x1, -y2, x2, -y1))
   return [
@@ -105,5 +105,22 @@ export function modeloVentiladaPadieira(v: { isolamento: number; caixaAr: number
     texto(t.textos.exterior, f - 110, -270), texto(t.textos.interior, a, -220),
     etiqueta(m, 270, ESQ, 270), etiqueta(e / 2, 200, ESQ, 200), etiqueta(e * 0.6, y(e * 0.6) - 1.5, -165, -140), etiqueta(-4, -67, -110, -185), etiqueta(15, -94.5, -110, -230), etiqueta(35, -81.5, -110, -275),
     etiqueta(50, -270, 170, -270), etiqueta(35, -20, 150, -110), etiqueta(a / 2, 100, a / 2, 165), etiqueta(a / 2, 265, i + 105, 265), etiqueta(i - 7, -5, i + 60, -60),
+  ])
+}
+
+/** Ombreira, em planta: aqui a caixa de ar fecha-se e o ar segue na vertical, ao lado da janela. y = 0 na face do tijolo virada para o vão. */
+export function modeloVentiladaOmbreira(v: { isolamento: number; caixaAr: number; alvenaria: number }, t: T) {
+  const { e, d, f, m } = faces(v.isolamento, v.caixaAr), a = v.alvenaria, i = a + 15, TOPO = 330, fim = -330, ESQ = f - 60, B = -60
+  return montar(t.lista.ventiladaOmbreira.nome, 5, [
+    parede('Parede exterior', 0, 0, TOPO, [['tijolo', a], ['reboco', 15]]), ret('reboco', 70, -15, i, 0),
+    parede('Placa', f, B - CHAPA, TOPO, [['pedra-natural', PEDRA]]), parede('Isolamento', e, B, TOPO, [['la-mineral', v.isolamento]]),
+    // Chapa que forra a ombreira e fecha a caixa de ar, com uma aba por trás da placa
+    ret('xps', 0, -40, 70, 0), area('aluminio', [[d, B - CHAPA], [0, B - CHAPA], [0, B], [d + CHAPA, B], [d + CHAPA, B + 40], [d, B + 40]]),
+    ...caixilho(-1, -fim), ret('silicone', -7, B - CHAPA - 7, 0, B - CHAPA),
+    rotura([f, TOPO], [i, TOPO]), rotura([25, fim], [53, fim]),
+    ...cotasH(TOPO + 60, TOPO, [f, d, e, 0, a, i]),
+    texto(t.textos.exterior, f - 110, -270), texto(t.textos.interior, a, -220),
+    etiqueta(m, 270, ESQ, 270), etiqueta(e / 2, 200, ESQ, 200), etiqueta(e * 0.6, B - 1.5, -165, -140), etiqueta(-4, -67, -110, -185), etiqueta(15, -94.5, -110, -230), etiqueta(35, -81.5, -110, -275),
+    etiqueta(50, -270, 170, -270), etiqueta(35, -20, 150, -110), etiqueta(a / 2, 200, i + 105, 200), etiqueta(i - 7, -5, i + 60, -60),
   ])
 }

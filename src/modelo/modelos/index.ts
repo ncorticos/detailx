@@ -9,7 +9,7 @@ import { modeloParede } from './parede'
 import { modeloParedeBloco, modeloParedeNaoUtil } from './paredeBloco'
 import type { Desenhado } from './pecasModelo'
 import { modeloVentilada } from './ventilada'
-import { modeloVentiladaArranque, modeloVentiladaPadieira, modeloVentiladaPeitoril, modeloVentiladaTopo } from './ventiladaRemates'
+import { modeloVentiladaArranque, modeloVentiladaOmbreira, modeloVentiladaPadieira, modeloVentiladaPeitoril, modeloVentiladaTopo } from './ventiladaRemates'
 import { modeloEstore, modeloPavimento, modeloPilar, modeloPlatibanda, modeloVaranda, modeloViga } from './pontesTermicas'
 
 export type NomeModelo = keyof Textos['modelos']['lista']
@@ -33,7 +33,7 @@ const PARTES: Record<NomeModelo, Parte[]> = {
   cobertura: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   caixilho: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }],
   fundacao: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
-  ventilada: DA_VENTILADA, ventiladaArranque: DA_VENTILADA, ventiladaTopo: DA_VENTILADA, ventiladaPeitoril: DA_VENTILADA, ventiladaPadieira: DA_VENTILADA,
+  ventilada: DA_VENTILADA, ventiladaArranque: DA_VENTILADA, ventiladaTopo: DA_VENTILADA, ventiladaPeitoril: DA_VENTILADA, ventiladaPadieira: DA_VENTILADA, ventiladaOmbreira: DA_VENTILADA,
   paredeBloco: [{ id: 'isolamento', inicial: 'xps', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'bloco-termico', opcoes: ['bloco-termico', 'bloco-termoacustico', 'tijolo-termico', 'bloco-leve', 'tijolo'] }],
   paredeNaoUtil: [{ id: 'isolamento', inicial: 'la-mineral', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   banho: [{ id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
@@ -45,7 +45,7 @@ const deitada = (y: number): [de: Ponto, ate: Ponto] => [{ x: 10, y }, { x: 100,
 const ventilada = (y: number): [de: Ponto, ate: Ponto, ventilacao: Ventilacao] => [{ x: -400, y }, { x: 100, y }, 'forte']
 const LINHAS: Partial<Record<NomeModelo, [de: Ponto, ate: Ponto, ventilacao?: Ventilacao][]>> = {
   parede: [deitada(250)], cobertura: [[{ x: 640, y: -50 }, { x: 640, y: -150 }]], caixilho: [deitada(-155)], fundacao: [deitada(95)],
-  ventilada: [ventilada(250)], ventiladaArranque: [ventilada(200)], ventiladaTopo: [ventilada(-350), [{ x: 640, y: -50 }, { x: 640, y: -150 }]], ventiladaPeitoril: [ventilada(-155)], ventiladaPadieira: [ventilada(280)],
+  ventilada: [ventilada(250)], ventiladaArranque: [ventilada(200)], ventiladaTopo: [ventilada(-350), [{ x: 640, y: -50 }, { x: 640, y: -150 }]], ventiladaPeitoril: [ventilada(-155)], ventiladaPadieira: [ventilada(280)], ventiladaOmbreira: [ventilada(150)],
   // Atravessa a caixa de ar até ao forro
   paredeBloco: [[{ x: 10, y: 150 }, { x: 318, y: 150 }], [{ x: 10, y: 350 }, { x: 318, y: 350 }]], paredeNaoUtil: [deitada(300)],
   // Parede corrente e, onde a conta camada a camada serve, a zona do betão
@@ -80,6 +80,7 @@ export const modelos: Modelo[] = [
   definir('ventiladaTopo', modeloVentiladaTopo, { isolamento: PAREDE, caixaAr: CAIXA, isolamentoCobertura: [100, [80, 100, 120, 140, 160]], platibanda: [250, [200, 250, 300]] }),
   definir('ventiladaPeitoril', modeloVentiladaPeitoril, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
   definir('ventiladaPadieira', modeloVentiladaPadieira, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
+  definir('ventiladaOmbreira', modeloVentiladaOmbreira, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
   definir('banho', modeloBanho, { alvenaria: [110, [110, 150]], betonilha: [60, [50, 60, 80]], laje: [200, [150, 200, 250]] }),
   definir('paredeBloco', modeloParedeBloco, { isolamento: [100, [60, 80, 100, 120, 140]] }),
   definir('paredeNaoUtil', modeloParedeNaoUtil, { isolamento: [80, [60, 80, 100]], alvenaria: [110, [110, 150]] }),

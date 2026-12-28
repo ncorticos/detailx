@@ -68,7 +68,8 @@ describe('regras de construção', () => {
         for (const x of [f - 10, f + 15, meio]) expect(em(p, x, topo + 10), `${id} ${x}`).toBeNull(); expect(em(p, f - 10, topo - 30)).toBeNull(); expect(em(p, f - 21, topo - 30)).toBe('aluminio')
       }
       const p = criar('ventiladaPadieira', { caixaAr }); expect(em(p, meio, 0)).toBeNull(); expect(em(p, meio, -85)).toBeNull(); expect(em(p, f + 15, -80)).toBe('pedra-natural')
-      for (let y = -55; y < 330; y += 10) expect(em(p, -5, y)).toBe('la-mineral')
+      const o = criar('ventiladaOmbreira', { caixaAr }); expect(em(o, meio, 0)).toBeNull(); for (let x = d + 1; x < 0; x += 5) expect(em(o, x, -61)).toBe('aluminio')
+      for (let y = -55; y < 330; y += 10) for (const q of [p, o]) expect(em(q, -5, y)).toBe('la-mineral')
     }
   })
   it('impermeabilização do duche contínua e pavimento abaixo do quarto', () => {
