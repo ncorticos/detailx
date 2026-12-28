@@ -5,6 +5,8 @@ import { mesmaFicha } from '../modelo/fichaMaterial'
 import { material, type Material } from '../modelo/materiais'
 import { documentoVazio } from '../modelo/exemplo'
 import { modelos } from '../modelo/modelos'
+import { mudarEspessura } from '../modelo/modelos/remodelar'
+import { formatarMm } from '../modelo/numeros'
 import * as P from '../modelo/projeto'
 import type { Fundo } from '../modelo/fundo'
 import { comVersao, novoComentario, reporVersao } from '../modelo/versoes'
@@ -57,6 +59,8 @@ export interface Estado {
   selecionar(ids: string[]): void
   acrescentar(o: Objeto): boolean
   alterarObjeto(id: string, f: (o: Objeto) => Objeto): void
+  /** Muda a espessura de uma camada; num detalhe vindo de um modelo, o resto acompanha. */
+  mudarEspessura(id: string, camada: number, espessura: number): void
   /** Troca o desenho do detalhe aberto num só passo do histórico. */
   alterarDesenho(doc: Documento): void
   moverSelecao(dx: number, dy: number): void
@@ -173,6 +177,21 @@ export const criarEstado = () => create<Estado>()((set, get) => {
       const o = get().doc.objetos.find((x) => x.id === id)
       if (!o || !layerEditavel(get().doc, o.layerId)) return
       alterar((d) => ({ ...d, objetos: d.objetos.map((x) => (x.id === id ? f(x) : x)) }))
+    },
+    mudarEspessura: (id, camada, espessura) => {
+      const { doc } = get(), o = doc.objetos.find((x) => x.id === id)
+      if (o?.tipo !== 'elemento' || !layerEditavel(doc, o.layerId) || o.camadas[camada].espessura === espessura) return
+      const m = mudarEspessura(doc, id, camada, espessura, t), a = t.selecao.modelo
+      if (m?.tipo === 'modelo') {
+        const { feito } = m, resto = [...(feito.mexidas ? [a.mexidas] : []), ...(feito.acrescentados ? [a.acrescentados] : [])]
+        if (feito.bloqueado) { set({ aviso: a.bloqueado }); return }
+        get().alterarDesenho(feito.doc)
+        set({ aviso: [`${t.modelos.parametros[m.parametro]}: ${a.acompanhou}`, ...resto].join(' ') })
+        return
+      }
+      // Na horizontal a face de cima fica fixa
+      get().alterarObjeto(id, (x) => (x.tipo === 'elemento' ? { ...x, camadas: x.camadas.map((c, i) => (i === camada ? { ...c, espessura } : c)), y: x.direcao === 'horizontal' ? x.y + o.camadas[camada].espessura - espessura : x.y } : x))
+      set({ aviso: m ? `${m.tipo === 'limites' ? `${a.limites} ${formatarMm(m.min)} ${a.e} ${formatarMm(m.max)} mm. ` : ''}${a.soPeca}` : null })
     },
     alterarDesenho: (doc) => { alterar(() => doc); set((s) => acertar(s.doc, s)) },
     moverSelecao: (dx, dy) => {

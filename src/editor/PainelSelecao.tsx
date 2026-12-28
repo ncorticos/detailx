@@ -100,7 +100,7 @@ function Medidas({ o }: { o: Objeto }) {
 }
 
 function Camadas({ e }: { e: Elemento }) {
-  const { alterarObjeto } = useEditor.getState()
+  const { alterarObjeto, mudarEspessura } = useEditor.getState()
   const mudar = (m: Partial<Elemento>) => alterarObjeto(e.id, (x) => ({ ...x, ...m }) as Objeto)
   const total = espessuraTotal(e.camadas)
   const proprios = useEditor((x) => x.doc.materiais)
@@ -127,10 +127,10 @@ function Camadas({ e }: { e: Elemento }) {
             <select aria-label={s.material} value={c.materialId} onChange={(ev) => gravar(e.camadas.map((x) => (x.id === c.id ? { ...x, materialId: ev.target.value } : x)))}>
               <OpcoesMaterial />
             </select>
-            <CampoNumero positivo oculto rotulo={`${s.espessura}: ${material(c.materialId, proprios).nome}`} valor={c.espessura} aoMudar={(espessura) => gravar(e.camadas.map((x) => (x.id === c.id ? { ...x, espessura } : x)))} />
+            <CampoNumero positivo oculto rotulo={`${s.espessura}: ${material(c.materialId, proprios).nome}`} valor={c.espessura} aoMudar={(espessura) => mudarEspessura(e.id, i, espessura)} />
             <button className="retirar" aria-label={`${s.retirar}: ${material(c.materialId, proprios).nome}`} title={s.retirar} disabled={e.camadas.length === 1} onClick={() => gravar(e.camadas.filter((x) => x.id !== c.id))}>×</button>
             {material(c.materialId, proprios).espessuras && <span className="comerciais" role="group" aria-label={t.biblioteca.espessuras}>{material(c.materialId, proprios).espessuras!.map((n) => (
-              <button key={n} aria-pressed={n === c.espessura} onClick={() => gravar(e.camadas.map((x) => (x.id === c.id ? { ...x, espessura: n } : x)))}>{formatarValor(n)}</button>))}</span>}
+              <button key={n} aria-pressed={n === c.espessura} onClick={() => mudarEspessura(e.id, i, n)}>{formatarValor(n)}</button>))}</span>}
           </li>
         ))}
       </ol>

@@ -1,7 +1,7 @@
 // Muda as medidas ou os materiais de um detalhe que veio de um modelo, sem perder o que foi editado à mão.
 import type { Textos } from '../../textos/pt'
 import type { Documento, Objeto } from '../tipos'
-import { modelos, type Medidas, type NomeParte, type Trocas } from './index'
+import { modelos, type Medidas, type NomeParametro, type NomeParte, type Trocas } from './index'
 
 /** Números que definem a geometria. `eixo` diz quais andam com o desenho: 0 em x, 1 em y, null nas dimensões. */
 function numeros(o: Objeto): { v: number[]; eixo: (0 | 1 | null)[] } {
@@ -103,4 +103,22 @@ export function remodelar(doc: Documento, medidas: Medidas, materiais: Trocas, t
     return r
   })
   return { doc: { ...doc, objetos, modelo: { ...p, medidas: novas, materiais: novos } }, mexidas, bloqueado, acrescentados: moveu ? doc.objetos.filter((o) => !indice.has(o.id)).length : 0 }
+}
+
+export type MudancaEspessura = { tipo: 'modelo'; parametro: NomeParametro; feito: Remodelado } | { tipo: 'limites'; parametro: NomeParametro; min: number; max: number } | { tipo: 'peca' }
+/** Mudar a espessura de uma camada: se ela segue uma medida do modelo, refaz o detalhe todo. É null se o elemento não veio de um modelo. */
+export function mudarEspessura(doc: Documento, elemento: string, camada: number, espessura: number, t: Textos): MudancaEspessura | null {
+  const p = doc.modelo, m = p && modelos.find((x) => x.id === p.id), i = p?.pecas.indexOf(elemento) ?? -1
+  const o = doc.objetos.find((x) => x.id === elemento), atual = lerAtual(doc, t)
+  if (!m || !atual || i < 0 || o?.tipo !== 'elemento') return null
+  const peca = (medidas: Medidas) => { const b = m.criar(medidas, t).objetos[i]; return b.tipo === 'elemento' ? b.camadas : [] }
+  const base = peca(atual.medidas)
+  // Se a camada já foi mexida à mão, deixou de seguir o modelo
+  if (base.length !== o.camadas.length || !igual(base[camada].espessura, o.camadas[camada].espessura)) return { tipo: 'peca' }
+  const segue = m.parametros.find(({ id }) => igual(peca({ ...atual.medidas, [id]: atual.medidas[id]! + 10 })[camada].espessura, base[camada].espessura + 10))
+  if (!segue) return { tipo: 'peca' }
+  const nova = Math.round((atual.medidas[segue.id]! + espessura - base[camada].espessura) * 1e4) / 1e4, dif = base[camada].espessura - atual.medidas[segue.id]!
+  const min = segue.opcoes[0], max = segue.opcoes[segue.opcoes.length - 1]
+  if (nova < min || nova > max) return { tipo: 'limites', parametro: segue.id, min: min + dif, max: max + dif }
+  return { tipo: 'modelo', parametro: segue.id, feito: remodelar(doc, { [segue.id]: nova }, {}, t)! }
 }

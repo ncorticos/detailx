@@ -24,6 +24,8 @@ export const pt = {
   },
   separadores: { selecao: 'Seleção', materiais: 'Materiais', layers: 'Layers', pedir: 'Pedir', revisao: 'Revisão' },
   selecao: {
+    modelo: { acompanhou: 'mudou no detalhe todo.', mexidas: 'As peças que mexeste à mão ficaram como estavam.', acrescentados: 'O que acrescentaste não saiu do sítio.', bloqueado: 'Há um layer bloqueado com peças que iam mudar. Desbloqueia-o primeiro.',
+      limites: 'O modelo só vai de', e: 'a', soPeca: 'Só mudou esta peça: acerta à mão as cotas e as peças vizinhas.' },
     vazia: 'Nada selecionado', vaziaAjuda: 'Seleciona um objeto no desenho para ver e alterar as medidas.',
     varios: 'objetos selecionados', nome: 'Nome', layer: 'Layer', x: 'X', y: 'Y', largura: 'Largura', altura: 'Altura', raio: 'Raio',
     comprimento: 'Comprimento', conteudo: 'Texto', alturaPapel: 'Altura no papel', material: 'Material', semMaterial: 'Sem material', valor: 'Valor medido',
