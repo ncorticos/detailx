@@ -10,7 +10,7 @@ const V = -440, INVERTIDA = 200, FALSO = 400, h = LAJE
 const isolamentoDe = (e: Escolha) => (e.parede === 'dupla' ? ISOLAMENTO_CAIXA : e.parede === 'interior' ? ISOLAMENTO : ISOLAMENTO_FORA)
 const TETO: Eixo = ['teto', ['sem', 'com']], FAIXA: Eixo = ['faixa', ['fora', 'dentro']]
 /** Chão da varanda, com ou sem isolamento por baixo da membrana. */
-const chaoVaranda = (isolamento = 0): Material[] => [['ceramico', 10], ['cimento-cola', 5], ['betonilha', 31], ['membrana-betuminosa', 4], ...(isolamento ? [['xps', isolamento] as Material] : [])]
+export const chaoVaranda = (isolamento = 0): Material[] => [['ceramico', 10], ['cimento-cola', 5], ['betonilha', 31], ['membrana-betuminosa', 4], ...(isolamento ? [['xps', isolamento] as Material] : [])]
 /** A camada está no lugar da viga. */
 export const naViga = ({ f, x1, x2 }: Fachada, j: number) => f[j][0] >= x1 - 0.01 && f[j][1] <= x2 + 0.01
 /** Parede por cima da laje: o acabamento de fora começa no chão da varanda e a alvenaria por cima da viga invertida. */

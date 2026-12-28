@@ -17,6 +17,7 @@ export function camadasDe(e: Escolha): Camada[] {
     case 'interior': return [['reboco', 15], alvenaria, ['xps', i], ['gesso-cartonado', 13]]
     case 'dupla': return [['reboco', 15], ['tijolo', 150], ...(e.caixa === 'cheia' ? [] : [[null, e.caixa === 'vazia' ? 50 : 30] as Camada]), ...(e.caixa === 'vazia' ? [] : [['xps', i] as Camada]), ['tijolo', 110], ['reboco', 15]]
     case 'termico': return e.capoto === 'com' ? [['reboco-armado', 8], ['cortica', i], ['bloco-leve', 250], ['reboco', 15]] : [['reboco', 15], ['bloco-leve', 250], ['reboco', 15]]
+    case 'betao': return [['reboco', 15], [BETAO, 200], ['reboco', 15]]
     case 'canhamo': return [['reboco', 15], ['bloco-canhamo', 250], ['reboco', 15]]
     case 'aco': return [['reboco-armado', 8], ['eps', 60], ['osb', 12], ['la-mineral', 140], ['gesso-cartonado', 13]]
     default: return ({

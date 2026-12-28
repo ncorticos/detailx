@@ -105,7 +105,7 @@ export const materiais: Material[] = [
   ]),
   ...grupo('serralharia', [
     ['aco', 'Aço', '#9fb0ba', 'metal'], ['aluminio', 'Alumínio', '#c5ced3', 'metal'], ['zinco', 'Zinco', '#93a0a6', 'cheio'], ['aco-inox', 'Aço inoxidável', '#b7c4ca', 'metal'],
-    ['poliamida', 'Poliamida (corte térmico)', '#4f565a', 'cheio'], ['epdm', 'Vedante de EPDM', '#2f3437', 'cheio'],
+    ['poliamida', 'Poliamida (corte térmico)', '#4f565a', 'cheio'], ['pvc', 'PVC rígido (caixilho)', '#e4e8e9', 'vazio'], ['epdm', 'Vedante de EPDM', '#2f3437', 'cheio'],
   ]),
   ...grupo('vidro', [['vidro', 'Vidro', '#cfe8ea', 'vidro'], ['silicone', 'Silicone', '#7c8a8f', 'cheio']]),
   ...grupo('instalacoes', [['tubo-pvc', 'Tubo de PVC', '#c4cbd0', 'vazio'], ['tubo-multicamada', 'Tubo multicamada', '#dfe5e8', 'vazio']]),
