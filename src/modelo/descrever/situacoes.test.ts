@@ -26,6 +26,7 @@ describe('frases livres', () => {
   it('faz o mais parecido e diz o que ficou de fora', () => {
     for (const [f, trecho, motivo] of [['cobertura ajardinada com platibanda', 'cobertura ajardinada', 'semDesenho'], ['claraboia na cobertura plana', 'claraboia', 'semDesenho'], ['beirado com telhas e parede de tijolo com capoto', 'telhas', 'semOpcao'], ['varanda com viga invertida e laje de 30 cm', 'laje de 30 cm', 'fixo'], ['soleira em CLT', 'CLT', 'semOpcao'], ['soleira com isolamento de 30 cm', 'isolamento de 30 cm', 'limites'], ['varanda com guarda em vidro', 'guarda em vidro', 'semDesenho']]) expect(ler(f).p.faltas, f).toContainEqual(expect.objectContaining({ trecho, motivo }))
     const r = lerFrase('fachada cortina', t); if (!('interpretacao' in r)) throw new Error(); expect(propor(r.interpretacao, t).faltas).toContainEqual({ trecho: 'fachada cortina', motivo: 'semDesenho' })
+    expect(lerFrase('janela na fachada ventilada', t)).toEqual({ qual: ['ventiladaPeitoril', 'ventiladaPadieira'] }); expect(lerFrase('peitoril de fachada ventilada', t)).toMatchObject({ interpretacao: { modelo: { valor: 'ventiladaPeitoril' } } })
     expect(lerFrase('fachada ventilada', t)).toMatchObject({ interpretacao: { modelo: { valor: 'ventilada' }, faltas: [] } }); expect(lerFrase('parede dupla com caixa de ar e isolamento de 5 cm', t)).toHaveProperty('situacao')
   })
   it('com pouca informação assume a fachada com a laje, e só desiste se a frase não falar de construção', () => {

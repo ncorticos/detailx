@@ -56,6 +56,21 @@ describe('regras de construção', () => {
     const f = criar('fundacao'); for (let y = -555; y < 280; y += 10) expect(em(f, -40, y)).toMatch(/xps|cortica/); expect(em(f, 230, -60)).toBe('xps')
     expect(em(criar('caixilho'), 1, 20)).toBe('xps')
   })
+  it('fachada ventilada: o ar entra em baixo, sai em cima e o isolamento não se interrompe', () => {
+    const em = (d: Documento, x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId ?? null
+    for (const caixaAr of [40, 80]) {
+      const d = -80 - caixaAr, f = d - 30, meio = d + caixaAr / 2
+      const a = criar('ventiladaArranque', { caixaAr }); expect(em(a, f - 5, -75)).toBeNull(); expect(em(a, meio, -10)).toBeNull(); expect(em(a, meio, 20)).toBeNull()
+      for (let y = -555; y < 330; y += 10) expect(em(a, -40, y)).toMatch(/xps|la-mineral/)
+      // Entre a aba da chapa e a placa há folga, e por cima da placa também
+      for (const id of ['ventiladaTopo', 'ventiladaPeitoril']) {
+        const p = criar(id, { caixaAr }), placas = p.objetos.flatMap((o) => (o.tipo === 'elemento' && o.camadas[0].materialId === 'pedra-natural' ? [o.y + o.comprimento] : [])), topo = Math.max(...placas)
+        for (const x of [f - 10, f + 15, meio]) expect(em(p, x, topo + 10), `${id} ${x}`).toBeNull(); expect(em(p, f - 10, topo - 30)).toBeNull(); expect(em(p, f - 21, topo - 30)).toBe('aluminio')
+      }
+      const p = criar('ventiladaPadieira', { caixaAr }); expect(em(p, meio, 0)).toBeNull(); expect(em(p, meio, -85)).toBeNull(); expect(em(p, f + 15, -80)).toBe('pedra-natural')
+      for (let y = -55; y < 330; y += 10) expect(em(p, -5, y)).toBe('la-mineral')
+    }
+  })
   it('impermeabilização do duche contínua e pavimento abaixo do quarto', () => {
     const d = criar('banho'), membrana = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId === 'membrana-pvc'
     for (let x = 126; x < 750; x += 5) expect(membrana(x, 56.5)).toBe(true); for (let y = 56; y < 480; y += 5) expect(membrana(126.5, y)).toBe(true)

@@ -2,7 +2,7 @@
 import { simplificar } from '../materiais'
 import type { NomeModelo, NomeParametro, NomeParte } from '../modelos'
 import { limitesDe as limitesDoModelo, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
-import { ALVENARIAS, COMUNS, DITADO, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, semErro, VENTILADA, type Palavra } from './palavras'
+import { ALVENARIAS, COMUNS, DITADO, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
 
 /** Texto sem acentos, com o mesmo comprimento do original. */
 export const simples = (s: string) => s.split('').map((c) => simplificar(c).charAt(0) || ' ').join('')
@@ -45,6 +45,13 @@ export type Leitura = { interpretacao: Interpretacao } | { fora: string } | { qu
 function modeloDa(s: string, trecho: (x: Trecho) => string): { id: NomeModelo; t: Trecho } | Exclude<Leitura, { interpretacao: unknown }> {
   const fora = semModelo(s)
   if (fora) return { fora: trecho(fora) }
+  const [ventilada] = achar(s, VENTILADA)
+  if (ventilada) {
+    const remates = REMATES.flatMap(([ids, re]) => achar(s, re).slice(0, 1).map((t) => ({ ids, t }))), ids = [...new Set(remates.flatMap((r) => r.ids))]
+    // «peitoril da janela»: a janela já está dita
+    const certos = remates.filter((r) => r.ids.length === 1).map((r) => r.ids[0]), l = [...new Set(certos.length ? certos : ids)]
+    return l.length > 1 ? { qual: l } : l.length ? { id: l[0], t: { de: Math.min(ventilada.de, remates[0].t.de), ate: Math.max(ventilada.ate, remates[0].t.ate) } } : { id: 'ventilada', t: ventilada }
+  }
   const l = MODELOS.flatMap(([id, re]) => achar(s, re).slice(0, 1).map((t) => ({ id, t })))
   const especificos = l.filter((x) => x.id !== 'parede'), bons = especificos.length ? especificos : l
   return bons.length === 1 ? bons[0] : { qual: bons.map((x) => x.id) }
@@ -75,10 +82,11 @@ export function lerFachada(frase: string, limites: Limites): Interpretacao {
 }
 
 function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeModelo; t: Trecho | null }, seguintePrimeiro: boolean, limitesDe: Limites = limitesDoModelo): Interpretacao {
-  const { id } = qual
+  // Os remates da fachada ventilada leem-se como o pormenor corrente a que se parecem
+  const { id } = qual, como: NomeModelo = id === 'ventiladaTopo' ? 'cobertura' : id === 'ventiladaArranque' ? 'fundacao' : id === 'ventiladaPeitoril' || id === 'ventiladaPadieira' ? 'caixilho' : id
   const i: Interpretacao = { modelo: { valor: id, origem: qual.t ? { tipo: 'frase', trecho: trecho(qual.t) } : { tipo: 'escolha' } }, medidas: {}, materiais: {}, perguntas: [], faltas: [], porVerificar: [], semUso: [] }
 
-  const mencoes = mencoesEm(s).filter((m) => (m.palavra !== 'corteTermico' || id === 'varanda') && (m.palavra !== 'caixaAr' || id === 'ventilada'))
+  const mencoes = mencoesEm(s).filter((m) => (m.palavra !== 'corteTermico' || id === 'varanda') && (m.palavra !== 'caixaAr' || id.startsWith('ventilada')))
   // «laje de betão», «isolamento em lã mineral»: a palavra e o material são uma coisa só
   let grupos: Mencao[] = []
   for (const m of mencoes) {
@@ -110,7 +118,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
     else if (onde && g.palavra !== 'platibanda' && eIsolamento(l) && !/com\s*$/.test(s.slice(x.ate, l.de)) && (!l.palavra || l.palavra === 'isolamento')) { l.palavra = onde; grupos.splice(k, 1) }
   }
   // «7 cm na parede», «o do chão com 9»: a palavra «isolamento» já ficou para trás
-  if (id === 'cobertura' || id === 'fundacao') grupos.forEach((g, k) => {
+  if (como === 'cobertura' || como === 'fundacao') grupos.forEach((g, k) => {
     const onde = g.palavra !== 'platibanda' && g.palavra && !g.material && ONDE[g.palavra]
     if (onde && grupos.slice(0, k).some(eIsolamento) && (/(^|\s)o d[ao]\s*$/.test(s.slice(0, g.de)) || medidas.some((m) => m.de >= g.ate && /^\s*(com|de|a|tem)?\s*(uns)?\s*$/.test(s.slice(g.ate, m.de))) || medidas.some((m) => m.ate <= g.de && /^\s*(na|no|da|do|para [ao])?\s*$/.test(s.slice(m.ate, g.de))))) g.palavra = onde
   })
@@ -118,7 +126,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   const dito = (p: Palavra) => grupos.some((g) => g.palavra === p)
 
   const partes = new Map(modeloDe(id).partes.map((p) => [p.id, p]))
-  const daParede = (g: Mencao): NomeParametro => (g.palavra === 'isolamentoParede' || g.palavra === 'parede' ? 'isolamento' : g.palavra === 'pavimento' && id === 'fundacao' ? 'isolamentoPavimento' : dito('isolamentoPavimento') || (!g.material && dito('isolamentoCobertura')) ? 'isolamento' : id === 'cobertura' ? (g.material && g.material !== 'xps' ? 'isolamento' : 'isolamentoCobertura') : id === 'fundacao' && g.material === 'xps' ? 'isolamentoPavimento' : 'isolamento')
+  const daParede = (g: Mencao): NomeParametro => (g.palavra === 'isolamentoParede' || g.palavra === 'parede' ? 'isolamento' : g.palavra === 'pavimento' && como === 'fundacao' ? 'isolamentoPavimento' : dito('isolamentoPavimento') || (!g.material && dito('isolamentoCobertura')) ? 'isolamento' : como === 'cobertura' ? (g.material && g.material !== 'xps' ? 'isolamento' : 'isolamentoCobertura') : como === 'fundacao' && g.material === 'xps' ? 'isolamentoPavimento' : 'isolamento')
   /** Medida do modelo a que o grupo se refere. */
   const alvo = (g: Mencao): NomeParametro | null => {
     if (g.palavra === 'corteTermico' || g.palavra === 'caixaAr') return g.palavra
@@ -126,16 +134,16 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
     if ((id === 'pilar' || id === 'viga') && g.material === 'xps') return 'isolamentoBetao'
     if (g.palavra === 'isolamentoCobertura' || g.palavra === 'isolamentoPavimento') return g.palavra
     if (g.palavra?.startsWith('isolamento') || (g.material && ISOLANTES.has(g.material))) return daParede(g)
-    if (g.material === 'betao-armado' && !g.palavra && partes.get('alvenaria')?.opcoes.includes('betao-armado') && (id === 'caixilho' || dito('laje') || /vista/.test(s.slice(g.de, g.ate)))) return 'alvenaria'
+    if (g.material === 'betao-armado' && !g.palavra && partes.get('alvenaria')?.opcoes.includes('betao-armado') && (como === 'caixilho' || dito('laje') || /vista/.test(s.slice(g.de, g.ate)))) return 'alvenaria'
     if (g.palavra === 'alvenaria' || (g.material && ALVENARIAS.has(g.material) && g.palavra !== 'pavimento' && !(g.material === 'pedra-natural' && g.palavra !== 'parede')) || (g.palavra === 'parede' && g.material === 'betao-armado')) return 'alvenaria'
     if (g.palavra === 'laje' || g.palavra === 'platibanda' || g.palavra === 'balanco') return g.palavra
     if (g.material === 'betao-armado' && !g.palavra) return 'laje'
     if (g.material === 'betonilha') return 'betonilha'
     if (g.palavra === 'largura' || g.palavra === 'sapata') return 'sapataLargura'
-    if (g.palavra === 'altura') return id === 'fundacao' ? 'sapataAltura' : 'platibanda'
+    if (g.palavra === 'altura') return como === 'fundacao' ? 'sapataAltura' : 'platibanda'
     return null
   }
-  const indefinido = (g: Mencao) => id === 'fundacao' && g.palavra === 'isolamento' && !g.material && !dito('isolamentoPavimento')
+  const indefinido = (g: Mencao) => como === 'fundacao' && g.palavra === 'isolamento' && !g.material && !dito('isolamentoPavimento')
 
   // Medidas: «8 cm de cortiça» liga ao que vem a seguir, «tijolo de 22» ao que vem antes
   const usados = new Set<Mencao>()
@@ -148,7 +156,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   }
   medidas.forEach((x, k) => {
     const par = medidas[k - 1] && /^\s*(x|por)\s*$/.test(s.slice(medidas[k - 1].ate, x.de))
-    if (par && id === 'fundacao' && i.medidas.sapataLargura) { guardar('sapataAltura', x, trecho({ de: medidas[k - 1].de, ate: x.ate })); return }
+    if (par && como === 'fundacao' && i.medidas.sapataLargura) { guardar('sapataAltura', x, trecho({ de: medidas[k - 1].de, ate: x.ate })); return }
     const seguinte = grupos.find((g) => g.de >= x.ate), anterior = [...grupos].reverse().find((g) => g.ate <= x.de)
     const ligacao = seguinte && !negados.has(seguinte) ? s.slice(x.ate, seguinte.de) : null
     const colado = !!anterior && !usados.has(anterior) && !(anterior.palavra === 'parede' && !anterior.material) && /^[\s(:]*(de|com|a|em)?\s*$/.test(s.slice(anterior.ate, x.de))

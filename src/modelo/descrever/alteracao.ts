@@ -102,7 +102,7 @@ export function lerAlteracao(frase: string, atual: Atual): Interpretacao {
         if (i.medidas[p.id]?.valor === valor || (qual?.tipo === 'qualIsolamento' && qual.opcoes.some((o) => o.parametro === p.id))) { candidatos.add(p.id); dito = i }
       }
       if (comeca(c.verbo, 'alarg|estreit') && candidatos.has('sapataLargura')) candidatos.delete('sapataAltura')
-      if (id === 'cobertura' && candidatos.has('isolamentoCobertura') && soIsolamento(texto)) candidatos.add('isolamento')
+      if ((id === 'cobertura' || id === 'ventiladaTopo') && candidatos.has('isolamentoCobertura') && soIsolamento(texto)) candidatos.add('isolamento')
       const mats = Object.entries(dito?.materiais ?? {}) as [NomeParte, { valor: string }][], errado = mats.find(([p, v]) => !condiz(v.valor, atual.materiais[p]))
       if (errado) { falta(fichaDe(errado[1].valor, []).nome, 'ausente'); continue }
       if (!candidatos.size) { falta(trecho, comeca(c.verbo, TIRAR) ? 'acrescentar' : mencoesDe(texto).length ? 'naoMuda' : 'solto'); continue }
@@ -129,7 +129,7 @@ export function lerAlteracao(frase: string, atual: Atual): Interpretacao {
     }
     if (!ausente) for (const [p, v] of Object.entries(i.medidas) as [NomeParametro, { valor: number; origem: Origem }][]) {
       const parede = limitesDe(id, 'isolamento')
-      if (id === 'cobertura' && p === 'isolamentoCobertura' && soIsolamento(texto) && parede && v.valor >= parede[0] && v.valor <= parede[1]) r.perguntas.push({ tipo: 'qualIsolamento', opcoes: [{ parametro: p, valor: v.valor }, { parametro: 'isolamento', valor: v.valor }] })
+      if ((id === 'cobertura' || id === 'ventiladaTopo') && p === 'isolamentoCobertura' && soIsolamento(texto) && parede && v.valor >= parede[0] && v.valor <= parede[1]) r.perguntas.push({ tipo: 'qualIsolamento', opcoes: [{ parametro: p, valor: v.valor }, { parametro: 'isolamento', valor: v.valor }] })
       else porMedida(p, v.valor, v.origem, v.origem.tipo === 'frase' ? v.origem.trecho : trecho)
     }
     r.perguntas.push(...i.perguntas.filter((q) => q.tipo === 'qualIsolamento'))

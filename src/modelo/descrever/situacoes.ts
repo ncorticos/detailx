@@ -144,7 +144,7 @@ export type LeituraGeral = { situacao: LeituraSituacao } | Leitura
 export function lerFrase(frase: string, t: Textos): LeituraGeral {
   const r = lerDescricao(frase), { s, trecho } = preparar(frase), limpo = semNegados(s), tipo = tipoDe(frase), so = procurar(limpo, SO_NO_CATALOGO), isolada = EIXOS.parede!.find(([v]) => v === 'interior')![1]
   const sem = procurar(limpo, SEM_DESENHO)
-  if ('interpretacao' in r && r.interpretacao.modelo.valor === 'ventilada' && !sem) return r
+  if (!sem && ('interpretacao' in r ? r.interpretacao.modelo.valor : 'qual' in r ? r.qual[0] : '')?.startsWith('ventilada')) return r
   // «escada em consola»: tirando o que não sei desenhar, não sobra nenhuma ligação
   const resto = sem ? tipoDe(limpo.slice(0, sem.de) + espacos(limpo.slice(sem.de, sem.ate)) + limpo.slice(sem.ate)) ?? (/cobertura/.test(limpo.slice(sem.de, sem.ate)) ? tipo : null) : tipo
   const situacao = resto && tipo ? lerSituacaoDescrita(frase, ligacaoDe(resto.id)!, { tipo: 'frase', trecho: resto.id === tipo.id ? tipo.trecho : resto.trecho }) : null

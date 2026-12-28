@@ -79,6 +79,13 @@ describe('regras', () => {
     expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor]))).toEqual({ caixaAr: 50, isolamento: 100, alvenaria: 200 }); expect(i.faltas).toEqual([])
     expect(ler('parede exterior ventilada').modelo.valor).toBe('ventilada'); expect(ler('fachada ventilada com 10 cm de PIR').materiais.isolamento?.valor).toBe('pir')
   })
+  it('lê os remates da fachada ventilada e pergunta qual quando só se diz janela', () => {
+    for (const [f, m, medidas] of [
+      ['arranque da fachada ventilada junto ao terreno, com 10 cm de lã de rocha', 'ventiladaArranque', { isolamento: 100 }], ['fachada ventilada com platibanda de 30 cm e caixa de ar de 6 cm', 'ventiladaTopo', { platibanda: 300, caixaAr: 60 }],
+      ['peitoril da janela em fachada ventilada, tijolo de 20', 'ventiladaPeitoril', { alvenaria: 200 }], ['padieira de janela com fachada ventilada em pedra', 'ventiladaPadieira', {}], ['topo da fachada ventilada com 12 cm de XPS na cobertura', 'ventiladaTopo', { isolamentoCobertura: 120 }],
+    ] as const) { const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect(i.faltas, f).toEqual([]) }
+    expect(lerDescricao('janela na fachada ventilada')).toEqual({ qual: ['ventiladaPeitoril', 'ventiladaPadieira'] })
+  })
   it('não perde números colados a letras', () => { expect(ler('parede exterior EPS100 tijolo 22').semUso).toEqual(['EPS100']) })
   it('corrige uma letra errada, mas mostra o que foi escrito', () => {
     expect(ler('paerde exterior com 8 cm de cotriça').materiais.isolamento).toEqual({ valor: 'cortica', origem: { tipo: 'frase', trecho: 'cotriça' } })

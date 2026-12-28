@@ -7,6 +7,11 @@ export const PONTES: [NomeModelo, RegExp][] = [
   ['pavimento', /espacos? nao (util|uteis)|sobre (a |uma )?(garage(m|ns)|caves?)/g], ['platibanda', /platibandas? (em|de) betao( armado)?/g],
 ]
 export const VENTILADA = /(fachadas?|paredes?)( (exterior(es)?|em|de|com))*( (pedra|granito|marmore|calcario|tijolo))? ventiladas?|(fachadas?|paredes?) (com |de )?(uma )?caixa de ar (muito )?ventilada|revestimento ventilado/g
+/** Remates da fachada ventilada, quando a frase fala dela. */
+export const REMATES: [NomeModelo[], RegExp][] = [
+  [['ventiladaTopo'], /platibandas?|topo(?! da laje)|coroamento|capeamento|rufo|coberturas?/g], [['ventiladaArranque'], /arranque|embasamento|fundac(ao|oes)|sapatas?|terreno|(pavimento|chao|piso) terreo/g],
+  [['ventiladaPeitoril'], /peitor(il|is)/g], [['ventiladaPadieira'], /padieiras?|vergas?/g], [['ventiladaPeitoril', 'ventiladaPadieira'], /janelas?|vaos?|caixilh(o|os|aria|arias)/g],
+]
 /** Palavras que identificam o pormenor. «parede» só decide quando não há outra mais específica. */
 export const MODELOS: [NomeModelo, RegExp][] = [
   ['banho', /casas? de banho|duches?|poliban|chuveiros?|base de chuveiro|instalacao sanitaria/g],

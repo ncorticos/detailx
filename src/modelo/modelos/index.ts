@@ -1,6 +1,6 @@
 // Lista dos modelos: medidas que se podem escolher, valores de partida e função que desenha.
 import type { Textos } from '../../textos/pt'
-import { novoId, type Documento, type Objeto, type Ponto, type Vapor } from '../tipos'
+import { novoId, type Documento, type Objeto, type Ponto, type Vapor, type Ventilacao } from '../tipos'
 import { modeloBanho } from './banho'
 import { modeloCaixilho } from './caixilho'
 import { modeloCobertura } from './cobertura'
@@ -9,6 +9,7 @@ import { modeloParede } from './parede'
 import { modeloParedeBloco, modeloParedeNaoUtil } from './paredeBloco'
 import type { Desenhado } from './pecasModelo'
 import { modeloVentilada } from './ventilada'
+import { modeloVentiladaArranque, modeloVentiladaPadieira, modeloVentiladaPeitoril, modeloVentiladaTopo } from './ventiladaRemates'
 import { modeloEstore, modeloPavimento, modeloPilar, modeloPlatibanda, modeloVaranda, modeloViga } from './pontesTermicas'
 
 export type NomeModelo = keyof Textos['modelos']['lista']
@@ -26,12 +27,13 @@ export interface Modelo { id: NomeModelo; ponte?: GrupoPonte; parametros: Parame
 const ISOLANTES = ['cortica', 'eps', 'xps', 'pir', 'la-mineral', 'fibra-madeira']
 const ALVENARIAS = ['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'pedra']
 const DA_PONTE: Parte[] = [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }]
+const DA_VENTILADA: Parte[] = [{ id: 'isolamento', inicial: 'la-mineral', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-leve'] }]
 const PARTES: Record<NomeModelo, Parte[]> = {
   parede: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }, { id: 'pavimento', inicial: 'madeira', opcoes: ['madeira', 'ceramico', 'pedra-natural'] }],
   cobertura: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   caixilho: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }],
   fundacao: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
-  ventilada: [{ id: 'isolamento', inicial: 'la-mineral', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-leve'] }],
+  ventilada: DA_VENTILADA, ventiladaArranque: DA_VENTILADA, ventiladaTopo: DA_VENTILADA, ventiladaPeitoril: DA_VENTILADA, ventiladaPadieira: DA_VENTILADA,
   paredeBloco: [{ id: 'isolamento', inicial: 'xps', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'bloco-termico', opcoes: ['bloco-termico', 'bloco-termoacustico', 'tijolo-termico', 'bloco-leve', 'tijolo'] }],
   paredeNaoUtil: [{ id: 'isolamento', inicial: 'la-mineral', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   banho: [{ id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
@@ -39,10 +41,11 @@ const PARTES: Record<NomeModelo, Parte[]> = {
 }
 /** Por onde passam as linhas de cálculo de cada modelo. Basta tocar no elemento: a conta segue até às duas faces. */
 const deitada = (y: number): [de: Ponto, ate: Ponto] => [{ x: 10, y }, { x: 100, y }]
-const LINHAS: Partial<Record<NomeModelo, [de: Ponto, ate: Ponto][]>> = {
+/** Fachada ventilada. Começa bem fora, para apanhar a pedra do outro lado da caixa de ar. */
+const ventilada = (y: number): [de: Ponto, ate: Ponto, ventilacao: Ventilacao] => [{ x: -400, y }, { x: 100, y }, 'forte']
+const LINHAS: Partial<Record<NomeModelo, [de: Ponto, ate: Ponto, ventilacao?: Ventilacao][]>> = {
   parede: [deitada(250)], cobertura: [[{ x: 640, y: -50 }, { x: 640, y: -150 }]], caixilho: [deitada(-155)], fundacao: [deitada(95)],
-  // Começa bem fora, para apanhar a pedra do outro lado da caixa de ar
-  ventilada: [[{ x: -400, y: 250 }, { x: 100, y: 250 }]],
+  ventilada: [ventilada(250)], ventiladaArranque: [ventilada(200)], ventiladaTopo: [ventilada(-350), [{ x: 640, y: -50 }, { x: 640, y: -150 }]], ventiladaPeitoril: [ventilada(-155)], ventiladaPadieira: [ventilada(280)],
   // Atravessa a caixa de ar até ao forro
   paredeBloco: [[{ x: 10, y: 150 }, { x: 318, y: 150 }], [{ x: 10, y: 350 }, { x: 318, y: 350 }]], paredeNaoUtil: [deitada(300)],
   // Parede corrente e, onde a conta camada a camada serve, a zona do betão
@@ -62,17 +65,21 @@ function definir<P extends NomeParametro>(id: NomeModelo, desenhar: (v: Record<P
   const iniciais = Object.fromEntries(lista.map((p) => [p.id, p.inicial])) as Record<P, number>
   return { id, ...(ponte ? { ponte } : {}), parametros: lista, partes: PARTES[id], criar: (m, t, trocas = {}) => {
     const { lugares, ...desenho } = desenhar({ ...iniciais, ...m }, t.modelos), doc = comTrocas(desenho, PARTES[id], trocas), linhas = LINHAS[id]
-    return { ...doc, ...(linhas ? { linhas: linhas.map(([a, b]) => ({ id: novoId(), a, b, ...(id === 'ventilada' ? { ventilacao: 'forte' as const } : {}), ...(VAPOR[id] ? { vapor: VAPOR[id] } : {}) })) } : {}), modelo: { id, medidas: { ...iniciais, ...m }, materiais: { ...Object.fromEntries(PARTES[id].map((p) => [p.id, p.inicial])), ...trocas }, pecas: lugares } }
+    return { ...doc, ...(linhas ? { linhas: linhas.map(([a, b, ventilacao]) => ({ id: novoId(), a, b, ...(ventilacao ? { ventilacao } : {}), ...(VAPOR[id] ? { vapor: VAPOR[id] } : {}) })) } : {}), modelo: { id, medidas: { ...iniciais, ...m }, materiais: { ...Object.fromEntries(PARTES[id].map((p) => [p.id, p.inicial])), ...trocas }, pecas: lugares } }
   } }
 }
-const PAREDE: [number, number[]] = [80, [60, 80, 100, 120]]
+const PAREDE: [number, number[]] = [80, [60, 80, 100, 120]], CAIXA: [number, number[]] = [40, [40, 50, 60, 80]]
 
 export const modelos: Modelo[] = [
   definir('parede', modeloParede, { isolamento: [80, [60, 80, 100, 120, 140, 160]], alvenaria: [220, [150, 200, 220, 240]], laje: [200, [150, 200, 250, 300]], betonilha: [60, [50, 60, 80]] }),
   definir('cobertura', modeloCobertura, { isolamentoCobertura: [100, [80, 100, 120, 140, 160]], isolamento: PAREDE, platibanda: [250, [200, 250, 300]], balanco: [40, [40, 50, 60]] }),
   definir('caixilho', modeloCaixilho, { isolamento: PAREDE, alvenaria: [220, [200, 220, 240]], balanco: [40, [40, 50, 60]] }),
   definir('fundacao', modeloFundacao, { isolamentoPavimento: [80, [60, 80, 100, 120]], isolamento: PAREDE, sapataLargura: [620, [500, 620, 700, 800]], sapataAltura: [300, [300, 350, 400]] }),
-  definir('ventilada', modeloVentilada, { isolamento: PAREDE, caixaAr: [40, [40, 50, 60, 80]], alvenaria: [220, [150, 200, 220, 240]], laje: [200, [150, 200, 250, 300]] }),
+  definir('ventilada', modeloVentilada, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [150, 200, 220, 240]], laje: [200, [150, 200, 250, 300]] }),
+  definir('ventiladaArranque', modeloVentiladaArranque, { isolamento: PAREDE, caixaAr: CAIXA, isolamentoPavimento: [80, [60, 80, 100, 120]] }),
+  definir('ventiladaTopo', modeloVentiladaTopo, { isolamento: PAREDE, caixaAr: CAIXA, isolamentoCobertura: [100, [80, 100, 120, 140, 160]], platibanda: [250, [200, 250, 300]] }),
+  definir('ventiladaPeitoril', modeloVentiladaPeitoril, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
+  definir('ventiladaPadieira', modeloVentiladaPadieira, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
   definir('banho', modeloBanho, { alvenaria: [110, [110, 150]], betonilha: [60, [50, 60, 80]], laje: [200, [150, 200, 250]] }),
   definir('paredeBloco', modeloParedeBloco, { isolamento: [100, [60, 80, 100, 120, 140]] }),
   definir('paredeNaoUtil', modeloParedeNaoUtil, { isolamento: [80, [60, 80, 100]], alvenaria: [110, [110, 150]] }),
