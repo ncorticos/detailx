@@ -6,22 +6,22 @@ import { area, cotasV, etiqueta, laje, montar, parede, ret, rotura, texto } from
 import { BETAO, ESQ, MADEIRA, camadasDe, cotasFachada, etiquetas, faces, largura } from './paredes'
 import type { Eixo, Escolha, MarcaSituacao, NomeLigacao, TipoLigacao } from '.'
 
-type Material = [materialId: string, espessura: number]
+export type Material = [materialId: string, espessura: number]
 type P = [x: number, y: number]
-const TOPO = 450, LAJE = 200, VIGA = 500, BASE = -780
-const soma = (c: Material[]) => c.reduce((s, q) => s + q[1], 0)
-const ISOLAMENTO: Eixo = ['isolamento', ['40', '60', '80', '100'], '60'], ISOLAMENTO_FORA: Eixo = ['isolamento', ['40', '60', '80', '100'], '80'], ISOLAMENTO_CAIXA: Eixo = ['isolamento', ['30', '40', '50', '60'], '40']
+export const TOPO = 450, LAJE = 200, VIGA = 500, BASE = -780
+export const soma = (c: Material[]) => c.reduce((s, q) => s + q[1], 0)
+export const ISOLAMENTO: Eixo = ['isolamento', ['40', '60', '80', '100'], '60'], ISOLAMENTO_FORA: Eixo = ['isolamento', ['40', '60', '80', '100'], '80'], ISOLAMENTO_CAIXA: Eixo = ['isolamento', ['30', '40', '50', '60'], '40']
 const isolamentoDe = (e: Escolha) => (e.parede === 'dupla' ? ISOLAMENTO_CAIXA : e.parede === 'interior' ? ISOLAMENTO : ISOLAMENTO_FORA)
 
 /** Fachada: camadas, faces, primeira camada resistente (`k`) e faces dela. Na parede dupla, `x2` é a face de dentro do pano interior. */
-function fachada(e: Escolha) {
+export function fachada(e: Escolha) {
   const c = camadasDe({ caixa: 'parcial', ...e, isolamento: e.isolamento ?? '60' }), f = faces(c), n = c.length - 1
   const k = c.findIndex(([m]) => ['tijolo', 'bloco-leve', 'la-mineral', 'pir', MADEIRA].includes(m!) || (e.parede === 'painel' && m === 'cortica'))
   return { c, f, n, k, W: largura(c), x1: f[k][0], x2: e.parede === 'dupla' ? f[n - 1][1] : f[k][1], i: Number(e.isolamento ?? 60) }
 }
-type Fachada = ReturnType<typeof fachada>
+export type Fachada = ReturnType<typeof fachada>
 /** Camadas da fachada, cada uma entre as suas alturas; as que têm as mesmas ficam no mesmo elemento. */
-function muro(nome: string, { c, f }: Fachada, de: (j: number) => number, ate: (j: number) => number): Objeto[] {
+export function muro(nome: string, { c, f }: Fachada, de: (j: number) => number, ate: (j: number) => number): Objeto[] {
   const r: { x: number; y1: number; y2: number; camadas: Material[]; fim: number }[] = []
   c.forEach(([m, esp], j) => {
     const y1 = de(j), y2 = ate(j), u = r[r.length - 1]
@@ -40,30 +40,34 @@ interface Corte {
   /** Onde começa o isolamento do piso, se dobrar com o da parede. */
   xi?: number
   /** Etiquetas à esquerda e em baixo, se o material ainda não tiver uma. */
-  esquerda?: [materialId: string, x: number, y: number][]; baixo?: [materialId: string, y: number, x?: number][]
+  esquerda?: [materialId: string, x: number, y: number, ate?: number][]; baixo?: [materialId: string, y: number, x?: number][]
   cotas: number[]; textos: [texto: keyof Textos['modelos']['textos'], x: number, y: number][]; semParede?: boolean; semRodape?: boolean; fundo?: number
+  /** Chão da varanda, do lado de fora: vai do corte, em `x`, até à parede. */
+  varanda?: { camadas: Material[]; x: number; ate: number; cotas?: number[]; /** Até onde desce a linha de rotura, se não for como do lado de dentro. */ fundo?: number }
 }
 /** Junta o piso, as roturas, as cotas, os textos e as etiquetas, que são iguais em todos. */
-function acabar(o: Corte, t: Textos) {
+export function acabar(o: Corte, t: Textos) {
   const { W, c } = o.a, fim = W + 620, T = soma(o.piso), D = o.h + soma(o.sob), vistos = new Set<string>(), novo = (m: string) => !vistos.has(m) && !!vistos.add(m), y = (l: Material[], n: number) => soma(l.slice(0, n)) + l[n][1] / 2
   const iso = o.xi !== undefined ? o.piso[o.piso.length - 1] : null, corrente = iso ? o.piso.slice(0, -1) : o.piso, X = (n: number) => W + 340 + n * 80, x0 = o.semParede ? -500 : W
   const paredes = o.semParede ? etiquetas(c, -o.h - 230, vistos) : etiquetas(c, TOPO - 25, vistos)
   const acima = o.piso.map(([m], n): [string, number] => [m, T - y(o.piso, n)]).filter(([m]) => novo(m)), abaixo = ([[o.estrutura, -o.h / 2], ...o.sob.map(([m], n) => [m, -o.h - y(o.sob, n)]), ...(o.baixo ?? [])] as [string, number, number?][])
+  const v = o.varanda, tv = v ? soma(v.camadas) : 0, naVaranda = (v?.camadas ?? []).map(([m], n): [string, number] => [m, tv - y(v!.camadas, n)]).filter(([m]) => novo(m))
   const esquerda = (o.esquerda ?? []).filter(([m]) => novo(m)), emBaixo = abaixo.filter(([m]) => novo(m))
   return montar(t.catalogo.lista[o.nome].nome, 10, [
     ...o.pecas, laje('Pavimento', x0, fim, T, corrente), ...(iso ? [laje('Isolamento do pavimento', o.xi!, fim, iso[1], [iso])] : []), ...(o.semParede || o.semRodape ? [] : [ret('madeira', W, T, W + 15, T + 80)]),
     ...(o.semParede ? [rotura([-500, -D], [-500, T])] : [rotura([0, TOPO], [W, TOPO]), ...cotasFachada(c, TOPO)]), rotura([fim, -(o.fundo ?? D)], [fim, T]),
     ...cotasV(fim + 75, fim, o.cotas), ...o.textos.map(([x, a, b]) => texto(t.modelos.textos[x], a, b)),
     ...paredes, ...acima.map(([, v], n) => etiqueta(X(n), v, X(n), T + 130)), ...emBaixo.map(([, v, x], n) => etiqueta(x ?? X(n), v, x ?? X(n), -(o.fundo ?? D) - 130)),
-    ...esquerda.map(([, x, v]) => etiqueta(x, v, ESQ, v)),
+    ...esquerda.map(([, x, y, ate = y]) => etiqueta(x, y, ESQ, ate)),
+    ...(v ? [laje('Chão da varanda', v.x, v.ate, tv, v.camadas), rotura([v.x, -(v.fundo ?? o.fundo ?? D)], [v.x, tv]), ...(v.cotas?.length ? cotasV(v.x - 75, v.x, v.cotas) : []), ...naVaranda.map(([, q], n) => etiqueta(v.x + 35 + n * 75, q, v.x + 35 + n * 75, tv + 110))] : []),
   ])
 }
-const zonaDe = (W: number, y1: number, y2: number): P[] => [[-14, y1], [W + 14, y1], [W + 14, y2], [-14, y2]]
+export const zonaDe = (W: number, y1: number, y2: number): P[] => [[-14, y1], [W + 14, y1], [W + 14, y2], [-14, y2]]
 /** Piso corrente sobre laje de betão, com isolamento por baixo da betonilha ou não. */
-const piso = (isolamento = 0): Material[] => [['madeira', 14], ['betonilha', 60], ...(isolamento ? [['xps', isolamento] as Material] : [])]
-const cotasPiso = (i: number) => (i ? [0, i, i + 60] : [0, 60])
+export const piso = (isolamento = 0): Material[] => [['madeira', 14], ['betonilha', 60], ...(isolamento ? [['xps', isolamento] as Material] : [])]
+export const cotasPiso = (i: number) => (i ? [0, i, i + 60] : [0, 60])
 /** O isolamento da parede é por dentro e encontra o do piso: o acabamento só começa por cima dele. */
-const dobra = (e: Escolha) => e.parede === 'interior' || e.parede === 'aco'
+export const dobra = (e: Escolha) => e.parede === 'interior' || e.parede === 'aco'
 
 // Pavimento térreo
 

@@ -6,6 +6,7 @@ import type { Desenhado } from '../modelos/pecasModelo'
 import { novoId, type Documento } from '../tipos'
 import { paredes } from './paredes'
 import { pavimentos } from './pavimentos'
+import { varandas } from './varandas'
 
 export type NomeLigacao = keyof Textos['catalogo']['lista']
 export type NomeEixo = keyof Textos['catalogo']['eixos']
@@ -29,7 +30,7 @@ export interface TipoLigacao {
   /** Que mudança mostra o efeito da correção: a situação má e a boa. */
   par(e: Escolha): [sem: Escolha, com: Escolha] | null
 }
-export const ligacoes: TipoLigacao[] = [...paredes, ...pavimentos]
+export const ligacoes: TipoLigacao[] = [...paredes, ...pavimentos, ...varandas]
 export const ligacaoDe = (id: string | undefined) => ligacoes.find((l) => l.id === id)
 export const enderecoFicha = (id: number) => `https://www.itecons.uc.pt/catalogoptl/index.php?module=nivs&id=${id}`
 
