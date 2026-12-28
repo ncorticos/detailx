@@ -50,14 +50,14 @@ function EstadoFicheiro({ comAviso }: { comAviso: boolean }) {
   return <span className="nota">{copiaFalhou ? x.semCopia : recuperado ? x.recuperado : x.porGuardar}</span>
 }
 
-export function App() {
+export function App({ inicial }: { inicial: Pagina }) {
   const { doc, projeto, ativo, ferramenta, passado, futuro, selecao, abertura } = useEditor()
   const a = useEditor.getState()
   const [separador, setSeparador] = useState<'selecao' | 'materiais' | 'layers' | 'pedir' | 'revisao'>('selecao')
   const [pedido, setPedido] = useState({ de: '', frase: '' })
   const [editaArtes, setEditaArtes] = useState(false)
   const [folha, setFolha] = useState(false), [partilha, setPartilha] = useState(false)
-  const [pagina, setPagina] = useState<Pagina>('detalhes')
+  const [pagina, setPagina] = useState<Pagina>(inicial)
   const noDesenho = pagina === 'desenho'
   const [materialAberto, setMaterialAberto] = useState('betao-armado')
   /** Valor em falta que se foi completar à biblioteca a partir de um relatório. */

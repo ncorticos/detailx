@@ -135,7 +135,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           {rel.avisos.map((a) => <p key={a} className="diferente">{a}</p>)}
           {aba === 'termica' && <label className="opcao"><input type="checkbox" checked={conta.entreEspacos} onChange={(e) => { const { entreEspacos: _, ...l } = linha; definirLinha(d.id, e.target.checked ? { ...l, entreEspacos: true } : l) }} />{x.entre}</label>}
           <h2>{x.formula}</h2>
-          <div className="formula">{rel.formula.map((f) => <div key={f}>{f}</div>)}{rel.fonteFormula && <div><Fonte texto={rel.fonteFormula.texto} url={rel.fonteFormula.ligacao} /></div>}<div><a href="./contas/" target="_blank" rel="noopener noreferrer">{t.contas.ver}</a></div></div>
+          <div className="formula">{rel.formula.map((f) => <div key={f}>{f}</div>)}{rel.fonteFormula && <div><Fonte texto={rel.fonteFormula.texto} url={rel.fonteFormula.ligacao} /></div>}<div><a href="../contas/" target="_blank" rel="noopener noreferrer">{t.contas.ver}</a></div></div>
           <h2>{rel.dados}</h2>
           <table>
             <thead><tr><th scope="col" className="num">{x.numero}</th><th scope="col">{rel.colunaNome}</th>{rel.colunas.map(([nome, unidade]) => <th key={nome} scope="col" className="num">{nome}<br />{unidade}</th>)}</tr></thead>

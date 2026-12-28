@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: #22282b; font: 16px/1.5 "Helvetica Neue", Arial, sans-serif; }
+a { color: #174ca8; } :focus-visible { outline: 2px solid #1d5fd1; outline-offset: 2px; }
+header, main, footer { max-width: 1180px; margin: auto; padding: 0 28px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 64px; } header b { font-size: 17px; }
+nav { display: flex; align-items: center; gap: 24px; } nav a:not(.botao), footer a, .exemplos .ligacoes a { min-height: 44px; display: inline-flex; align-items: center; } nav a:not(.botao) { text-decoration: none; } nav a:not(.botao):hover { text-decoration: underline; }
+.botao { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #a9b7bc; border-radius: 6px; color: #22282b; text-decoration: none; } .botao:hover { background: #f0f4f5; }
+.principal { background: #1d5fd1; border-color: #1d5fd1; color: #fff; } .principal:hover { background: #174ca8; }
+.abertura { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; padding: 44px 0 52px; border-top: 1px solid #cbd5d8; }
+h1 { font-size: 44px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 18px; text-wrap: balance; } .abertura p { font-size: 18px; margin: 0 0 20px; max-width: 34em; } .abertura svg { width: 100%; height: auto; max-height: 520px; display: block; }
+.ligacoes { display: flex; flex-wrap: wrap; gap: 10px; } .abertura .botao { font-size: 16px; } .nota, .abertura .nota { color: #4c585c; font-size: 14px; }
+h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 8px; } main > section, .dois { padding: 44px 0; border-top: 1px solid #cbd5d8; } .nota { margin: 0; }
+.exemplos { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } .exemplos li { display: flex; flex-direction: column; }
+.exemplos .desenho { background: #f6f8f9; border-radius: 6px; padding: 12px; } .exemplos svg { width: 100%; height: 246px; display: block; } h3 { font-size: 18px; margin: 14px 0 4px; } .exemplos p { margin: 0 0 10px; font-size: 15px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; font-size: 15px; } dt { color: #4c585c; } dd { margin: 0; font-variant-numeric: tabular-nums; } dd small { display: block; font-size: 14px; color: #4c585c; }
+.exemplos .ligacoes { margin: auto 0 0; gap: 0 20px; }
+.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; } .dois ul { margin: 10px 0 0; padding-left: 20px; } .dois li { margin: 6px 0; }
+footer { font-size: 14px; } footer { display: flex; flex-wrap: wrap; gap: 0 24px; padding-bottom: 32px; } footer::before { content: ""; width: 100%; border-top: 1px solid #cbd5d8; margin-bottom: 14px; }
+.telemovel { display: none; }
+@media (max-width: 860px) {
+  header, main, footer { padding-left: 18px; padding-right: 18px; } nav { gap: 18px; }
+  .abertura { grid-template-columns: minmax(0, 1fr); padding: 26px 0 34px; gap: 22px; } h1 { font-size: 33px; } .abertura p { font-size: 17px; } .exemplos, .dois { grid-template-columns: minmax(0, 1fr); } .dois { gap: 30px; } main > section, .dois { padding: 32px 0; }
+}
+/* Num telemóvel não se desenha: ficam os exemplos. Uma janela estreita ou ampliada num computador continua a poder abrir a app. */
+@media (max-width: 860px) and (pointer: coarse) { .computador { display: none !important; } .telemovel { display: block; } }

@@ -116,6 +116,20 @@ export const pt = {
       alema: 'As massas volúmicas são de produtos genéricos da Alemanha. Confirma a do produto escolhido, sobretudo nos tijolos furados.', legal: 'Não serve para demonstrar requisitos legais.',
     },
   },
+  entrada: {
+    menu: 'Menu', abrir: 'Abrir a app', contas: 'Contas', verExemplosCurto: 'Exemplos', verExemplos: 'Ver exemplos', junto: 'O exemplo juntou-se ao teu projeto como',
+    titulo: 'Pormenores construtivos, do desenho à obra', resumo: 'Escolhe um modelo ou descreve o que precisas, acerta as camadas e as medidas, e leva a folha A4 ou o QR para a obra.',
+    gratuita: 'Gratuita e sem conta. Os projetos ficam no teu computador.', noTelemovel: 'Para desenhar, abre esta página num computador. No telemóvel podes ver os exemplos.',
+    tresExemplos: 'Três exemplos para abrir e alterar', zonaCorrente: 'Valores calculados pela app, em zona corrente. Não incluem pontes térmicas.', carbono: 'Carbono', naoConta: 'não conta', abrirNaApp: 'Abrir na app', comoEmObra: 'Ver como em obra',
+    exemplos: {
+      parede: { nota: 'O isolamento passa à frente do topo da laje.', u: 'U da parede', foraDoU: [] as string[] },
+      cobertura: { nota: 'O isolamento sobe pela platibanda, com capeamento em pedra.', u: 'U da cobertura', foraDoU: ['correção da água da chuva'] },
+      caixilho: { nota: 'O caixilho encosta ao isolamento e o peitoril tem pingadeira.', u: 'U da parede', foraDoU: [] as string[] },
+    },
+    faz: 'O que faz', fazLista: ['Desenha a 1:5, 1:10 e 1:20, com camadas, cotas e legenda por arte.', 'Calcula o U, o carbono do fabrico e uma estimativa do som, com a fonte de cada valor.', 'Exporta em PDF A4, SVG e DXF, e aceita um DXF como fundo.', 'Guarda versões e comentários, e mostra o detalhe no telemóvel, em obra.'],
+    naoFaz: 'O que não faz', naoFazLista: ['Não calcula pontes térmicas, condensações nem estruturas.', 'Não substitui o projeto nem a verificação regulamentar.', 'Não inventa valores: os que faltam aparecem como «por preencher».', 'Não se desenha no telemóvel: aí só se consulta.'],
+    comoContas: 'Como se fazem as contas', codigo: 'Código no GitHub',
+  },
   contas: {
     app: 'Detalhes construtivos', abrir: 'Abrir a app', titulo: 'Contas conferidas', indice: 'Contas desta página',
     intro: ['Estas contas foram feitas à parte e comparadas com a app. O valor «na app» é calculado agora, pelas mesmas funções que fazem os relatórios. Os mesmos casos são testados antes de cada publicação.', 'As parcelas aparecem arredondadas, mas o total soma os valores completos.'],

@@ -23,7 +23,7 @@ ${caso.semValor.length ? `<p>${seguro(`${x.fora}: ${enumerar(caso.semValor.map((
 
 export function corpoContas(t: Textos, ano: number): string {
   const x = t.contas
-  return `<header><b>${x.app}</b><a href="../">${x.abrir}</a></header>
+  return `<header><b><a href="../">${x.app}</a></b><a href="../app/">${x.abrir}</a></header>
 <main><h1>${x.titulo}</h1>${x.intro.map((p) => `<p>${seguro(p)}</p>`).join('')}
 <nav aria-label="${x.indice}"><ul>${casos.map((c) => `<li><a href="#${c.id}">${seguro(x.casos[c.id].nome)}</a></li>`).join('')}</ul></nav>
 ${casos.map((c) => seccao(c, t, ano)).join('\n')}

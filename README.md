@@ -2,14 +2,15 @@
 
 Desenhar pormenores construtivos à escala 1:5 a 1:20, com camadas, legenda por arte, relatórios, PDF, SVG e DXF. Corre toda no browser: os projetos ficam em ficheiros JSON de quem os faz e não são enviados para nenhum servidor.
 
-App: https://ncorticos.github.io/detalhes-construtivos/
+Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app/`)
 
-- `npm install` instala; `npm run dev` abre em http://localhost:5188; `npm test` corre os testes.
+- `npm install` instala; `npm run dev` abre em http://localhost:5188 (a app em /app/); `npm test` corre os testes.
 - `src/modelo`: geometria, camadas, cotas, materiais, tramas, legenda e vista (funções puras, com testes).
 - `src/estado`: documento, histórico, seleção e layers.
 - `src/exportar`: PDF, SVG e DXF, todos a partir das formas de `src/modelo/desenho.ts`. `layersDxf.ts` decide os layers do DXF: por arte, por arte e material, ou como no desenho.
 - `src/modelo/versoes.ts`: comentários e versões de cada detalhe, dentro do JSON do projeto. Uma versão guarda o desenho, a escala, os layers e as linhas de cálculo; artes, fichas de materiais e desenho de fundo são sempre os atuais. Uma variante começa sem comentários nem versões.
 - `src/modelo/lerDxf.ts` e `fundo.ts`: leitura de um DXF e desenho de fundo. O fundo fica no JSON do projeto, só guia, e não entra na legenda, nas contas nem nas exportações. Limite: 60 000 números (cerca de 15 000 linhas).
+- `src/entrada` e `index.html`: página de entrada, com três exemplos (`src/modelo/exemplos.ts`) desenhados e calculados pela app. `app/#exemplo=parede` abre um exemplo; se houver trabalho por guardar, junta-se a ele.
 - `src/partilha`: ligação e QR. O detalhe vai compactado na parte da ligação depois do #, que não chega ao servidor. Só se partilha uma versão guardada, e só o que se vê no desenho. O endereço publicado está em `ligacao.ts`.
 - `src/obra` e `v/`: página para ver o detalhe em obra, sem React. `ligar.ts` também vai por extenso na página que se descarrega, por isso não pode usar nada de fora.
 - `src/modelo/termica.ts`: camadas atravessadas pela linha de cálculo e U-value. Valores genéricos em `materiais.ts`, fontes em `fontes.ts`.
