@@ -1,3 +1,4 @@
+import { calcularTermica } from '../termica'
 import { describe, expect, it } from 'vitest'
 import { t } from '../../textos'
 import { criarEstado } from '../../estado/editor'
@@ -55,6 +56,20 @@ describe('regras de construção', () => {
     for (let y = 65; y < 460; y += 10) expect(em(c, 180, y)).toBe('xps'); for (let x = 156; x < 850; x += 10) expect(em(c, x, 110)).toBe('xps')
     const f = criar('fundacao'); for (let y = -555; y < 280; y += 10) expect(em(f, -40, y)).toMatch(/xps|cortica/); expect(em(f, 230, -60)).toBe('xps')
     expect(em(criar('caixilho'), 1, 20)).toBe('xps')
+  })
+  it('cobertura ajardinada: faixa de brita de 300 mm, membrana contínua e terra só do lado de dentro do perfil', () => {
+    for (const terra of [80, 200]) {
+      const d = criar('coberturaAjardinada', { terra }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, geo = 191, topo = geo + terra
+      for (let x = 215; x < 505; x += 10) expect(em(x, topo - 5), `${x}`).toBe('brita')
+      for (let x = 520; x < 915; x += 10) expect(em(x, topo - 5), `${x}`).toBe('terra-vegetal')
+      for (let x = 155; x < 915; x += 10) expect(em(x, 64), `${x}`).toBe('membrana-betuminosa')
+      for (let y = 65; y < topo + 250; y += 10) expect(em(154, y), `${y}`).toBe('membrana-betuminosa')
+    }
+  })
+  it('cobertura ajardinada: sem valor com fonte, a terra e a drenagem ficam fora do U e o relatório diz quais', () => {
+    const d = criar('coberturaAjardinada'), r = calcularTermica(d, d.linhas![0])!
+    expect(r.camadas.map((c) => c.material?.id)).toEqual(['terra-vegetal', 'geotextil', 'membrana-drenante', 'xps', 'membrana-betuminosa', 'betonilha', 'betao-armado', 'reboco'])
+    expect(r.faltam.map((c) => c.material?.id)).toEqual(['terra-vegetal', 'membrana-drenante']); expect(r.U).toBeGreaterThan(0.3); expect(r.U).toBeLessThan(0.35)
   })
   it('guarda: 1100 mm acima do pavimento, vão por baixo do vidro até 90 mm e membrana furada só no modelo sobre a laje', () => {
     for (const id of ['guardaFrente', 'guardaTopo']) for (const betonilha of [50, 80]) {

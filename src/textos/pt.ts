@@ -211,12 +211,13 @@ export const pt = {
     nenhum: 'Nenhum', pontes: 'Pontes térmicas', pontesNota: 'Ligações correntes onde a estrutura se aproxima do exterior. A zona tracejada mostra por onde sai mais calor.', filtrar: 'Mostrar', todas: 'Todas',
     grupos: { paredes: 'Paredes', pavimentos: 'Pavimentos', varandas: 'Varandas', coberturas: 'Coberturas', vaos: 'Vãos' },
     parametros: {
-      isolamento: 'Isolamento da parede', alvenaria: 'Alvenaria', laje: 'Laje', betonilha: 'Betonilha', isolamentoCobertura: 'Isolamento da cobertura', platibanda: 'Altura da platibanda acima da brita',
+      isolamento: 'Isolamento da parede', alvenaria: 'Alvenaria', laje: 'Laje', betonilha: 'Betonilha', isolamentoCobertura: 'Isolamento da cobertura', terra: 'Terra', platibanda: 'Altura da platibanda acima da brita',
       caixaAr: 'Caixa de ar ventilada', balanco: 'Balanço da pedra', isolamentoPavimento: 'Isolamento do pavimento', sapataLargura: 'Largura da sapata', sapataAltura: 'Altura da sapata',
       isolamentoBetao: 'Isolamento à frente do betão', corteTermico: 'Corte térmico entre a laje e a varanda', isolamentoViga: 'Isolamento na face da viga', isolamentoPlatibanda: 'Isolamento por dentro e no topo', isolamentoCaixa: 'Isolamento dentro da caixa',
     },
     lista: {
       parede: { nome: 'Parede exterior e laje', nota: 'O isolamento passa à frente do topo da laje, sem interrupção.' },
+      coberturaAjardinada: { nome: 'Cobertura ajardinada e platibanda', nota: 'Uma faixa de brita de 300 mm afasta a terra da platibanda. Entre as duas, um perfil perfurado e o filtro. A membrana, em duas camadas, tem de resistir às raízes. O peso da terra com água é do projeto de estruturas. A espessura da terra depende das plantas. A pendente da cobertura, de pelo menos 2%, não está desenhada.' },
       cobertura: { nome: 'Cobertura invertida e platibanda', nota: 'O isolamento sobe pela platibanda. O capeamento tem pingadeira de 10 × 10 mm, a 20 mm da extremidade, nos dois lados. A pendente da cobertura não está desenhada.' },
       caixilho: { nome: 'Caixilharia: peitoril', nota: 'O caixilho encosta ao isolamento da parede. O peitoril tem pingadeira de 10 × 10 mm, a 20 mm da extremidade. O perfil é esquemático.' },
       fundacao: { nome: 'Fundação e pavimento térreo', nota: 'O isolamento da parede desce até à sapata. As medidas da sapata são só de desenho: o cálculo é do projeto de estruturas.' },
@@ -443,7 +444,7 @@ export const pt = {
     acrescentados: ['1 objeto que acrescentaste não sai do sítio.', '{n} objetos que acrescentaste não saem do sítio.'], bloqueado: 'Há um layer bloqueado com peças que iam mudar. Desbloqueia-o para aplicar.',
     perde: 'O que mexeste à mão neste desenho perde-se: ele é refeito. Podes anular.', exemplosSituacao: ['Passa o isolamento para 12 cm', 'Troca o tijolo por bloco de betão'],
     outroModelo: 'A IA respondeu com outro pormenor. Pede-lhe que mantenha este.',
-    exemplos: { parede: ['Passa o isolamento para 12 cm e troca a cortiça por EPS', 'Mais 5 cm na laje'], cobertura: ['Passa o isolamento da cobertura para 14 cm', 'Sobe a platibanda 5 cm'], caixilho: ['Passa o isolamento para 10 cm', 'Troca o tijolo por bloco de betão'], fundacao: ['Alarga a sapata 8 cm', 'Passa o isolamento do pavimento para 10 cm'], banho: ['Passa a parede de tijolo para 15 cm', 'Betonilha com 8 cm'],
+    exemplos: { coberturaAjardinada: ['Passa a terra para 15 cm', 'Passa o isolamento da cobertura para 14 cm'], parede: ['Passa o isolamento para 12 cm e troca a cortiça por EPS', 'Mais 5 cm na laje'], cobertura: ['Passa o isolamento da cobertura para 14 cm', 'Sobe a platibanda 5 cm'], caixilho: ['Passa o isolamento para 10 cm', 'Troca o tijolo por bloco de betão'], fundacao: ['Alarga a sapata 8 cm', 'Passa o isolamento do pavimento para 10 cm'], banho: ['Passa a parede de tijolo para 15 cm', 'Betonilha com 8 cm'],
       ventiladaArranque: ['Passa a caixa de ar para 5 cm', 'Passa o isolamento do pavimento para 10 cm'], ventiladaTopo: ['Passa a caixa de ar para 5 cm', 'Sobe a platibanda 5 cm'],
       ventiladaPeitoril: ['Passa a caixa de ar para 5 cm', 'Passa o isolamento para 10 cm'], ventiladaPadieira: ['Passa a caixa de ar para 5 cm', 'Passa o isolamento para 10 cm'], ventiladaOmbreira: ['Passa a caixa de ar para 5 cm', 'Passa o isolamento para 10 cm'],
       ventilada: ['Passa a caixa de ar para 5 cm', 'Troca a lã mineral por PIR'],

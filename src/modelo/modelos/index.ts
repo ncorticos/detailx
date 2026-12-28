@@ -4,6 +4,7 @@ import { novoId, type Documento, type Objeto, type Ponto, type Vapor, type Venti
 import { modeloBanho } from './banho'
 import { modeloCaixilho } from './caixilho'
 import { modeloCobertura } from './cobertura'
+import { modeloCoberturaAjardinada } from './coberturaAjardinada'
 import { modeloFundacao } from './fundacao'
 import { modeloGuardaFrente, modeloGuardaTopo } from './guarda'
 import { modeloParede } from './parede'
@@ -32,6 +33,7 @@ const DA_VENTILADA: Parte[] = [{ id: 'isolamento', inicial: 'la-mineral', opcoes
 const PARTES: Record<NomeModelo, Parte[]> = {
   parede: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }, { id: 'pavimento', inicial: 'madeira', opcoes: ['madeira', 'ceramico', 'pedra-natural'] }],
   cobertura: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
+  coberturaAjardinada: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   caixilho: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }],
   fundacao: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   ventilada: DA_VENTILADA, ventiladaArranque: DA_VENTILADA, ventiladaTopo: DA_VENTILADA, ventiladaPeitoril: DA_VENTILADA, ventiladaPadieira: DA_VENTILADA, ventiladaOmbreira: DA_VENTILADA,
@@ -46,7 +48,7 @@ const deitada = (y: number): [de: Ponto, ate: Ponto] => [{ x: 10, y }, { x: 100,
 /** Fachada ventilada. Começa bem fora, para apanhar a pedra do outro lado da caixa de ar. */
 const ventilada = (y: number): [de: Ponto, ate: Ponto, ventilacao: Ventilacao] => [{ x: -400, y }, { x: 100, y }, 'forte']
 const LINHAS: Partial<Record<NomeModelo, [de: Ponto, ate: Ponto, ventilacao?: Ventilacao][]>> = {
-  parede: [deitada(250)], cobertura: [[{ x: 640, y: -50 }, { x: 640, y: -150 }]], caixilho: [deitada(-155)], fundacao: [deitada(95)],
+  parede: [deitada(250)], cobertura: [[{ x: 640, y: -50 }, { x: 640, y: -150 }]], coberturaAjardinada: [[{ x: 640, y: -50 }, { x: 640, y: -150 }]], caixilho: [deitada(-155)], fundacao: [deitada(95)],
   ventilada: [ventilada(250)], ventiladaArranque: [ventilada(200)], ventiladaTopo: [ventilada(-350), [{ x: 640, y: -50 }, { x: 640, y: -150 }]], ventiladaPeitoril: [ventilada(-155)], ventiladaPadieira: [ventilada(280)], ventiladaOmbreira: [ventilada(150)],
   // Atravessa a caixa de ar até ao forro
   paredeBloco: [[{ x: 10, y: 150 }, { x: 318, y: 150 }], [{ x: 10, y: 350 }, { x: 318, y: 350 }]], paredeNaoUtil: [deitada(300)],
@@ -75,6 +77,7 @@ const PAREDE: [number, number[]] = [80, [60, 80, 100, 120]], CAIXA: [number, num
 export const modelos: Modelo[] = [
   definir('parede', modeloParede, { isolamento: [80, [60, 80, 100, 120, 140, 160]], alvenaria: [220, [150, 200, 220, 240]], laje: [200, [150, 200, 250, 300]], betonilha: [60, [50, 60, 80]] }),
   definir('cobertura', modeloCobertura, { isolamentoCobertura: [100, [80, 100, 120, 140, 160]], isolamento: PAREDE, platibanda: [250, [200, 250, 300]], balanco: [40, [40, 50, 60]] }),
+  definir('coberturaAjardinada', modeloCoberturaAjardinada, { terra: [100, [80, 100, 150, 200]], isolamentoCobertura: [100, [80, 100, 120, 140, 160]], isolamento: PAREDE, platibanda: [250, [250, 300]], balanco: [40, [40, 50, 60]] }),
   definir('caixilho', modeloCaixilho, { isolamento: PAREDE, alvenaria: [220, [200, 220, 240]], balanco: [40, [40, 50, 60]] }),
   definir('fundacao', modeloFundacao, { isolamentoPavimento: [80, [60, 80, 100, 120]], isolamento: PAREDE, sapataLargura: [620, [500, 620, 700, 800]], sapataAltura: [300, [300, 350, 400]] }),
   definir('ventilada', modeloVentilada, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [150, 200, 220, 240]], laje: [200, [150, 200, 250, 300]] }),

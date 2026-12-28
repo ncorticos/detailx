@@ -30,7 +30,7 @@ const SO_NO_CATALOGO = /\blsf\b|aco leve|estrutura (leve )?(de |em )?aco|steel f
 /** Ainda não há desenho: faz-se o mais parecido e diz-se. */
 /** A guarda tem modelo próprio, mas não entra no desenho de outra ligação. */
 const motivoDe = (trecho: string) => (/^guardas?(?!.*escada)/i.test(trecho) ? 'aParte' : 'semDesenho') as 'aParte' | 'semDesenho'
-const SEM_DESENHO = /escadas?(?! comu)|corrimaos?|corrimoes|guarda-?corpos?|guardas?( (d[ae]|em|metalicas?)( (vidro|ferro|aco|inox|aluminio|madeira|betao|varanda))?)|rampas?|floreiras?|(fachadas?|paredes?) cortina|fachadas?-cortina|coberturas? (ajardinadas?|verdes?|com jardim)|claraboias?|chamines?|lareiras?|piscinas?|elevador(es)?|caleiras?|algeroz(es)?|port(ao|oes)|pergulas?|muros?|pocos? de luz|juntas? de dilatacao|brise-?soleil|lanternins?/
+const SEM_DESENHO = /escadas?(?! comu)|corrimaos?|corrimoes|guarda-?corpos?|guardas?( (d[ae]|em|metalicas?)( (vidro|ferro|aco|inox|aluminio|madeira|betao|varanda))?)|rampas?|floreiras?|(fachadas?|paredes?) cortina|fachadas?-cortina|claraboias?|chamines?|lareiras?|piscinas?|elevador(es)?|caleiras?|algeroz(es)?|port(ao|oes)|pergulas?|muros?|pocos? de luz|juntas? de dilatacao|brise-?soleil|lanternins?/
 
 /** «isolamento … por dentro», sem outra coisa pelo meio. */
 const isolado = (onde: string) => `isola[a-z]*((?! e | mas | fora| exterior| dentro| interior| reboco)[^.;,]){0,34} (pelo|por|do lado de|do lado|do) (lado )?(${onde})|isolamento (${onde})`
@@ -147,7 +147,7 @@ export function lerFrase(frase: string, t: Textos): LeituraGeral {
   const r = lerDescricao(frase), { s, trecho } = preparar(frase), limpo = semNegados(s), tipo = tipoDe(frase), so = procurar(limpo, SO_NO_CATALOGO), isolada = EIXOS.parede!.find(([v]) => v === 'interior')![1]
   const sem = procurar(limpo, SEM_DESENHO)
   const modelo = 'interpretacao' in r ? r.interpretacao.modelo.valor : 'qual' in r ? r.qual[0] : undefined
-  if (modelo?.startsWith('guarda')) return r
+  if (modelo?.startsWith('guarda') || modelo === 'coberturaAjardinada') return r
   if (!sem && modelo?.startsWith('ventilada')) return r
   // «escada em consola»: tirando o que não sei desenhar, não sobra nenhuma ligação
   const resto = sem ? tipoDe(limpo.slice(0, sem.de) + espacos(limpo.slice(sem.de, sem.ate)) + limpo.slice(sem.ate)) ?? (/cobertura/.test(limpo.slice(sem.de, sem.ate)) ? tipo : null) : tipo

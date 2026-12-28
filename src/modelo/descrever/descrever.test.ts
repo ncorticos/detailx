@@ -73,7 +73,7 @@ describe('regras', () => {
     expect(lerDescricao('algo com 12 cm de cortiça')).toEqual({ qual: [] }); expect(lerDescricao('janela junto à platibanda')).toEqual({ qual: ['cobertura', 'caixilho'] }); expect(lerDescricao('')).toEqual({ qual: [] })
     expect(lerDescricao('algo com 12 cm de cortiça', 'parede')).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'escolha' } }, medidas: { isolamento: { valor: 120 } } } })
   })
-  it.each([['parede dupla de tijolo 15 com caixa de ar', 'parede dupla'], ['parede com isolamento pelo interior de 6 cm', 'isolamento pelo interior'], ['cobertura ajardinada', 'cobertura ajardinada'], ['parede cortina', 'parede cortina']])('não desenha outra coisa em vez de «%s»', (f, fora) => { expect(lerDescricao(f)).toEqual({ fora }) })
+  it.each([['parede dupla de tijolo 15 com caixa de ar', 'parede dupla'], ['parede com isolamento pelo interior de 6 cm', 'isolamento pelo interior'], ['cobertura inclinada', 'cobertura inclinada'], ['parede cortina', 'parede cortina']])('não desenha outra coisa em vez de «%s»', (f, fora) => { expect(lerDescricao(f)).toEqual({ fora }) })
   it('lê a fachada ventilada e a sua caixa de ar', () => {
     const i = ler('fachada ventilada com placas de pedra, caixa de ar de 5 cm, 10 cm de lã de rocha e tijolo de 20'); expect(i.modelo.valor).toBe('ventilada')
     expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor]))).toEqual({ caixaAr: 50, isolamento: 100, alvenaria: 200 }); expect(i.faltas).toEqual([])
@@ -85,6 +85,11 @@ describe('regras', () => {
       ['peitoril da janela em fachada ventilada, tijolo de 20', 'ventiladaPeitoril', { alvenaria: 200 }], ['padieira de janela com fachada ventilada em pedra', 'ventiladaPadieira', {}], ['ombreira da janela numa fachada ventilada com caixa de ar de 5 cm', 'ventiladaOmbreira', { caixaAr: 50 }], ['topo da fachada ventilada com 12 cm de XPS na cobertura', 'ventiladaTopo', { isolamentoCobertura: 120 }],
     ] as const) { const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect(i.faltas, f).toEqual([]) }
     expect(lerDescricao('janela na fachada ventilada')).toEqual({ qual: ['ventiladaPeitoril', 'ventiladaPadieira', 'ventiladaOmbreira'] })
+  })
+  it('lê a cobertura ajardinada e a espessura da terra', () => {
+    for (const [f, medidas] of [['cobertura ajardinada com 15 cm de terra', { terra: 150 }], ['Telhado verde com substrato de 8 cm e 12 cm de XPS', { terra: 80, isolamentoCobertura: 120 }], ['terraço com jardim', {}], ['cobertura verde extensiva com platibanda de 30 cm', { platibanda: 300 }], ['jardim na cobertura com terra vegetal de 20 cm', { terra: 200 }]] as const) {
+      const i = ler(f); expect(i.modelo.valor, f).toBe('coberturaAjardinada'); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, propor(i, t).faltas], f).toEqual([[], [], []])
+    }
   })
   it('lê a guarda de varanda e pergunta onde se fixa', () => {
     for (const [f, m, medidas] of [['guarda de varanda em vidro à face da laje, laje de 20 cm', 'guardaFrente', { laje: 200 }], ['guarda da varanda fixada por cima da laje', 'guardaTopo', {}], ['guarda-corpos sobre a laje com betonilha de 5 cm', 'guardaTopo', { betonilha: 50 }]] as const) {
