@@ -1,0 +1,97 @@
+// Pedido para uma IA de conversa e leitura do que ela responde. A resposta só vale depois de verificada contra os modelos.
+import { material } from '../materiais'
+import { modelos, type NomeModelo, type NomeParametro, type NomeParte } from '../modelos'
+import type { Atual } from '../modelos/remodelar'
+import type { Textos } from '../../textos/pt'
+import { limitesDe, modeloDe, type Interpretacao } from './interpretacao'
+import { medidasDe } from './regras'
+
+export function escreverPedido(frase: string, t: Textos): string {
+  const x = t.modelos
+  const lista = modelos.map((m) => [
+    `- "${m.id}": ${x.lista[m.id].nome}`,
+    `  medidas: ${m.parametros.map((p) => `"${p.id}" (${x.parametros[p.id]}, ${p.opcoes[0]} a ${p.opcoes[p.opcoes.length - 1]})`).join(', ')}`,
+    `  materiais: ${m.partes.map((p) => `"${p.id}": ${p.opcoes.map((o) => `"${o}"`).join(' | ')}`).join('; ')}`,
+  ].join('\n')).join('\n')
+  const nomes = [...new Set(modelos.flatMap((m) => m.partes.flatMap((p) => p.opcoes)))].map((id) => `"${id}" = ${material(id, []).nome}`).join('; ')
+  return `${t.descrever.pedido.inicio}
+
+{"modelo": "parede", "medidas": {"isolamento": 80}, "materiais": {"isolamento": "cortica"}, "duvidas": []}
+
+${t.descrever.pedido.regras}
+
+${t.descrever.pedido.modelos}
+${lista}
+
+${t.descrever.pedido.materiais} ${nomes}
+
+${t.descrever.pedido.frase}
+"""
+${frase.trim()}
+"""
+`
+}
+
+/** Pedido para alterar um pormenor já desenhado. Leva só o modelo, as medidas e os materiais que tem. */
+export function escreverPedidoAlteracao(frase: string, atual: Atual, t: Textos): string {
+  const x = t.modelos, m = modeloDe(atual.id), p = t.alterar.pedido, nome = (o: string) => material(o, []).nome
+  return `${p.inicio}
+
+{"modelo": "${m.id}", "medidas": {}, "materiais": {}, "duvidas": []}
+
+${p.regras}
+
+${p.agora}
+- "modelo": "${m.id}" (${x.lista[m.id].nome})
+${m.parametros.map((q) => `- medida "${q.id}" (${x.parametros[q.id]}): ${atual.medidas[q.id] ?? q.inicial}; pode ir de ${q.opcoes[0]} a ${q.opcoes[q.opcoes.length - 1]}`).join('\n')}
+${m.partes.map((q) => { const a = atual.materiais[q.id] ?? q.inicial; return `- material "${q.id}": ${q.opcoes.includes(a) ? `"${a}"` : 'outro'}; pode ser ${q.opcoes.map((o) => `"${o}"`).join(' | ')}` }).join('\n')}
+
+${p.materiais} ${[...new Set(m.partes.flatMap((q) => q.opcoes))].map((o) => `"${o}" = ${nome(o)}`).join('; ')}
+
+${p.frase}
+"""
+${frase.trim()}
+"""
+`
+}
+
+export type ErroResposta = 'ilegivel' | 'modelo' | 'medida' | 'limites' | 'material'
+export type LeituraResposta = { interpretacao: Interpretacao; duvidas: string[] } | { nenhum: true; duvidas: string[] } | { erro: ErroResposta; onde?: string; min?: number; max?: number }
+const objeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/** Aceita texto à volta e blocos de código: procura o objeto que traz «modelo». */
+function extrair(texto: string): Record<string, unknown> | null {
+  for (let de = texto.indexOf('{'); de >= 0; de = texto.indexOf('{', de + 1)) for (let ate = texto.lastIndexOf('}'), n = 0; ate > de && n < 50; ate = texto.lastIndexOf('}', ate - 1), n++) {
+    try { const v: unknown = JSON.parse(texto.slice(de, ate + 1)); if (objeto(v) && 'modelo' in v) return v } catch { /* tenta um troço mais curto */ }
+  }
+  return null
+}
+
+export function lerResposta(texto: string, frase: string): LeituraResposta {
+  const r = extrair(texto.slice(0, 20000).replace(/[“”]/g, '"'))
+  if (!r) return { erro: 'ilegivel' }
+  const duvidas = Array.isArray(r.duvidas) ? r.duvidas.filter((d): d is string => typeof d === 'string' && !!d.trim()).slice(0, 5).map((d) => d.trim().slice(0, 300)) : []
+  if (r.modelo === null || r.modelo === 'nenhum') return { nenhum: true, duvidas }
+  const m = modelos.find((x) => x.id === r.modelo)
+  if (!m) return { erro: 'modelo', onde: String(r.modelo).slice(0, 60) }
+  if ((r.medidas !== undefined && !objeto(r.medidas)) || (r.materiais !== undefined && !objeto(r.materiais))) return { erro: 'ilegivel' }
+  const naFrase = medidasDe(frase), id: NomeModelo = m.id
+  const i: Interpretacao = { modelo: { valor: id, origem: { tipo: 'ia' } }, medidas: {}, materiais: {}, perguntas: [], faltas: [], porVerificar: [], semUso: [] }
+  for (const [k, v] of Object.entries(r.medidas ?? {})) {
+    if (v === null) continue
+    const limites = limitesDe(id, k as NomeParametro)
+    if (!limites) return { erro: 'medida', onde: k.slice(0, 60) }
+    if (typeof v !== 'number' || !(v >= limites[0] && v <= limites[1])) return { erro: 'limites', onde: `${k}: ${String(v).slice(0, 20)}`, min: limites[0], max: limites[1] }
+    i.medidas[k as NomeParametro] = { valor: v, origem: { tipo: 'ia', ...(naFrase.some((x) => x.mm.includes(v)) ? {} : { duvidosa: true }) } }
+  }
+  for (const [k, v] of Object.entries(r.materiais ?? {})) {
+    if (v === null) continue
+    const parte = modeloDe(id).partes.find((p) => p.id === k)
+    if (!parte || typeof v !== 'string' || !parte.opcoes.includes(v)) return { erro: 'material', onde: `${k}: ${String(v)}`.slice(0, 80) }
+    i.materiais[k as NomeParte] = { valor: v, origem: { tipo: 'ia' } }
+  }
+  // Medidas da frase que a IA deixou de fora
+  const usadas = Object.values(i.medidas).map((x) => x.valor)
+  i.faltas = naFrase.filter((x) => !x.mm.some((v) => usadas.includes(v))).map((x) => ({ trecho: frase.normalize('NFC').slice(x.de, x.ate), motivo: 'solto' }))
+  return { interpretacao: i, duvidas }
+}

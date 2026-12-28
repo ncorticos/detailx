@@ -1,0 +1,67 @@
+// Vocabulário português das regras que leem descrições. Sem acentos e em minúsculas, como fica o texto depois de `simplificar`.
+import type { NomeModelo } from '../modelos'
+
+/** Palavras que identificam o pormenor. «parede» só decide quando não há outra mais específica. */
+export const MODELOS: [NomeModelo, RegExp][] = [
+  ['banho', /casas? de banho|duches?|poliban|chuveiros?|base de chuveiro|instalacao sanitaria/g],
+  ['fundacao', /sapatas?|fundac(ao|oes)|pavimento terreo|massame|arranque d[ae]s? paredes?|(no|ao|com o|sobre o) (terreno|solo)|chao terreo|pavimento do res[ -]do[ -]chao/g],
+  ['cobertura', /coberturas?|topo do edificio|remate superior|terracos?|platibandas?|acroterio/g],
+  ['caixilho', /peitori(l|s)|parapeito da janela|(do|no) vao|caixilh(o|os|aria)|janelas?/g],
+  ['parede', /paredes?|fachadas?|capoto|etics|topo da laje/g],
+]
+/** O que ainda não há modelo para desenhar. */
+export const FORA = /corrima(o|os)|rampas?|floreiras?|poco de luz|estores?|palas?|guardas? (de|da)|juntas? de dilatacao|port(ao|oes)|pergulas?|isolamentos?( termicos?)? (pelo |por |no |do lado )?(interior|dentro)|divisorias?|paredes? (interior(es)?|divisorias?|duplas?|entre|que separa)|caixas? de ar|coberturas? (ajardinadas?|com jardim|verdes?|inclinadas?)|varandas?|escadas?|(?<!sem )degraus?|telhados?|claraboias?|chamines?|lareiras?|piscinas?|muros?|caves?|portas?|soleiras?|elevador(es)?|paredes? cortina|fachadas? (ventiladas?|cortina)|caleiras?|algeroz(es)?|vigas?|pilar(es)?|tetos? falsos?/
+
+export type Palavra = 'isolamentoParede' | 'isolamentoCobertura' | 'isolamentoPavimento' | 'isolamento' | 'alvenaria' | 'parede' | 'laje' | 'sapata' | 'platibanda' | 'largura' | 'altura' | 'balanco' | 'pavimento' | 'cobertura'
+const ISOL = 'isolamentos?( termicos?)?( exterior| pelo exterior)?'
+export const PALAVRAS: [Palavra, RegExp][] = [
+  ['isolamentoParede', new RegExp(`(${ISOL}|isolantes?) (d[ae] |na |das |nas |por fora da )?(paredes?|fachadas?|platibanda)|(paredes?|fachadas?) (exterior )?((com|tem|leva|de) )?(o |um )?(isolad[oa]s?|${ISOL})|capoto|etics`, 'g')],
+  ['isolamentoCobertura', new RegExp(`(${ISOL}|isolantes?) (d[ae] |na )?cobertura|coberturas? isoladas?|(${ISOL}|isolantes?) (sobre|por cima|em cima) (d?[ao] )?(laje( de cobertura)?|tela|impermeabilizacao)`, 'g')],
+  ['isolamentoPavimento', new RegExp(`(${ISOL}|isolantes?) (d[oe] |no )?(pavimento|chao|massame)( terreo)?|(pavimento|chao)( terreo)? isolado|(${ISOL}|isolantes?) (sob|por baixo|debaixo) (d?[ao] )?(chao|pavimento|massame|laje|betonilha)( terre[oa])?`, 'g')],
+  ['isolamento', new RegExp(`${ISOL}|isolantes?|isolad[oa]s?`, 'g')],
+  ['alvenaria', /((parede|pano) de )?alvenarias?/g], ['parede', /paredes?|fachadas?/g], ['laje', /lajes?( de piso| macica| intermedia)?/g], ['sapata', /sapatas?/g], ['platibanda', /platibandas?|(altura ((da )?platibanda )?)?acima (da )?brita|altura (da )?platibanda/g],
+  ['largura', /largura( da sapata)?|largo/g], ['altura', /altura( da sapata)?|alto/g], ['balanco', /balanco( (d[ae] )?(pedra|peitoril|capeamento))?|saliencia( da pedra)?|(pedra|peitoril|capeamento) (salientes?|a sair|sai)/g], ['pavimento', /pavimento( terreo)?|chao( terreo)?|piso/g], ['cobertura', /cobertura/g],
+]
+export const MATERIAIS: [string, RegExp][] = [
+  ['cortica', /(aglomerado (negro )?de )?cortica( expandida)?|\bicb\b/g], ['xps', /xps|poliestireno extrudido|roofmate|wallmate/g], ['eps', /eps( (grafitado|(100|150|200)(?!\s*(mm|cm|m\b|milim|centim))))?|poliestireno expandido|esferovite/g],
+  ['pir', /pir|poliisocianurato/g], ['la-mineral', /la mineral|la (de )?(rocha|vidro|pedra)|rockwool/g], ['fibra-madeira', /fibras? (de )?madeira/g],
+  ['tijolo-macico', /tijolos?( ceramicos?)? (macicos?|burros?)/g], ['tijolo', /tijolos?( ceramicos?)?( (furados?|vazados?|termicos?))?/g],
+  ['bloco-leve', /blocos? ((de )?betao leves?|leves?|(de )?(leca|argila expandida))|leca|argila expandida/g], ['bloco-betao', /blocos?( (de )?(betao|cimento))?/g], ['pedra-natural', /pedra( natural| calcaria)?|marmore|granito|calcario/g],
+  ['betao-leve', /betao (leve|celular)/g], ['clt', /\bclt\b|madeira lamelada cruzada/g], ['madeira-lamelada', /madeira lamelada( colada)?/g],
+  ['betao-armado', /betao( armado| a vista)?/g], ['betao-limpeza', /betao de limpeza/g], ['betonilha', /betonilha|betonia/g], ['brita', /brita|godo|seixo/g], ['geotextil', /geotextil/g],
+  ['membrana-betuminosa', /(membrana|tela) (betuminosa|asfaltica)/g], ['membrana-pvc', /(membrana|tela) de pvc/g], ['membrana-drenante', /(membrana|tela) (drenante|pitonada)/g], ['barreira-vapor', /(barreira|para)[ -]vapor/g],
+  ['reboco', /rebocos?|estuque/g], ['gesso-cartonado', /gesso cartonado|pladur/g], ['ceramico', /ceramicos?|azulejos?|ladrilhos?|mosaicos?|tijoleira|gres/g], ['telha', /telhas?/g],
+  ['madeira', /madeira|soalho/g], ['osb', /\bosb\b/g], ['contraplacado', /contraplacado/g], ['aluminio', /aluminio/g], ['zinco', /zinco/g], ['aco', /aco|metalic[oa]/g], ['vidro', /vidros?/g],
+]
+export const ISOLANTES = new Set(['cortica', 'xps', 'eps', 'pir', 'la-mineral', 'fibra-madeira'])
+export const ALVENARIAS = new Set(['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'pedra-natural'])
+
+/** Palavras comuns que não pedem nada ao desenho. */
+export const COMUNS = new Set(('quero queria preciso gostava desenha desenhar desenho desenhe faz fazer cria criar mostra pormenor pormenores detalhe detalhes corte construtivo construtiva solucao encontro ligacao remate zona parte '
+  + 'com sem para por pelo pela pelos pelas entre sobre sob dentro fora cima baixo frente lado lados dois duas ambos topo base num numa uma uns umas este esta esse essa que como onde quando tambem mais menos ainda cada seu sua '
+  + 'exterior exteriores interior interiores plana plano invertida invertido corrida corrido terreo terrea terreno solo acabamento acabado revestimento revestida revestido camada camadas espessura expessura medida medidas metros '
+  + 'que dos das nos nas aos num uns ate mas nao tem ser sao per seu sua meu ele ela dar por via mm cm centimetros milimetros simples normal tradicional corrente termico termica continuo continua feita feito tem ter leva levar fica ficar seja deve capeamento pingadeira pavimento chao placas placa painel solicito solicita represente representasse detalhe detalhasse projete compreende compreendendo incluindo sendo mede composto composta feitos executado executada realizado realizada construida construido utilizando usando aquela aquele podias consegue sera simula simular gera gerar obsequio murete acessivel assenta uns umas tendo conta depois vem armado calcaria espessuras camada regularizacao pano carvalho ralo linear virada branco pintado favor podes pode gostaria consideranda considerando detalhado secao seccao aplicacao app software modele modelasse gere gerasse renderizasse desenhasse desenhar desenhes andar piso casa edificio moradia').split(' '))
+
+const UNIDADES = ['', 'um', 'dois', 'tres', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezasseis', 'dezassete', 'dezoito', 'dezanove', 'vinte']
+const DEZENAS = ['vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa']
+/** Números por extenso até noventa e nove. */
+export const EXTENSO = new Map<string, number>(UNIDADES.map((p, i): [string, number] => [p, i]).slice(1))
+DEZENAS.forEach((d, i) => { EXTENSO.set(d, (i + 2) * 10); for (let u = 1; u < 10; u++) EXTENSO.set(`${d} e ${UNIDADES[u]}`, (i + 2) * 10 + u) })
+
+/** Palavras que se reconhecem mesmo com uma letra trocada, a mais ou a menos. */
+export const TOLERADAS = ('cortica esferovite poliestireno extrudido expandido roofmate wallmate mineral madeira tijolo tijolos bloco blocos betao betonilha pedra granito marmore ladrilho mosaico reboco isolamento isolante capoto alvenaria parede fachada laje sapata platibanda '
+  + 'largura altura balanco saliente pavimento peitoril caixilho caixilharia janela cobertura terraco fundacao duche poliban banho exterior terreno terreo massame soalho macico').split(' ')
+const NAO_SAO_ERROS = new Set('cortina cortinas'.split(' '))
+function umaLetra(a: string, b: string): boolean {
+  if (a.length === b.length) { const d = [...a].flatMap((c, i) => (c === b[i] ? [] : [i])); return d.length === 2 ? d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]] : d.length === 1 && a.length >= 7 && d[0] < a.length - 1 }
+  const [c, l] = a.length < b.length ? [a, b] : [b, a]
+  if (l.length - c.length !== 1 || c.length < 5 || l === `${c}s` || l === `${c}es`) return false
+  let i = 0; while (c[i] === l[i] && i < c.length) i++
+  return c.slice(i) === l.slice(i + 1)
+}
+/** A palavra certa, se só houver uma possível. */
+export function semErro(p: string): string | null {
+  if (p.length < 4 || COMUNS.has(p) || NAO_SAO_ERROS.has(p) || TOLERADAS.includes(p) || TOLERADAS.includes(p.replace(/e?s$/, ''))) return null
+  const l = TOLERADAS.filter((t) => umaLetra(p, t))
+  return l.length === 1 ? l[0] : null
+}

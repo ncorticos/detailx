@@ -1,0 +1,21 @@
+# Aplicação de detalhes construtivos
+
+Desenhar pormenores construtivos à escala 1:5 a 1:20, com camadas, legenda por arte, relatórios, PDF, SVG e DXF. Corre toda no browser: os projetos ficam em ficheiros JSON de quem os faz e não são enviados para nenhum servidor.
+
+App: https://ncorticos.github.io/detalhes-construtivos/
+
+- `npm install` instala; `npm run dev` abre em http://localhost:5188; `npm test` corre os testes.
+- `src/modelo`: geometria, camadas, cotas, materiais, tramas, legenda e vista (funções puras, com testes).
+- `src/estado`: documento, histórico, seleção e layers.
+- `src/exportar`: PDF, SVG e DXF, todos a partir das formas de `src/modelo/desenho.ts`. `layersDxf.ts` decide os layers do DXF: por arte, por arte e material, ou como no desenho.
+- `src/modelo/versoes.ts`: comentários e versões de cada detalhe, dentro do JSON do projeto. Uma versão guarda o desenho, a escala, os layers e as linhas de cálculo; artes, fichas de materiais e desenho de fundo são sempre os atuais. Uma variante começa sem comentários nem versões.
+- `src/modelo/lerDxf.ts` e `fundo.ts`: leitura de um DXF e desenho de fundo. O fundo fica no JSON do projeto, só guia, e não entra na legenda, nas contas nem nas exportações. Limite: 60 000 números (cerca de 15 000 linhas).
+- `src/partilha`: ligação e QR. O detalhe vai compactado na parte da ligação depois do #, que não chega ao servidor. Só se partilha uma versão guardada, e só o que se vê no desenho. O endereço publicado está em `ligacao.ts`.
+- `src/obra` e `v/`: página para ver o detalhe em obra, sem React. `ligar.ts` também vai por extenso na página que se descarrega, por isso não pode usar nada de fora.
+- `src/modelo/termica.ts`: camadas atravessadas pela linha de cálculo e U-value. Valores genéricos em `materiais.ts`, fontes em `fontes.ts`.
+- `src/modelo/carbono.ts`: carbono incorporado (A1 a A3) por camada. Fatores da ÖKOBAUDAT 2024-III em `registosCarbono.ts`; quase todos são válidos até 2026 e a app avisa quando passam de validade.
+- `src/modelo/som.ts`: estimativa grosseira do isolamento ao som aéreo (RA) pela lei da massa do CTE DB-HR, só com a folha mais pesada. As massas volúmicas genéricas vêm dos mesmos registos da ÖKOBAUDAT.
+- `src/modelo/folhaRelatorios.ts`: relatórios em A4. A forma comum a todos está em `relatorio.ts`.
+- Licenças das fontes: a ÖKOBAUDAT é gratuita, com a fonte citada. Os valores do LNEC podem ser divulgados.
+- `src/editor`: interface. `src/textos`: textos em PT-PT.
+- Cada envio para `main` corre os testes e publica a app (`.github/workflows/publicar.yml`).

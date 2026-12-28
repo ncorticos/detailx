@@ -1,0 +1,117 @@
+// Biblioteca genérica: nome, arte, cor, trama e espessura do contorno (mm de papel).
+// Propriedades físicas só entram com fonte citada; até lá mostram-se «por preencher».
+import { GUIA, REVISAO, REVISAO_CARBONO } from './fontes'
+import { fonteRegisto, REGISTOS } from './registosCarbono'
+import type { NomeTrama } from './tramas'
+
+/** Só com fonte. `revisao` em aaaa-mm-dd. */
+export interface Propriedade { valor: number; fonte: string; revisao: string }
+/** Resistência térmica de uma peça não homogénea, em m²·K/W. Só vale para a espessura indicada, em mm. */
+export interface Resistencia extends Propriedade { espessura: number }
+export const UNIDADES_CARBONO = ['kg', 'm²', 'm³'] as const
+/** Fator de carbono fóssil do fabrico (A1 a A3), em kg CO₂e por kg, m² ou m³. */
+export interface Carbono extends Propriedade {
+  por: (typeof UNIDADES_CARBONO)[number]
+  /** Mesma unidade; pode ser negativo. */
+  biogenico?: number
+  /** kg/m³ da própria fonte. Sem ela usa-se a do material. */
+  massaVolumica?: number
+  /** Num fator por m², a única espessura a que se aplica, em mm. */
+  espessura?: number
+  /** Último ano de validade. */
+  ate?: number
+}
+export const PROPRIEDADES = ['condutibilidade', 'massaVolumica', 'carbono'] as const
+export type NomePropriedade = (typeof PROPRIEDADES)[number]
+export const UNIDADES = ['m²', 'm³', 'm', 'kg', 'un'] as const
+export type Unidade = (typeof UNIDADES)[number]
+export interface Material {
+  id: string; nome: string; arte: string; cor: string; trama: NomeTrama; contorno: number
+  fabricante?: string; referencia?: string; unidade?: Unidade
+  /** Espessuras comerciais, em mm. */
+  espessuras?: number[]
+  propriedades: Partial<Record<Exclude<NomePropriedade, 'carbono'>, Propriedade>> & { carbono?: Carbono }
+  resistencias?: Resistencia[]
+}
+export interface Arte { id: string; nome: string }
+
+export const artesIniciais = (): Arte[] => [
+  { id: 'terreno', nome: 'Terreno e enchimentos' }, { id: 'estruturas', nome: 'Estruturas' }, { id: 'alvenarias', nome: 'Alvenarias' },
+  { id: 'isolamentos', nome: 'Isolamentos' }, { id: 'impermeabilizacao', nome: 'Impermeabilização' }, { id: 'revestimentos', nome: 'Revestimentos' },
+  { id: 'carpintaria', nome: 'Carpintaria' }, { id: 'serralharia', nome: 'Serralharia' }, { id: 'vidro', nome: 'Vidro' }, { id: 'instalacoes', nome: 'Instalações' },
+]
+
+/** W/(m·K) e página do Guia SCE. */
+const CONDUTIBILIDADES: Record<string, [valor: number, pagina: number]> = {
+  cortica: [0.045, 17], 'reboco-armado': [1.8, 17], ceramico: [1.3, 17], reboco: [1.3, 21], argamassa: [1.3, 21], 'betao-armado': [2, 21], xps: [0.037, 21], betonilha: [1.3, 25],
+}
+/** mm, m²·K/W e página do Guia SCE. */
+const RESISTENCIAS: Record<string, [espessura: number, valor: number, pagina: number][]> = { tijolo: [[110, 0.27, 22], [150, 0.39, 21]], 'bloco-leve': [[200, 0.49, 17]] }
+
+const doRegisto = (id: string): { massaVolumica?: Propriedade; carbono?: Carbono } => {
+  const r = REGISTOS[id]
+  if (!r) return {}
+  const { fossil, por, biogenico, massaVolumica, espessura, ate } = r
+  const fonte = fonteRegisto(r)
+  return { ...(massaVolumica ? { massaVolumica: { valor: massaVolumica, fonte, revisao: REVISAO_CARBONO } } : {}), carbono: { valor: fossil, fonte, revisao: REVISAO_CARBONO, por, biogenico, ...(massaVolumica ? { massaVolumica } : {}), ...(espessura ? { espessura } : {}), ate } }
+}
+
+type Linha = [id: string, nome: string, cor: string, trama: NomeTrama, contorno?: number]
+const grupo = (arte: string, linhas: Linha[]): Material[] =>
+  linhas.map(([id, nome, cor, trama, contorno = 0.2]) => ({
+    id, nome, arte, cor, trama, contorno,
+    propriedades: { ...(CONDUTIBILIDADES[id] ? { condutibilidade: { valor: CONDUTIBILIDADES[id][0], fonte: GUIA(CONDUTIBILIDADES[id][1]), revisao: REVISAO } } : {}), ...doRegisto(id) },
+    ...(RESISTENCIAS[id] ? { resistencias: RESISTENCIAS[id].map(([espessura, valor, p]) => ({ espessura, valor, fonte: GUIA(p), revisao: REVISAO })) } : {}),
+  }))
+
+export const materiais: Material[] = [
+  ...grupo('terreno', [
+    ['terreno', 'Terreno natural', '#cbb89a', 'terreno'], ['aterro', 'Aterro compactado', '#d6c7ab', 'pontos-grossos'],
+    ['brita', 'Brita', '#d2d2cc', 'brita'], ['areia', 'Areia', '#eadfbd', 'pontos-finos'],
+    ['terra-vegetal', 'Terra vegetal', '#a9977c', 'pontos-grossos'],
+  ]),
+  ...grupo('estruturas', [
+    ['betao-armado', 'Betão armado', '#c3c9c8', 'betao-armado', 0.4], ['betao-limpeza', 'Betão de limpeza', '#d5d8d4', 'brita'],
+    ['betao-leve', 'Betão leve', '#dcdfdb', 'pontos-grossos'], ['aco-estrutural', 'Aço estrutural', '#8fa3b0', 'metal', 0.4],
+    ['madeira-lamelada', 'Madeira lamelada colada', '#d8b07a', 'fibras', 0.4], ['clt', 'Madeira lamelada cruzada (CLT)', '#e0be8e', 'fibras', 0.4],
+  ]),
+  ...grupo('alvenarias', [
+    ['tijolo', 'Tijolo cerâmico furado', '#e6b8a4', 'diagonal', 0.4], ['tijolo-macico', 'Tijolo cerâmico maciço', '#d99a80', 'diagonal-densa', 0.4],
+    ['bloco-betao', 'Bloco de betão', '#cfd3d2', 'diagonal', 0.4], ['bloco-leve', 'Bloco de betão leve', '#dfe0d8', 'diagonal-larga', 0.4],
+    ['pedra', 'Alvenaria de pedra', '#c9c1b2', 'pedra', 0.4], ['argamassa', 'Argamassa de assentamento', '#dedacf', 'pontos-finos'],
+  ]),
+  ...grupo('isolamentos', [
+    ['cortica', 'Aglomerado de cortiça expandida', '#d9b98c', 'cruzada'], ['xps', 'XPS (poliestireno extrudido)', '#cfe0ea', 'cruzada'],
+    ['eps', 'EPS (poliestireno expandido)', '#eef1f2', 'cruzada-larga'], ['pir', 'PIR (poliisocianurato)', '#efe3b4', 'cruzada'],
+    ['la-mineral', 'Lã mineral', '#eadf9f', 'la'], ['fibra-madeira', 'Fibra de madeira', '#d9c39b', 'la'],
+    ['banda-resiliente', 'Banda resiliente', '#8b9aa3', 'cheio'],
+  ]),
+  ...grupo('impermeabilizacao', [
+    ['membrana-betuminosa', 'Membrana betuminosa', '#3a4043', 'cheio'], ['membrana-pvc', 'Membrana de PVC', '#69757b', 'cheio'],
+    ['barreira-vapor', 'Barreira de vapor', '#4a6b8a', 'cheio'], ['geotextil', 'Geotêxtil', '#a9b3a5', 'cheio'],
+    ['membrana-drenante', 'Membrana drenante', '#55646b', 'cheio'],
+  ]),
+  ...grupo('revestimentos', [
+    ['reboco-armado', 'Reboco armado sobre isolamento', '#e9e4d8', 'pontos-finos'], ['reboco', 'Reboco interior', '#efebe1', 'pontos-finos'],
+    ['gesso-cartonado', 'Gesso cartonado', '#ecebe6', 'pontos-finos'], ['betonilha', 'Betonilha', '#d8d6cd', 'pontos-medios'],
+    ['ceramico', 'Ladrilho cerâmico', '#dcae93', 'diagonal-densa'], ['cimento-cola', 'Cimento-cola', '#c9c8c2', 'pontos-finos'],
+    ['pedra-natural', 'Pedra natural', '#d9d6cf', 'diagonal-larga'], ['fibrocimento', 'Placa de fibrocimento', '#bfc4c2', 'pontos-finos'],
+    ['telha', 'Telha cerâmica', '#cf8566', 'diagonal-densa'],
+  ]),
+  ...grupo('carpintaria', [
+    ['madeira', 'Madeira maciça', '#d3a468', 'fibras'], ['contraplacado', 'Contraplacado', '#dcb887', 'fibras'],
+    ['osb', 'OSB', '#d9b77c', 'fibras'], ['mdf', 'MDF', '#c9a883', 'pontos-finos'],
+  ]),
+  ...grupo('serralharia', [
+    ['aco', 'Aço', '#9fb0ba', 'metal'], ['aluminio', 'Alumínio', '#c5ced3', 'metal'], ['zinco', 'Zinco', '#93a0a6', 'cheio'], ['aco-inox', 'Aço inoxidável', '#b7c4ca', 'metal'],
+    ['poliamida', 'Poliamida (corte térmico)', '#4f565a', 'cheio'], ['epdm', 'Vedante de EPDM', '#2f3437', 'cheio'],
+  ]),
+  ...grupo('vidro', [['vidro', 'Vidro', '#cfe8ea', 'vidro'], ['silicone', 'Silicone', '#7c8a8f', 'cheio']]),
+  ...grupo('instalacoes', [['tubo-pvc', 'Tubo de PVC', '#c4cbd0', 'vazio'], ['tubo-multicamada', 'Tubo multicamada', '#dfe5e8', 'vazio']]),
+]
+const porId = new Map(materiais.map((m) => [m.id, m]))
+/** Procura primeiro nos materiais próprios do documento e depois nos genéricos. */
+export const material = (id: string, proprios: Material[]): Material =>
+  proprios.find((m) => m.id === id) ?? porId.get(id) ?? { id, nome: id, arte: '', cor: '#ffffff', trama: 'vazio', contorno: 0.2, propriedades: {} }
+
+export const simplificar = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

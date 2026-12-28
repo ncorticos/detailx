@@ -1,0 +1,75 @@
+// Tipos do documento. Geometria em milímetros reais, com y para cima.
+import type { Arte, Material } from './materiais'
+import type { Fundo } from './fundo'
+import type { Medidas, NomeModelo, Trocas } from './modelos'
+
+export interface Ponto { x: number; y: number }
+export const ESCALAS = [5, 10, 20] as const
+export type Escala = (typeof ESCALAS)[number]
+export type Grelha = 1 | 5 | 10
+export type Direcao = 'vertical' | 'horizontal'
+
+export interface Layer { id: string; nome: string; cor: string; visivel: boolean; bloqueado: boolean }
+export interface Camada { id: string; materialId: string; espessura: number }
+
+interface Base { id: string; layerId: string }
+export interface Linha extends Base { tipo: 'linha'; a: Ponto; b: Ponto }
+export interface Polilinha extends Base { tipo: 'polilinha'; pontos: Ponto[]; fechada: boolean; materialId?: string }
+export interface Retangulo extends Base { tipo: 'retangulo'; x: number; y: number; largura: number; altura: number; materialId?: string }
+export interface Circulo extends Base { tipo: 'circulo'; centro: Ponto; raio: number; materialId?: string }
+/** `altura` em mm de papel. */
+export interface Texto extends Base { tipo: 'texto'; pos: Ponto; conteudo: string; altura: number }
+export interface Cota extends Base { tipo: 'cota'; a: Ponto; b: Ponto; pos: Ponto; direcao: Direcao }
+/**
+ * Parede, laje ou cobertura. (x, y) é o canto inferior esquerdo.
+ * Vertical: camadas da esquerda para a direita. Horizontal: camadas de cima para baixo.
+ */
+export interface Elemento extends Base {
+  tipo: 'elemento'; nome: string; x: number; y: number; comprimento: number
+  direcao: Direcao; camadas: Camada[]; cotas: boolean
+}
+/** Chamada numerada: aponta para `a`, com o número em `b`. O número lê-se do material que está em `a`. */
+export interface Etiqueta extends Base { tipo: 'etiqueta'; a: Ponto; b: Ponto; objetoId: string }
+/** Linha de rotura: diz que o elemento continua. O ziguezague fica a meio, em mm de papel. */
+export interface Rotura extends Base { tipo: 'rotura'; a: Ponto; b: Ponto }
+export type Objeto = Rotura | Linha | Polilinha | Retangulo | Circulo | Texto | Cota | Elemento | Etiqueta
+
+/** Diz que camadas entram nas contas: de `a`, do lado de fora, para `b`, do lado de dentro. É sempre horizontal ou vertical. */
+export interface LinhaCalculo { id: string; a: Ponto; b: Ponto
+  /** O lado de fora também é um espaço interior. */
+  entreEspacos?: boolean }
+
+/** De que modelo veio o desenho. `pecas` são os ids dos objetos, pela ordem em que o modelo os desenha. */
+export interface DeModelo { id: NomeModelo; medidas: Medidas; materiais: Trocas; pecas: string[] }
+/** Nota presa a um ponto do desenho. A data está em ISO 8601. */
+export interface Comentario { id: string; letra: string; ponto: Ponto; texto: string; data: string; resolvido: boolean }
+/** O que uma versão guarda. Artes, materiais e fundo são os atuais do projeto. */
+export interface DesenhoGuardado { escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; linhas?: LinhaCalculo[] }
+export interface Versao extends DesenhoGuardado { numero: number; data: string; nota: string }
+/** Um desenho do projeto. `varianteDe` é o id do detalhe de que foi copiado. */
+export interface Detalhe { id: string; codigo: string; nome: string; nota: string; varianteDe?: string; escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; linhas?: LinhaCalculo[]; fundo?: Fundo; comentarios?: Comentario[]; versoes?: Versao[]
+  /** Pôr na folha PDF o QR da versão igual ao desenho. */
+  qr?: boolean }
+/** O que se guarda no ficheiro. */
+export interface Projeto { versao: 2; nome: string; detalhes: Detalhe[]; artes: Arte[]; arteDeMaterial: Record<string, string>; materiais: Material[] }
+
+/** Vista de um detalhe com o que é comum ao projeto: é sobre ela que o editor e as exportações trabalham. */
+export interface Documento { codigo: string; nome: string
+  /** Obra ou projeto, para a legenda da folha. */
+  projeto: string; escala: Escala; layers: Layer[]; objetos: Objeto[]
+  /** Artes do projeto, pela ordem da legenda. */
+  artes: Arte[]
+  /** Materiais que neste projeto mudaram de arte. */
+  arteDeMaterial: Record<string, string>
+  /** Cópia dos materiais próprios usados, para o ficheiro abrir noutro computador. */
+  materiais: Material[]
+  modelo?: DeModelo
+  linhas?: LinhaCalculo[]
+  fundo?: Fundo
+  comentarios?: Comentario[]
+}
+export type Ferramenta = 'selecionar' | 'camadas' | 'linha' | 'polilinha' | 'retangulo' | 'circulo' | 'texto' | 'cota' | 'etiqueta' | 'rotura' | 'fundo' | 'comentario'
+export interface Caixa { x1: number; y1: number; x2: number; y2: number }
+
+let contador = 0
+export const novoId = () => `${Date.now().toString(36)}-${(contador++).toString(36)}-${Math.random().toString(36).slice(2, 7)}`

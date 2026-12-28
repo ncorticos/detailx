@@ -1,0 +1,106 @@
+// Muda as medidas ou os materiais de um detalhe que veio de um modelo, sem perder o que foi editado à mão.
+import type { Textos } from '../../textos/pt'
+import type { Documento, Objeto } from '../tipos'
+import { modelos, type Medidas, type NomeParte, type Trocas } from './index'
+
+/** Números que definem a geometria. `eixo` diz quais andam com o desenho: 0 em x, 1 em y, null nas dimensões. */
+function numeros(o: Objeto): { v: number[]; eixo: (0 | 1 | null)[] } {
+  const pontos = (l: { x: number; y: number }[]) => ({ v: l.flatMap((p) => [p.x, p.y]), eixo: l.flatMap((): (0 | 1)[] => [0, 1]) })
+  switch (o.tipo) {
+    case 'retangulo': return { v: [o.x, o.y, o.largura, o.altura], eixo: [0, 1, null, null] }
+    case 'elemento': return { v: [o.x, o.y, o.comprimento, ...o.camadas.map((c) => c.espessura)], eixo: [0, 1, null, ...o.camadas.map(() => null)] }
+    case 'polilinha': return pontos(o.pontos)
+    case 'circulo': return { v: [o.centro.x, o.centro.y, o.raio], eixo: [0, 1, null] }
+    case 'texto': return pontos([o.pos])
+    case 'cota': return pontos([o.a, o.b, o.pos])
+    default: return pontos([o.a, o.b])
+  }
+}
+function comNumeros(o: Objeto, v: number[]): Objeto {
+  const p = (i: number) => ({ x: v[i], y: v[i + 1] })
+  switch (o.tipo) {
+    case 'retangulo': return { ...o, x: v[0], y: v[1], largura: v[2], altura: v[3] }
+    case 'elemento': return { ...o, x: v[0], y: v[1], comprimento: v[2], camadas: o.camadas.map((c, i) => ({ ...c, espessura: v[3 + i] })) }
+    case 'polilinha': return { ...o, pontos: o.pontos.map((_, i) => p(2 * i)) }
+    case 'circulo': return { ...o, centro: p(0), raio: v[2] }
+    case 'texto': return { ...o, pos: p(0) }
+    case 'cota': return { ...o, a: p(0), b: p(2), pos: p(4) }
+    default: return { ...o, a: p(0), b: p(2) }
+  }
+}
+const ePeca = (o: Objeto) => o.tipo === 'elemento' || 'materialId' in o
+const materiaisDe = (o: Objeto): (string | undefined)[] => (o.tipo === 'elemento' ? o.camadas.map((c) => c.materialId) : 'materialId' in o ? [o.materialId] : [])
+const comMateriais = (o: Objeto, m: (string | undefined)[]): Objeto => (o.tipo === 'elemento' ? { ...o, camadas: o.camadas.map((c, i) => ({ ...c, materialId: m[i] ?? c.materialId })) } : { ...o, materialId: m[0] } as Objeto)
+const igual = (a: number, b: number) => Math.abs(a - b) < 0.01
+const comparavel = (a: Objeto, b: Objeto) => a.tipo === b.tipo && numeros(a).v.length === numeros(b).v.length
+
+export interface Atual { id: (typeof modelos)[number]['id']; medidas: Medidas; materiais: Trocas; /** Todos os materiais desenhados. */ tem: string[] }
+/** Medidas e materiais que o desenho tem agora. É null se não veio de um modelo. */
+export function lerAtual(doc: Documento, t: Textos): Atual | null {
+  const p = doc.modelo, m = p && modelos.find((x) => x.id === p.id)
+  if (!p || !m) return null
+  const semTrocas = m.criar(p.medidas, t).objetos
+  if (semTrocas.length !== p.pecas.length) return null
+  const porId = new Map(doc.objetos.map((o) => [o.id, o])), materiais: Trocas = { ...p.materiais }
+  if (!p.pecas.some((id) => porId.has(id))) return null
+  // O material pode ter sido trocado à mão: vale o que está na maior parte das peças
+  for (const parte of m.partes) {
+    const votos = new Map<string, number>()
+    semTrocas.forEach((b, i) => {
+      const o = porId.get(p.pecas[i])
+      if (!o || !comparavel(o, b)) return
+      const agora = materiaisDe(o)
+      materiaisDe(b).forEach((x, k) => { const a = agora[k]; if (x === parte.inicial && a) votos.set(a, (votos.get(a) ?? 0) + 1) })
+    })
+    const [maior] = [...votos].sort((a, b) => b[1] - a[1])
+    if (maior) materiais[parte.id as NomeParte] = maior[0]
+  }
+  return { id: m.id, medidas: { ...p.medidas }, materiais, tem: [...new Set(doc.objetos.flatMap(materiaisDe).filter((x): x is string => !!x))] }
+}
+
+export interface Remodelado {
+  doc: Documento
+  /** Peças que deviam mudar, mas foram mexidas à mão: ficam como estavam. */
+  mexidas: number
+  /** Objetos acrescentados à mão: não acompanham as medidas novas. */
+  acrescentados: number
+  /** Algum dos objetos a mudar está num layer bloqueado. */
+  bloqueado: boolean
+}
+export function remodelar(doc: Documento, medidas: Medidas, materiais: Trocas, t: Textos): Remodelado | null {
+  const atual = lerAtual(doc, t), p = doc.modelo
+  if (!atual || !p) return null
+  const m = modelos.find((x) => x.id === atual.id)!, novas = { ...atual.medidas, ...medidas }, novos = { ...atual.materiais, ...materiais }
+  const antes = m.criar(atual.medidas, t, atual.materiais).objetos, depois = m.criar(novas, t, novos).objetos
+  const indice = new Map(p.pecas.map((id, i) => [id, i]))
+  // O desenho inteiro pode ter sido arrastado: conta a deslocação mais comum
+  const votos = new Map<string, { n: number; d: [number, number] }>()
+  for (const o of doc.objetos) {
+    const i = indice.get(o.id)
+    if (i === undefined || !ePeca(o) || !comparavel(o, antes[i])) continue
+    const a = numeros(o).v, b = numeros(antes[i]).v, d: [number, number] = [a[0] - b[0], a[1] - b[1]], k = d.map((x) => x.toFixed(2)).join('|')
+    votos.set(k, { n: (votos.get(k)?.n ?? 0) + 1, d })
+  }
+  const d = [...votos.values()].sort((a, b) => b.n - a.n)[0]?.d ?? [0, 0]
+  const presos = new Set(doc.layers.filter((l) => l.bloqueado).map((l) => l.id))
+  let mexidas = 0, bloqueado = false, moveu = false
+  const objetos = doc.objetos.map((o) => {
+    const i = indice.get(o.id)
+    if (i === undefined) return o
+    const b = antes[i], f = depois[i]
+    const nb = numeros(b).v, nf = numeros(f).v, muda = nb.some((x, k) => !igual(x, nf[k])), mb = materiaisDe(b), mf = materiaisDe(f), trocaMat = mb.some((x, k) => x !== mf[k])
+    if (!muda && !trocaMat) return o
+    if (!comparavel(o, b)) { mexidas++; return o }
+    const { v, eixo } = numeros(o), mo = materiaisDe(o)
+    let r = o
+    if (muda) {
+      moveu = true
+      if (ePeca(o) && !v.every((x, k) => igual(x, nb[k] + (eixo[k] === null ? 0 : d[eixo[k]!])))) mexidas++
+      else r = comNumeros(r, v.map((x, k) => Math.round((x + nf[k] - nb[k]) * 1e4) / 1e4))
+    }
+    if (trocaMat) r = comMateriais(r, mo.map((x, k) => (x === mb[k] ? mf[k] : x)))
+    if (r !== o && presos.has(o.layerId)) bloqueado = true
+    return r
+  })
+  return { doc: { ...doc, objetos, modelo: { ...p, medidas: novas, materiais: novos } }, mexidas, bloqueado, acrescentados: moveu ? doc.objetos.filter((o) => !indice.has(o.id)).length : 0 }
+}

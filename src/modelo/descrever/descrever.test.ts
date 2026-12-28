@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest'
+import { t } from '../../textos'
+import { modelos } from '../modelos'
+import { propor, responder, type Interpretacao } from './interpretacao'
+import { escreverPedido, lerResposta } from './pedidoIA'
+import { lerDescricao, medidasDe } from './regras'
+
+const ler = (f: string): Interpretacao => { const r = lerDescricao(f); if (!('interpretacao' in r)) throw new Error(`${f}: ${JSON.stringify(r)}`); return r.interpretacao }
+const resumo = (i: Interpretacao) => ({ modelo: i.modelo.valor, ...Object.fromEntries(Object.entries({ ...i.medidas }).map(([k, v]) => [k, v.valor])), ...Object.fromEntries(Object.entries(i.materiais).map(([k, v]) => [`m:${k}`, v.valor])) })
+
+describe('regras', () => {
+  it.each<[string, Record<string, unknown>]>([
+    ['Parede exterior com 8 cm de cortiça e tijolo de 22', { modelo: 'parede', isolamento: 80, alvenaria: 220, 'm:isolamento': 'cortica', 'm:alvenaria': 'tijolo' }],
+    ['Fachada com capoto de EPS de 10 cm, tijolo de 15 e reboco por dentro', { modelo: 'parede', isolamento: 100, alvenaria: 150, 'm:isolamento': 'eps', 'm:alvenaria': 'tijolo' }],
+    ['encontro da laje de 25 cm com a parede, isolamento em lã mineral de 6 cm', { modelo: 'parede', laje: 250, isolamento: 60, 'm:isolamento': 'la-mineral' }],
+    ['parede de betão de 20 com laje de betão de 25 cm e isolamento de cortiça', { modelo: 'parede', alvenaria: 200, laje: 250, 'm:alvenaria': 'betao-armado', 'm:isolamento': 'cortica' }],
+    ['parede em bloco térmico com 120 mm de XPS e betonilha de 6', { modelo: 'parede', isolamento: 120, betonilha: 60, 'm:alvenaria': 'bloco-betao', 'm:isolamento': 'xps' }],
+    ['Cobertura plana invertida com 14 cm de XPS, brita por cima e platibanda de 30 cm', { modelo: 'cobertura', isolamentoCobertura: 140, platibanda: 300 }],
+    ['terraço com isolamento de 0,12 m em roofmate', { modelo: 'cobertura', isolamentoCobertura: 120 }],
+    ['platibanda com isolamento da parede em cortiça de 100 mm', { modelo: 'cobertura', isolamento: 100, 'm:isolamento': 'cortica' }],
+    ['peitoril em pedra com 5 cm de balanço e parede em tijolo de 24', { modelo: 'caixilho', balanco: 50, alvenaria: 240, 'm:alvenaria': 'tijolo' }],
+    ['Sapata de 70 x 35 cm e pavimento térreo isolado com 10 cm de XPS', { modelo: 'fundacao', sapataLargura: 700, sapataAltura: 350, isolamentoPavimento: 100 }],
+    ['sapata com 60 cm de largura e 30 de altura', { modelo: 'fundacao', sapataLargura: 600, sapataAltura: 300 }],
+    ['duche com betonilha de 6 cm e parede em tijolo de 11', { modelo: 'banho', betonilha: 60, alvenaria: 110, 'm:alvenaria': 'tijolo' }],
+    ['PAREDE COM OITO CENTÍMETROS DE CORTIÇA', { modelo: 'parede', isolamento: 80, 'm:isolamento': 'cortica' }],
+    ['parede com vinte e dois cm de tijolo', { modelo: 'parede', alvenaria: 220, 'm:alvenaria': 'tijolo' }],
+    ['parede exterior, pavimento em ladrilho', { modelo: 'parede', 'm:pavimento': 'ceramico' }],
+    ['parede exterior com 13 cm de cortiça', { modelo: 'parede', isolamento: 130, 'm:isolamento': 'cortica' }],
+    ['parede exterior, tijolo 15 laje 22', { modelo: 'parede', alvenaria: 150, laje: 220, 'm:alvenaria': 'tijolo' }],
+    ['parede exterior, 15 cm tijolo 22 cm laje', { modelo: 'parede', alvenaria: 150, laje: 220, 'm:alvenaria': 'tijolo' }],
+    ['parede com bloco de leca de 20 e rockwool de 8', { modelo: 'parede', alvenaria: 200, isolamento: 80, 'm:alvenaria': 'bloco-leve', 'm:isolamento': 'la-mineral' }],
+    ['parede exterior com EPS 100 de 6 cm', { modelo: 'parede', isolamento: 60, 'm:isolamento': 'eps' }],
+    ['cobertura plana, 13 cm de isolamento na cobertura, 7 cm na parede e um balanço de 6 cm da pedra', { modelo: 'cobertura', isolamentoCobertura: 130, isolamento: 70, balanco: 60 }],
+    ['cobertura invertida com XPS na cobertura com 12 cm e PIR com 10 cm por fora da parede', { modelo: 'cobertura', isolamentoCobertura: 120, isolamento: 100, 'm:isolamento': 'pir' }],
+    ['fundação, o isolamento da parede em XPS, o do chão com 9 centímetros e o da parede com 11', { modelo: 'fundacao', isolamentoPavimento: 90, isolamento: 110, 'm:isolamento': 'xps' }],
+    ['sapata de 740x360mm e o pavimento com 10 cm de isolamento', { modelo: 'fundacao', sapataLargura: 740, sapataAltura: 360, isolamentoPavimento: 100 }],
+    ['chuveiro sem degrau, betoniha de 6', { modelo: 'banho', betonilha: 60 }],
+  ])('%s', (frase, esperado) => { const i = ler(frase); expect(resumo(i)).toEqual(esperado); expect(propor(i, t).faltas).toEqual([]) })
+
+  it('os exemplos da app leem-se sem nada por entrar', () => { for (const f of t.descrever.frases) { const i = ler(f); expect([f, propor(i, t).faltas, i.semUso]).toEqual([f, [], []]) } })
+
+  it.each<[string, string, string]>([
+    ['parede com 40 cm de cortiça', '40 cm de cortiça', 'limites'], ['parede de 30 cm com cortiça', 'parede de 30 cm', 'parede'], ['cobertura com 15 cm de brita e XPS', '15 cm de brita', 'fixo'],
+    ['cobertura com rufo de zinco', 'zinco', 'material'], ['parede com cortiça sem reboco', 'sem reboco', 'sem'],
+    ['parede com tijolo de 15 e tijolo de 11', 'tijolo de 11', 'repetido'], ['cobertura com isolamento da cobertura em cortiça', 'isolamento da cobertura em cortiça', 'material'],
+  ])('diz o que não entrou: %s', (frase, trecho, motivo) => { const f = propor(ler(frase), t).faltas; expect(f).toContainEqual(expect.objectContaining({ trecho, motivo })) })
+  it('nenhum número da frase se perde', () => {
+    for (const f of ['parede 12 34 56', 'cobertura com 3 cm, 7 mm e 900', 'duche 2 pisos, tijolo de 11, 45 cm', 'peitoril a 90 cm do chão', 'parede com 8 de isolamento e 5 cm de betão leve']) {
+      const i = ler(f), p = propor(i, t), n = p.faltas.length + i.perguntas.filter((x) => x.tipo === 'qualIsolamento').length + Object.keys(i.medidas).length
+      expect([f, n >= medidasDe(f).length]).toEqual([f, true])
+    }
+  })
+  it('mostra as palavras que não conhece', () => { expect(ler('parede com 8 cm de aerogel e tijolo de 22').semUso).toEqual(['aerogel']); expect(propor(ler('laje de CLT e parede de tijolo'), t).faltas).toContainEqual({ trecho: 'CLT', motivo: 'material' }) })
+  it('pergunta o material do isolamento e só depois fica pronta', () => {
+    const i = ler('Parede com 8 de isolamento e tijolo de 22'); expect(i.medidas.isolamento).toMatchObject({ valor: 80, origem: { lido: 'cm' } }); expect(i.perguntas).toHaveLength(1); expect(propor(i, t).pronta).toBe(false)
+    const r = responder(i, i.perguntas[0], 1); expect(r.materiais.isolamento?.valor).toBe('eps'); expect(propor(r, t).pronta).toBe(true)
+  })
+  it('pergunta de que isolamento se trata na fundação', () => {
+    const i = ler('sapata e isolamento de 10 cm'), q = i.perguntas[0]; expect(q).toMatchObject({ tipo: 'qualIsolamento' }); expect(propor(i, t).pronta).toBe(false)
+    const a = responder(i, q, 1), b = responder(a, q, 0); expect(a.medidas).toMatchObject({ isolamentoPavimento: { valor: 100 } }); expect(b.medidas.isolamentoPavimento).toBeUndefined(); expect(propor(b, t).pronta).toBe(true)
+  })
+  it('recusa o que não sabe desenhar e pergunta quando há dúvida', () => {
+    expect(lerDescricao('Varanda em consola com corte térmico')).toEqual({ fora: 'Varanda' }); expect(lerDescricao('telhado em telha')).toEqual({ fora: 'telhado' })
+    expect(lerDescricao('algo com 12 cm de cortiça')).toEqual({ qual: [] }); expect(lerDescricao('janela junto à platibanda')).toEqual({ qual: ['cobertura', 'caixilho'] }); expect(lerDescricao('')).toEqual({ qual: [] })
+    expect(lerDescricao('algo com 12 cm de cortiça', 'parede')).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'escolha' } }, medidas: { isolamento: { valor: 120 } } } })
+  })
+  it.each([['parede dupla de tijolo 15 com caixa de ar', 'parede dupla'], ['parede com isolamento pelo interior de 6 cm', 'isolamento pelo interior'], ['cobertura ajardinada', 'cobertura ajardinada'], ['fachada ventilada', 'fachada ventilada']])('não desenha outra coisa em vez de «%s»', (f, fora) => { expect(lerDescricao(f)).toEqual({ fora }) })
+  it('não perde números colados a letras', () => { expect(ler('parede exterior EPS100 tijolo 22').semUso).toEqual(['EPS100']) })
+  it('corrige uma letra errada, mas mostra o que foi escrito', () => {
+    expect(ler('paerde exterior com 8 cm de cotriça').materiais.isolamento).toEqual({ valor: 'cortica', origem: { tipo: 'frase', trecho: 'cotriça' } })
+    expect(ler('parede com cortina de 8 cm').materiais).toEqual({}); expect(ler('parede exterior que parece altera').semUso).toEqual(['parece', 'altera'])
+  })
+  it('troca o material em todo o desenho', () => { const d = propor(ler('parede com 10 cm de EPS'), t).doc; expect(JSON.stringify(d)).not.toContain('"cortica"'); expect(JSON.stringify(d)).toContain('"eps"') })
+})
+
+describe('pedido e resposta da IA', () => {
+  const frase = 'Onde o chão do primeiro andar encosta à rua, com 12 cm de cortiça', boa = '{"modelo":"parede","medidas":{"isolamento":120},"materiais":{"isolamento":"cortica"},"duvidas":[]}'
+  it('o pedido leva a frase, todos os modelos e todos os materiais permitidos', () => {
+    const p = escreverPedido(frase, t); expect(p).toContain(frase)
+    for (const m of modelos) { expect(p).toContain(`"${m.id}"`); for (const x of m.parametros) expect(p).toContain(`"${x.id}"`); for (const x of m.partes) for (const o of x.opcoes) expect(p).toContain(`"${o}"`) }
+  })
+  it('lê a resposta com texto e bloco de código à volta', () => {
+    for (const r of [boa, `Claro {ok}! Aqui vai:\n\`\`\`json\n${boa}\n\`\`\`\nDiz-me se {queres} mais.`, boa.replaceAll('"', '”')]) expect(lerResposta(r, frase)).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'ia' } }, medidas: { isolamento: { valor: 120, origem: { tipo: 'ia' } } }, faltas: [] } })
+  })
+  it('assinala medidas inventadas e medidas esquecidas', () => {
+    const r = lerResposta('{"modelo":"parede","medidas":{"laje":250},"materiais":{}}', frase); if (!('interpretacao' in r)) throw new Error()
+    expect(r.interpretacao.medidas.laje?.origem).toEqual({ tipo: 'ia', duvidosa: true }); expect(r.interpretacao.faltas).toEqual([{ trecho: '12 cm', motivo: 'solto' }])
+  })
+  it.each<[string, object]>([
+    ['olá', { erro: 'ilegivel' }], ['', { erro: 'ilegivel' }], ['{"modelo":"parede"', { erro: 'ilegivel' }], ['{"modelo":"varanda"}', { erro: 'modelo', onde: 'varanda' }], ['{"modelo":"parede","medidas":[1]}', { erro: 'ilegivel' }],
+    ['{"modelo":"parede","medidas":{"sapataAltura":300}}', { erro: 'medida', onde: 'sapataAltura' }], ['{"modelo":"parede","medidas":{"isolamento":12}}', { erro: 'limites', min: 60, max: 160 }], ['{"modelo":"parede","medidas":{"isolamento":"120"}}', { erro: 'limites' }],
+    ['{"modelo":"parede","materiais":{"isolamento":"aerogel"}}', { erro: 'material', onde: 'isolamento: aerogel' }], ['{"modelo":"parede","materiais":{"__proto__x":"eps"}}', { erro: 'material' }], ['{"modelo":null,"duvidas":["É uma varanda."]}', { nenhum: true, duvidas: ['É uma varanda.'] }],
+  ])('recusa ou explica: %s', (r, esperado) => { expect(lerResposta(r, frase)).toMatchObject(esperado) })
+})

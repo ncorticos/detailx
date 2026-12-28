@@ -1,0 +1,144 @@
+// Página «Relatórios»: linhas de cálculo do projeto, marcadas no desenho, e os relatórios de cada uma.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEditor } from '../estado/editor'
+import { escreverSvg } from '../exportar/svg'
+import { calcularCarbono } from '../modelo/carbono'
+import { caixaFormas, formasDesenho, transformar } from '../modelo/desenho'
+import { formasLinha } from '../modelo/folhaRelatorios'
+import { ortogonal } from '../modelo/geometria'
+import { documentoDe, nomeCompleto } from '../modelo/projeto'
+import { relatorioCarbono } from '../modelo/relatorioCarbono'
+import { relatorioSom } from '../modelo/relatorioSom'
+import { relatorioTermico } from '../modelo/relatorioTermico'
+import { calcularSom } from '../modelo/som'
+import { atravessar, calcularTermica } from '../modelo/termica'
+import { novoId, type Documento, type LinhaCalculo, type Ponto } from '../modelo/tipos'
+import { t } from '../textos'
+import { FolhaRelatorios } from './FolhaRelatorios'
+
+const x = t.relatorios
+const Fonte = ({ texto, url }: { texto: string; url: string | null }) => (url ? <a href={url} target="_blank" rel="noopener noreferrer">{texto}</a> : <>{texto}</>)
+
+/** Desenho com a linha a vermelho. Em `marcar`, dois cliques fazem uma linha nova. */
+function Desenho({ doc, linha, marcar, aoMarcar }: { doc: Documento; linha: LinhaCalculo | undefined; marcar: boolean; aoMarcar(a: Ponto, b: Ponto): void }) {
+  const svg = useRef<SVGSVGElement>(null)
+  const [a, setA] = useState<Ponto | null>(null)
+  const [cursor, setCursor] = useState<Ponto | null>(null)
+  useEffect(() => { setA(null); setCursor(null) }, [marcar])
+  const k = 1 / doc.escala
+  const quadro = useMemo(() => {
+    const travessia = linha && !marcar ? atravessar(doc, linha) : null
+    // Sem as etiquetas da legenda: aqui os números são os da tabela, pela ordem das camadas
+    const formas = [...formasDesenho({ ...doc, objetos: doc.objetos.filter((o) => o.tipo !== 'etiqueta') }), ...(travessia ? formasLinha(travessia, doc.escala) : [])], c = caixaFormas(formas)
+    if (!c) return null
+    const dx = 5 - c.x1 * k, dy = 5 - c.y1 * k, l = (c.x2 - c.x1) * k + 10, h = (c.y2 - c.y1) * k + 10
+    return { dx, dy, l, h, src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(escreverSvg(transformar(formas, k, dx, dy), l, h, doc.nome))}` }
+  }, [doc, linha, marcar, k])
+  if (!quadro) return <p className="nota">{t.folha.vazia}</p>
+  const { dx, dy, l, h, src } = quadro
+  const ponto = (e: React.PointerEvent): Ponto => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse())
+    return { x: Math.round((p.x - dx) / k), y: Math.round((h - p.y - dy) / k) }
+  }
+  const b = a && cursor && ortogonal(a, cursor), em = (p: Ponto) => ({ x: p.x * k + dx, y: h - (p.y * k + dy) })
+  const clicar = (e: React.PointerEvent) => {
+    if (!marcar) return
+    const p = ponto(e)
+    if (!a) { setA(p); setCursor(p); return }
+    const fim = ortogonal(a, p)
+    if (fim.x === a.x && fim.y === a.y) return
+    aoMarcar(a, fim)
+  }
+  return (
+    <svg ref={svg} viewBox={`0 0 ${l} ${h}`} preserveAspectRatio="xMidYMin meet" className={marcar ? 'marcar' : undefined} role="img" aria-label={`${nomeCompleto(doc)}${linha ? `, ${x.comLinha}` : ''}`} onPointerDown={clicar} onPointerMove={(e) => a && setCursor(ponto(e))}>
+      <image href={src} width={l} height={h} />
+      {a && b && <path d={`M${em(a).x} ${em(a).y}L${em(b).x} ${em(b).y}`} />}
+      {a && <circle cx={em(a).x} cy={em(a).y} r={1.1} />}
+    </svg>
+  )
+}
+
+const ABAS = ['termica', 'carbono', 'som'] as const
+export type Aba = (typeof ABAS)[number]
+export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Aba }
+
+export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudarAba(a: Aba): void; aoPreencher(p: Preencher): void }) {
+  const projeto = useEditor((s) => s.projeto), ativo = useEditor((s) => s.ativo)
+  const { definirLinha, apagarLinha } = useEditor.getState()
+  const [linhaId, setLinhaId] = useState<string | null>(null)
+  const [marcar, setMarcar] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  const [folha, setFolha] = useState(false)
+  const d = projeto.detalhes.find((y) => y.id === ativo) ?? projeto.detalhes[0]
+  const doc = useMemo(() => documentoDe(projeto, d.id), [projeto, d.id])
+  const linhas = d.linhas ?? [], linha = linhas.find((l) => l.id === linhaId) ?? linhas[0]
+  const conta = useMemo(() => (linha ? calcularTermica(doc, linha) : null), [doc, linha])
+  const relatorios = useMemo(() => {
+    const carbono = linha && calcularCarbono(doc, linha), som = linha && calcularSom(doc, linha)
+    return conta && carbono && som ? { termica: relatorioTermico(conta, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos) } : null
+  }, [doc, linha, conta])
+  const rel = relatorios?.[aba], todos = useMemo(() => relatorios && ABAS.map((y) => relatorios[y]), [relatorios])
+  const vazio = !d.objetos.length
+  useEffect(() => {
+    if (!marcar) return
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMarcar(false); setErro(null) } }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [marcar])
+  const escolher = (detalhe: string, l: string | null) => { useEditor.getState().abrirDetalhe(detalhe); setLinhaId(l); setMarcar(false); setErro(null) }
+  const aoMarcar = (a: Ponto, b: Ponto) => {
+    if (!atravessar(doc, { a, b })) { setErro(x.naoAtravessa); setMarcar(false); return }
+    const nova = { id: novoId(), a, b }
+    definirLinha(d.id, nova); setLinhaId(nova.id); setMarcar(false); setErro(null)
+  }
+  return (
+    <section className="pagina relatorios" aria-label={t.paginas.relatorios}>
+      <div className="esquerda">
+        <ul>{projeto.detalhes.flatMap((y) => {
+          const ls = y.linhas?.length ? y.linhas : [null]
+          return ls.map((l, i) => {
+            const aqui = y.id === d.id && (l?.id ?? null) === (linha?.id ?? null)
+            return <li key={y.id + (l?.id ?? '')}><button aria-pressed={aqui} onClick={() => escolher(y.id, l?.id ?? null)}>{nomeCompleto(y)} <span>{[y.nota, ls.length > 1 ? `${x.linha} ${i + 1}` : '', l ? '' : x.semLinha].filter(Boolean).join('. ')}</span></button></li>
+          })
+        })}</ul>
+        <div className="linha">
+          <button aria-pressed={marcar} disabled={vazio} onClick={() => { setMarcar(!marcar); setErro(null) }}>{marcar ? x.cancelar : x.nova}</button>
+          {linha && !marcar && <><button className="simples" onClick={() => definirLinha(d.id, { ...linha, a: linha.b, b: linha.a })}>{x.trocar}</button><button className="simples" onClick={() => { apagarLinha(d.id, linha.id); setLinhaId(null) }}>{x.apagar}</button></>}
+        </div>
+        <p className={erro ? 'erro' : 'nota'} role="status">{erro ?? (marcar ? x.marca : x.ajuda)}</p>
+        <Desenho key={d.id} doc={doc} linha={linha} marcar={marcar} aoMarcar={aoMarcar} />
+      </div>
+      <div className="direita">
+        <div className="topo"><h1>{nomeCompleto(d)}</h1><button className="principal" disabled={!conta} onClick={() => setFolha(true)}>{x.ver}</button></div>
+        {!linha ? <p className="nota">{vazio ? t.folha.vazia : x.semLinhaAjuda}</p> : !rel || !conta ? <p className="erro">{x.perdida}</p> : <>
+          <div className="separadores" role="tablist" aria-label={x.separadores}>{ABAS.map((y) => (
+            <button key={y} role="tab" id={`rel-${y}`} aria-controls="relatorio" aria-selected={aba === y} onClick={() => aoMudarAba(y)}>{x.abas[y]}</button>
+          ))}</div>
+          <div id="relatorio" role="tabpanel" aria-labelledby={`rel-${aba}`}>
+          <p className="resultado"><strong>{rel.resultado}</strong> <span>{rel.nota}</span></p>
+          {rel.complemento && <p className="nota">{rel.complemento}</p>}
+          {rel.avisos.map((a) => <p key={a} className="diferente">{a}</p>)}
+          {aba === 'termica' && <label className="opcao"><input type="checkbox" checked={conta.entreEspacos} onChange={(e) => { const { entreEspacos: _, ...l } = linha; definirLinha(d.id, e.target.checked ? { ...l, entreEspacos: true } : l) }} />{x.entre}</label>}
+          <h3>{x.formula}</h3>
+          <div className="formula">{rel.formula.map((f) => <div key={f}>{f}</div>)}{rel.fonteFormula && <div><Fonte texto={rel.fonteFormula.texto} url={rel.fonteFormula.ligacao} /></div>}</div>
+          <h3>{rel.dados}</h3>
+          <table>
+            <thead><tr><th scope="col" className="num">{x.numero}</th><th scope="col">{rel.colunaNome}</th>{rel.colunas.map(([nome, unidade]) => <th key={nome} scope="col" className="num">{nome}<br />{unidade}</th>)}</tr></thead>
+            <tbody>{rel.linhas.map((l, i) => (
+              <tr key={i} className={l.falta ? 'falta' : undefined}>
+                <td className="num">{l.numero}</td>
+                <td>{l.nome}<small>{l.fonte && <Fonte texto={l.fonte} url={l.ligacao} />}{l.preencher && <> <button className="simples" aria-label={`${x.preencher}: ${l.nome}`} onClick={() => aoPreencher({ materialId: l.preencher!, espessura: conta.camadas[l.numero! - 1].espessura, detalheId: d.id, dado: aba })}>{x.preencher}</button></>}</small></td>
+                {l.valores.map((v, j) => <td key={j} className="num">{v}</td>)}
+              </tr>
+            ))}</tbody>
+            <tfoot><tr><td /><td>{rel.total}</td>{rel.totais.map((v, j) => <td key={j} className="num">{v}</td>)}</tr></tfoot>
+          </table>
+          <h3>{x.naoInclui}</h3>
+          <ul>{rel.exclusoes.map((e) => <li key={e}>{e}</li>)}</ul>
+          </div>
+        </>}
+      </div>
+      {folha && conta && todos && <FolhaRelatorios doc={doc} conta={conta} relatorios={todos} aoVoltar={() => setFolha(false)} />}
+    </section>
+  )
+}
