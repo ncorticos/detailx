@@ -98,7 +98,8 @@ export function baixarIndices(f: Forma): Forma[] {
 /** Margem direita de cada coluna de valores, a contar da margem da folha. */
 const COLUNAS: Record<number, number[]> = { 3: [118, 150, L], 4: [92, 130, 156, L] }
 
-export function comporRelatorios(doc: Documento, corte: Corte & { travessia: Travessia }, relatorios: Relatorio[], t: Textos, data: Date): FolhasRelatorio {
+/** Sem `corte`, o relatório é do projeto inteiro e não leva desenho. */
+export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Travessia }) | null, relatorios: Relatorio[], t: Textos, data: Date): FolhasRelatorio {
   const x = t.relatorios, paginas: Forma[][] = []
   let y = TOPO
   const novaPagina = () => { paginas.push([]); y = TOPO }
@@ -108,7 +109,7 @@ export function comporRelatorios(doc: Documento, corte: Corte & { travessia: Tra
   const paragrafo = (s: string, tamanho = 3, cor = TINTA) => { for (const l of partirTexto(s, tamanho, L)) { reservar(tamanho * 1.45); y -= tamanho * 1.45; por(escrever(M, y, l, tamanho, { cor })) } }
   const titulo = (s: string, junto = 12) => { reservar(8 + junto); y -= 8; por(escrever(M, y, s, 3.6, { negrito: true })); y -= 1 }
 
-  const desenhar = () => {
+  const desenhar = (corte: Corte & { travessia: Travessia }) => {
     // Desenho sem números nem cotas, para o relatório ter uma só numeração: a da tabela
     const H = 62, meio = 88
     reservar(H + 10); y -= 5
@@ -132,7 +133,7 @@ export function comporRelatorios(doc: Documento, corte: Corte & { travessia: Tra
     y -= 1
     if (rel.complemento) { y -= 1; paragrafo(rel.complemento, 3, SUAVE) }
     rel.avisos.forEach((a) => { y -= 1; paragrafo(a) })
-    if (!qual) desenhar()
+    if (!qual && corte) desenhar(corte)
     titulo(x.formula); rel.formula.forEach((f) => paragrafo(f)); if (rel.fonteFormula) paragrafo(rel.fonteFormula.texto, 2.5, SUAVE)
 
     const colunas = COLUNAS[rel.colunas.length].map((c) => M + c), nomeX = M + 8, maxNome = colunas[0] - nomeX - 12

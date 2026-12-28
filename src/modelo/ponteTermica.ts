@@ -13,8 +13,7 @@ interface Marca {
   /** Altura da parede corrente e, onde a conta camada a camada serve, a linha que atravessa a zona. */
   corrente: number; linha?: { nome: 'betao' | 'tampa'; de: P; ate: P }
 }
-/** Tipo de ligação no catálogo do Itecons. */
-const CATALOGO = 'https://www.itecons.uc.pt/catalogoptl/index.php?module=nivs&id='
+export const CATALOGO_PTL = 'https://www.itecons.uc.pt/catalogoptl/index.php?module=catlg'
 const PONTES: Partial<Record<NomeModelo, { catalogo: number; marca(g: number): Marca }>> = {
   pilar: { catalogo: 5, marca: () => ({
     zona: [[-102, -102], [158, -102], [158, 146], [179, 146], [179, 458], [-102, 458]], setas: [[[330, 345], [-160, 345]]], corrente: 700, linha: { nome: 'betao', de: [10, 345], ate: [100, 345] } }) },
@@ -29,7 +28,7 @@ const PONTES: Partial<Record<NomeModelo, { catalogo: number; marca(g: number): M
     zona: [[106, -290], [179, -290], [179, 10], [106, 10]], setas: [[[380, -140], [110, -140]]], corrente: 400, linha: { nome: 'tampa', de: [149 - g / 2, -200], ate: [164, -200] } }) },
 }
 
-export interface Conta { U: number | null; /** Materiais sem valor térmico. */ faltam: string[] }
+export interface Conta { U: number | null; /** Isolamento atravessado, em mm. */ isolamento: number; /** Materiais sem valor térmico. */ faltam: string[] }
 export interface Ponte {
   id: keyof Textos['ponte']['lista']; parametro: NomeParametro
   /** Isolamento que está no desenho e os que se podem escolher, em mm. O último é a correção completa. */
@@ -37,6 +36,8 @@ export interface Ponte {
   zona: Ponto[]; setas: [de: Ponto, ate: Ponto][]
   corrente: Conta; local?: Conta & { nome: 'betao' | 'tampa' }; catalogo: string
 }
+/** Página do catálogo do Itecons com este tipo de ligação, ou a do catálogo inteiro. */
+export const catalogoDe = (id?: NomeModelo) => (id && PONTES[id] ? `https://www.itecons.uc.pt/catalogoptl/index.php?module=nivs&id=${PONTES[id]!.catalogo}` : CATALOGO_PTL)
 export const ePonte = (id?: NomeModelo): id is Ponte['id'] => !!id && !!PONTES[id]
 
 /** É null se o detalhe não veio de um modelo de ponte térmica. Segue o desenho, se tiver sido arrastado. */
@@ -46,14 +47,15 @@ export function lerPonte(doc: Documento, t: Textos): Ponte | null {
   const atual = lerAtual(doc, t), m = modelos.find((x) => x.id === id)!, { id: parametro, opcoes } = m.parametros[0]
   if (!atual) return null
   const [dx, dy] = deslocacao(doc, porLugar(m.criar(atual.medidas, t, atual.materiais))), em = ([x, y]: P): Ponto => ({ x: x + dx, y: y + dy })
-  const valor = atual.medidas[parametro]!, { catalogo, marca } = PONTES[id]!, q = marca(valor)
+  const valor = atual.medidas[parametro]!, { marca } = PONTES[id]!, q = marca(valor)
   const contar = (de: P, ate: P): Conta => {
     const r = calcularTermica(doc, { id: '', a: em(de), b: em(ate) })
-    return { U: r && !r.faltam.length ? r.U : null, faltam: [...new Set(r?.faltam.flatMap((c) => (c.material ? [c.material.nome] : [])))] }
+    const isolamento = r?.camadas.reduce((s, c) => s + (c.material?.arte === 'isolamentos' ? c.espessura : 0), 0) ?? 0
+    return { isolamento, U: r && !r.faltam.length ? r.U : null, faltam: [...new Set(r?.faltam.flatMap((c) => (c.material ? [c.material.nome] : [])))] }
   }
   return {
     id, parametro, valor, opcoes: [...new Set([...opcoes, valor])].sort((a, b) => a - b), corrigida: valor === opcoes[opcoes.length - 1],
-    zona: q.zona.map(em), setas: q.setas.map(([a, b]) => [em(a), em(b)]), catalogo: CATALOGO + catalogo,
+    zona: q.zona.map(em), setas: q.setas.map(([a, b]) => [em(a), em(b)]), catalogo: catalogoDe(id),
     corrente: contar([10, q.corrente], [100, q.corrente]), ...(q.linha ? { local: { nome: q.linha.nome, ...contar(q.linha.de, q.linha.ate) } } : {}),
   }
 }

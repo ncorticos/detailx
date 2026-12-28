@@ -12,7 +12,7 @@ import type { Fundo } from '../modelo/fundo'
 import { comVersao, novoComentario, reporVersao } from '../modelo/versoes'
 import { mover } from '../modelo/geometria'
 import { pecasDe, temArea } from '../modelo/pecas'
-import { novoId, type Documento, type Escala, type Ferramenta, type Grelha, type Layer, type LinhaCalculo, type Objeto, type Ponto, type Projeto } from '../modelo/tipos'
+import { novoId, type Documento, type Escala, type Ferramenta, type Grelha, type Layer, type LinhaCalculo, type Objeto, type Ponto, type Projeto, type Psi } from '../modelo/tipos'
 import { t } from '../textos'
 import { useBiblioteca } from './biblioteca'
 import type { Destino } from './ficheiros'
@@ -98,6 +98,8 @@ export interface Estado {
   criarVariante(id: string): void
   apagarDetalhe(id: string): void
   definirNota(id: string, nota: string): void
+  /** Comprimento, ψ e referência da ponte térmica de um detalhe. */
+  definirPsi(id: string, psi: Psi): void
   /** Acrescenta ou substitui uma linha de cálculo, pelo id. */
   definirLinha(detalhe: string, linha: LinhaCalculo): void
   apagarLinha(detalhe: string, linha: string): void
@@ -275,6 +277,7 @@ export const criarEstado = () => create<Estado>()((set, get) => {
     criarVariante: (id) => alterarProjeto((p) => P.comVariante(p, id)),
     apagarDetalhe: (id) => alterarProjeto((p) => P.semDetalhe(p, id)),
     definirNota: (id, nota) => alterarProjeto((p) => (p.detalhes.some((d) => d.id === id && d.nota !== nota.trim()) ? { ...p, detalhes: p.detalhes.map((d) => (d.id === id ? { ...d, nota: nota.trim() } : d)) } : p)),
+    definirPsi: (id, psi) => alterarProjeto((p) => ({ ...p, detalhes: p.detalhes.map((d) => (d.id === id ? { ...d, psi: Object.fromEntries(Object.entries(psi).filter(([, v]) => v !== undefined)) } : d)) })),
     definirLinha: (detalhe, linha) => alterarProjeto((p) => ({ ...p, detalhes: p.detalhes.map((d) => {
       if (d.id !== detalhe) return d
       const ls = d.linhas ?? []

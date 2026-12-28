@@ -46,10 +46,14 @@ export interface Comentario { id: string; letra: string; ponto: Ponto; texto: st
 /** O que uma versão guarda. Artes, materiais e fundo são os atuais do projeto. */
 export interface DesenhoGuardado { escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; linhas?: LinhaCalculo[] }
 export interface Versao extends DesenhoGuardado { numero: number; data: string; nota: string }
+/** Ponte térmica linear de um detalhe, tal como a escreveu quem faz o relatório. */
+export interface Psi { /** m */ comprimento?: number; /** W/(m·K) */ valor?: number; /** Ficha ou cálculo de onde vem o valor. */ referencia?: string; /** Isolamento da ficha, em mm. */ isolamento?: number
+  /** Não entra no relatório. */
+  fora?: true }
 /** Um desenho do projeto. `varianteDe` é o id do detalhe de que foi copiado. */
 export interface Detalhe { id: string; codigo: string; nome: string; nota: string; varianteDe?: string; escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; linhas?: LinhaCalculo[]; fundo?: Fundo; comentarios?: Comentario[]; versoes?: Versao[]
   /** Pôr na folha PDF o QR da versão igual ao desenho. */
-  qr?: boolean }
+  qr?: boolean; psi?: Psi }
 /** O que se guarda no ficheiro. */
 export interface Projeto { versao: 2; nome: string; detalhes: Detalhe[]; artes: Arte[]; arteDeMaterial: Record<string, string>; materiais: Material[] }
 

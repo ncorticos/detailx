@@ -44,7 +44,8 @@ export function comVariante(p: Projeto, id: string): Projeto {
   const o = p.detalhes.find((d) => d.id === id)
   if (!o) return p
   // Os comentários e as versões contam a história do original, não a da cópia
-  const { comentarios: _, versoes: __, qr: ___, ...copia } = o
+  // e o ψ é do original: a cópia contava duas vezes o mesmo sítio
+  const { comentarios: _, versoes: __, qr: ___, psi: ____, ...copia } = o
   const f = familia(o.codigo), usados = new Set(p.detalhes.map((d) => d.codigo))
   let n = 1
   while (usados.has(`${f}-${letras(n)}`)) n++

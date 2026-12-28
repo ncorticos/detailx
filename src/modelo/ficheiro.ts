@@ -4,7 +4,7 @@ import { escreverFundo, lerFundo } from './fundo'
 import type { Arte } from './materiais'
 import { modelos, type Medidas, type Trocas } from './modelos'
 import { projetoDe } from './projeto'
-import type { Camada, Comentario, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, LinhaCalculo, Objeto, Projeto, Versao } from './tipos'
+import type { Camada, Comentario, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, LinhaCalculo, Objeto, Projeto, Psi, Versao } from './tipos'
 import { cor, data, falhar, id, Invalido, lista, medida, numero, objeto, ponto, semRepetir, sim, texto, um, type Dados } from './validar'
 
 export const FORMATO = 'detalhes-construtivos'
@@ -108,13 +108,22 @@ function lerVersoes(v: unknown, onde: string): Versao[] {
   return r
 }
 
+function lerPsi(v: unknown, onde: string): Psi {
+  const d = objeto(v, onde), em = (c: string) => `${onde}.${c}`
+  return {
+    ...(d.comprimento === undefined ? {} : { comprimento: medida(d.comprimento, em('comprimento')) }), ...(d.valor === undefined ? {} : { valor: numero(d.valor, em('valor')) }),
+    ...(d.referencia === undefined ? {} : { referencia: texto(d.referencia, em('referencia')) }), ...(d.isolamento === undefined ? {} : { isolamento: medida(d.isolamento, em('isolamento')) }),
+    ...(d.fora === undefined || !sim(d.fora, em('fora')) ? {} : { fora: true as const }),
+  }
+}
+
 function lerDetalhes(v: unknown): Detalhe[] {
   const detalhes = lista(v, 'detalhes').map((x, i): Detalhe => {
     const em = (c: string) => `detalhes[${i}].${c}`, d = objeto(x, `detalhes[${i}]`)
     const codigo = texto(d.codigo, em('codigo'))
     if (!codigo.trim()) falhar(em('codigo'))
     return { id: id(d.id, em('id')), codigo, nome: texto(d.nome, em('nome')), nota: texto(d.nota, em('nota')), ...lerDesenho(d, em), ...(d.varianteDe === undefined ? {} : { varianteDe: id(d.varianteDe, em('varianteDe')) }), ...lerOrigem(d, em), ...(d.fundo === undefined ? {} : { fundo: lerFundo(d.fundo, em('fundo')) }),
-      ...(d.comentarios === undefined ? {} : { comentarios: lerComentarios(d.comentarios, em('comentarios')) }), ...(d.versoes === undefined ? {} : { versoes: lerVersoes(d.versoes, em('versoes')) }), ...(d.qr === undefined ? {} : { qr: sim(d.qr, em('qr')) }) }
+      ...(d.comentarios === undefined ? {} : { comentarios: lerComentarios(d.comentarios, em('comentarios')) }), ...(d.versoes === undefined ? {} : { versoes: lerVersoes(d.versoes, em('versoes')) }), ...(d.qr === undefined ? {} : { qr: sim(d.qr, em('qr')) }), ...(d.psi === undefined ? {} : { psi: lerPsi(d.psi, em('psi')) }) }
   })
   if (!detalhes.length) falhar('detalhes')
   const ids = detalhes.map((d) => d.id)

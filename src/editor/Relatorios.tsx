@@ -13,9 +13,12 @@ import { relatorioCarbono } from '../modelo/relatorioCarbono'
 import { relatorioSom } from '../modelo/relatorioSom'
 import { relatorioTermico } from '../modelo/relatorioTermico'
 import { calcularSom } from '../modelo/som'
+import { formasPonte, lerPonte } from '../modelo/ponteTermica'
+import { ligacoesDe, relatorioPontes } from '../modelo/relatorioPontes'
 import { atravessar, calcularTermica } from '../modelo/termica'
 import { novoId, type Documento, type LinhaCalculo, type Ponto } from '../modelo/tipos'
 import { t } from '../textos'
+import { RelatorioPontes } from './RelatorioPontes'
 import { Separadores } from './Separadores'
 import { FolhaRelatorios } from './FolhaRelatorios'
 
@@ -23,7 +26,7 @@ const x = t.relatorios
 const Fonte = ({ texto, url }: { texto: string; url: string | null }) => (url ? <a href={url} target="_blank" rel="noopener noreferrer">{texto}</a> : <>{texto}</>)
 
 /** Desenho com a linha a vermelho. Em `marcar`, dois cliques fazem uma linha nova. */
-function Desenho({ doc, linha, marcar, aoMarcar }: { doc: Documento; linha: LinhaCalculo | undefined; marcar: boolean; aoMarcar(a: Ponto, b: Ponto): void }) {
+function Desenho({ doc, linha, marcar, aoMarcar, comPonte }: { comPonte: boolean; doc: Documento; linha: LinhaCalculo | undefined; marcar: boolean; aoMarcar(a: Ponto, b: Ponto): void }) {
   const svg = useRef<SVGSVGElement>(null)
   const [a, setA] = useState<Ponto | null>(null)
   const [cursor, setCursor] = useState<Ponto | null>(null)
@@ -31,13 +34,13 @@ function Desenho({ doc, linha, marcar, aoMarcar }: { doc: Documento; linha: Linh
   useEffect(() => { setA(null); setCursor(null); setAponta(false); if (marcar) svg.current?.focus({ preventScroll: true }) }, [marcar])
   const k = 1 / doc.escala
   const quadro = useMemo(() => {
-    const travessia = linha && !marcar ? atravessar(doc, linha) : null
+    const travessia = linha && !marcar ? atravessar(doc, linha) : null, ponte = comPonte ? lerPonte(doc, t) : null
     // Sem as etiquetas da legenda: aqui os números são os da tabela, pela ordem das camadas
-    const formas = [...formasDesenho({ ...doc, objetos: doc.objetos.filter((o) => o.tipo !== 'etiqueta') }), ...(travessia ? formasLinha(travessia, doc.escala) : [])], c = caixaFormas(formas)
+    const formas = [...formasDesenho({ ...doc, objetos: doc.objetos.filter((o) => o.tipo !== 'etiqueta') }), ...(travessia ? formasLinha(travessia, doc.escala) : []), ...(ponte ? formasPonte(ponte, doc.escala) : [])], c = caixaFormas(formas)
     if (!c) return null
     const dx = 5 - c.x1 * k, dy = 5 - c.y1 * k, l = (c.x2 - c.x1) * k + 10, h = (c.y2 - c.y1) * k + 10
     return { dx, dy, l, h, src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(escreverSvg(transformar(formas, k, dx, dy), l, h, doc.nome))}` }
-  }, [doc, linha, marcar, k])
+  }, [doc, linha, marcar, k, comPonte])
   if (!quadro) return <p className="nota">{t.folha.vazia}</p>
   const { dx, dy, l, h, src } = quadro
   const ponto = (e: React.PointerEvent): Ponto => {
@@ -73,9 +76,9 @@ function Desenho({ doc, linha, marcar, aoMarcar }: { doc: Documento; linha: Linh
   )
 }
 
-const ABAS = ['termica', 'carbono', 'som'] as const
+const CALCULOS = ['termica', 'carbono', 'som'] as const, ABAS = [...CALCULOS, 'pontes'] as const
 export type Aba = (typeof ABAS)[number]
-export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Aba }
+export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Exclude<Aba, 'pontes'> }
 
 export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudarAba(a: Aba): void; aoPreencher(p: Preencher): void }) {
   const projeto = useEditor((s) => s.projeto), ativo = useEditor((s) => s.ativo)
@@ -92,7 +95,8 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
     const carbono = linha && calcularCarbono(doc, linha), som = linha && calcularSom(doc, linha)
     return conta && carbono && som ? { termica: relatorioTermico(conta, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos) } : null
   }, [doc, linha, conta])
-  const rel = relatorios?.[aba], todos = useMemo(() => relatorios && ABAS.map((y) => relatorios[y]), [relatorios])
+  const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
+  const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && CALCULOS.map((y) => relatorios[y]), [relatorios])
   const vazio = !d.objetos.length
   useEffect(() => {
     if (!marcar) return
@@ -112,24 +116,24 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
     <section role="main" className="pagina relatorios" aria-label={t.paginas.relatorios}>
       <div className="esquerda">
         <ul>{projeto.detalhes.flatMap((y) => {
-          const ls = y.linhas?.length ? y.linhas : [null]
+          const ls = !daPonte && y.linhas?.length ? y.linhas : [null]
           return ls.map((l, i) => {
-            const aqui = y.id === d.id && (l?.id ?? null) === (linha?.id ?? null)
-            return <li key={y.id + (l?.id ?? '')}><button aria-pressed={aqui} onClick={() => escolher(y.id, l?.id ?? null)}>{nomeCompleto(y)} <span>{[y.nota, ls.length > 1 ? `${x.linha} ${i + 1}` : '', l ? '' : x.semLinha].filter(Boolean).join('. ')}</span></button></li>
+            const aqui = y.id === d.id && (daPonte || (l?.id ?? null) === (linha?.id ?? null))
+            return <li key={y.id + (l?.id ?? '')}><button aria-pressed={aqui} onClick={() => escolher(y.id, l?.id ?? null)}>{nomeCompleto(y)} <span>{[y.nota, ls.length > 1 ? `${x.linha} ${i + 1}` : '', l || daPonte ? '' : x.semLinha].filter(Boolean).join('. ')}</span></button></li>
           })
         })}</ul>
-        <div className="linha">
+        {!daPonte && <><div className="linha">
           <button ref={nova} aria-pressed={marcar} disabled={vazio} onClick={() => { setMarcar(!marcar); setErro(null) }}>{marcar ? x.cancelar : x.nova}</button>
           {linha && !marcar && <><button className="simples" onClick={() => definirLinha(d.id, { ...linha, a: linha.b, b: linha.a })}>{x.trocar}</button><button className="simples" onClick={() => { apagarLinha(d.id, linha.id); setLinhaId(null) }}>{x.apagar}</button></>}
         </div>
-        <p className={erro ? 'erro' : 'nota'} role="status">{erro ?? (marcar ? x.marca : x.ajuda)}</p>
-        <Desenho key={d.id} doc={doc} linha={linha} marcar={marcar} aoMarcar={aoMarcar} />
+        <p className={erro ? 'erro' : 'nota'} role="status">{erro ?? (marcar ? x.marca : x.ajuda)}</p></>}
+        <Desenho key={d.id} doc={doc} linha={daPonte ? undefined : linha} marcar={marcar} aoMarcar={aoMarcar} comPonte={daPonte} />
       </div>
       <div className="direita">
-        <div className="topo"><h1>{nomeCompleto(d)}</h1><button className="principal" disabled={!conta} onClick={() => setFolha(true)}>{x.ver}</button></div>
-        {!linha ? <p className="nota">{vazio ? t.folha.vazia : x.semLinhaAjuda}</p> : !rel || !conta ? <p className="erro">{x.perdida}</p> : <>
-          <Separadores rotulo={x.separadores} prefixo="rel" painel="relatorio" opcoes={ABAS} nomes={x.abas} ativo={aba} aoMudar={aoMudarAba} />
-          <div id="relatorio" role="tabpanel" aria-labelledby={`rel-${aba}`}>
+        <div className="topo"><h1>{daPonte ? projeto.nome || t.documento.projetoSemNome : nomeCompleto(d)}</h1><button className="principal" disabled={daPonte ? !ligacoes.length : !conta} onClick={() => setFolha(true)}>{x.ver}</button></div>
+        <Separadores rotulo={x.separadores} prefixo="rel" painel="relatorio" opcoes={ABAS} nomes={x.abas} ativo={aba} aoMudar={(y) => { setMarcar(false); setErro(null); aoMudarAba(y) }} />
+        <div id="relatorio" role="tabpanel" aria-labelledby={`rel-${aba}`}>
+        {aba === 'pontes' ? <RelatorioPontes ligacoes={ligacoes} rel={relPontes} /> : !linha ? <p className="nota">{vazio ? t.folha.vazia : x.semLinhaAjuda}</p> : !rel || !conta ? <p className="erro">{x.perdida}</p> : <>
           <p className="resultado"><strong>{rel.resultado}</strong> <span>{rel.nota}</span></p>
           {rel.complemento && <p className="nota">{rel.complemento}</p>}
           {rel.avisos.map((a) => <p key={a} className="diferente">{a}</p>)}
@@ -150,10 +154,11 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           </table>
           <h2>{x.naoInclui}</h2>
           <ul>{rel.exclusoes.map((e) => <li key={e}>{e}</li>)}</ul>
-          </div>
         </>}
+        </div>
       </div>
-      {folha && conta && todos && <FolhaRelatorios doc={doc} conta={conta} relatorios={todos} aoVoltar={() => setFolha(false)} />}
+      {folha && daPonte && <FolhaRelatorios doc={{ ...doc, codigo: '', nome: '' }} conta={null} relatorios={[relPontes]} aoVoltar={() => setFolha(false)} />}
+      {folha && !daPonte && conta && todos && <FolhaRelatorios doc={doc} conta={conta} relatorios={todos} aoVoltar={() => setFolha(false)} />}
     </section>
   )
 }

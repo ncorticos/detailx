@@ -12,11 +12,11 @@ import type { Documento } from '../modelo/tipos'
 import { t } from '../textos'
 
 const { largura, altura } = A4_VERTICAL
-export function FolhaRelatorios({ doc, conta, relatorios, aoVoltar }: { doc: Documento; conta: Termica; relatorios: Relatorio[]; aoVoltar(): void }) {
+export function FolhaRelatorios({ doc, conta, relatorios, aoVoltar }: { doc: Documento; conta: Termica | null; relatorios: Relatorio[]; aoVoltar(): void }) {
   const janela = useRef<HTMLDialogElement>(null)
   useEffect(() => { janela.current?.showModal() }, [])
   const { paginas, semLetra } = useMemo(() => comporRelatorios(doc, conta, relatorios, t, new Date()), [doc, conta, relatorios])
-  const titulo = `${nomeCompleto(doc)}, ${t.relatorios.nomeFicheiro}`
+  const titulo = conta ? `${nomeCompleto(doc)}, ${t.relatorios.nomeFicheiro}` : `${doc.projeto || t.documento.projetoSemNome}, ${t.relatorios.abas.pontes.toLowerCase()}`
   const imagens = useMemo(() => paginas.map((p) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(escreverSvg(p, largura, altura, titulo))}`), [paginas, titulo])
   return (
     <dialog ref={janela} className="folha relatorio" aria-label={t.relatorios.folha} onClose={aoVoltar}>
