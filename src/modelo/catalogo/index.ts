@@ -80,6 +80,14 @@ export function situacoesDe(l: TipoLigacao): { escolha: Escolha; ficha: number }
   }
   return [...r.values()]
 }
+/** Onde está o isolamento da fachada. É por aqui que se procura na galeria. */
+export type Posicao = keyof Textos['catalogo']['posicoes']
+export const posicaoDe = (e: Escolha): Posicao => (e.parede === 'exterior' || e.parede === 'dupla' || e.parede === 'interior' ? e.parede : 'outras')
+/** Uma situação por parede, na de partida, e quantos desenhos há de cada. */
+export function porParede(l: TipoLigacao): { escolha: Escolha; quantos: number }[] {
+  const todas = situacoesDe(l), ordem = ['exterior', 'dupla', 'interior'], lugar = (p: string) => (ordem.includes(p) ? ordem.indexOf(p) : ordem.length)
+  return [...new Set(todas.map((s) => s.escolha.parede!))].sort((a, b) => lugar(a) - lugar(b)).map((parede) => ({ escolha: acertar(l, { parede }), quantos: todas.filter((s) => s.escolha.parede === parede).length }))
+}
 export function criarSituacao(l: TipoLigacao, escolha: Escolha, t: Textos): Documento {
   const e = acertar(l, escolha), { desenho: { lugares, ...doc }, marca: { corrente: y, largura } } = l.desenhar(e, t)
   const de = isolanteDe(e), trocar = <T extends { materialId?: string }>(x: T): T => (x.materialId === de ? { ...x, materialId: e.isolante } : x)

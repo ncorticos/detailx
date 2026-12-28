@@ -26,7 +26,7 @@ const TIPOS: [NomeLigacao, RegExp][] = [
   ['sobreNaoUtil', new RegExp(ENU)], ['terreo', /terre[oa]s?|terrenos?|solo|fundac(ao|oes)|sapatas?|massame|enterrad[oa]s?|arranque|embasamento|ensoleiramento/], ['divisoria', /divisorias?|paredes? interior(es)?|paredes? (que )?(separa|entre)[a-z]*/], ['cunhal', /cunha(l|is)|cantos?|esquinas?|pilar(es)?/], ['intermedio', /lajes?|vigas?|entre pisos|pisos? intermedios?|pisos?|pavimentos?/],
 ]
 /** Só o catálogo tem desenhos com isto. */
-const SO_NO_CATALOGO = /\blsf\b|aco leve|estrutura (leve )?(de |em )?aco|steel fram[a-z]*|paine(l|is)|\bclt\b|madeira lamelada|estrutura (de |em )?madeira|canhamo|bloco termico|(paredes?|panos?) dupl[oa]s?|caixas? de ar|tetos? falsos?|vigas? invertidas?|ombreiras?|telhas?|telhados?|beira(l|is)|palas?|divisorias?|soleiras?/
+const SO_NO_CATALOGO = /\blsf\b|aco leve|estrutura (leve )?(de |em )?aco|steel fram[a-z]*|paine(l|is)|\bclt\b|madeira lamelada|estrutura (de |em )?madeira|canhamo|bloco termico|(paredes?|panos?) dupl[oa]s?|caixas? de ar|intersticial|intercalar|intercalad[oa]|interposto|entre (os )?(dois )?panos|tetos? falsos?|vigas? invertidas?|ombreiras?|telhas?|telhados?|beira(l|is)|palas?|divisorias?|soleiras?/
 /** Ainda não há desenho: faz-se o mais parecido e diz-se. */
 const SEM_DESENHO = /escadas?(?! comu)|corrimaos?|corrimoes|guarda-?corpos?|guardas?( (d[ae]|em|metalicas?)( (vidro|ferro|aco|inox|aluminio|madeira|betao|varanda))?)|rampas?|floreiras?|(fachadas?|paredes?) (ventiladas?|cortina)|fachadas?-cortina|coberturas? (ajardinadas?|verdes?|com jardim)|claraboias?|chamines?|lareiras?|piscinas?|elevador(es)?|caleiras?|algeroz(es)?|port(ao|oes)|pergulas?|muros?|pocos? de luz|juntas? de dilatacao|brise-?soleil|lanternins?/
 
@@ -34,7 +34,7 @@ const SEM_DESENHO = /escadas?(?! comu)|corrimaos?|corrimoes|guarda-?corpos?|guar
 const isolado = (onde: string) => `isola[a-z]*((?! e | mas | fora| exterior| dentro| interior| reboco)[^.;,]){0,34} (pelo|por|do lado de|do lado|do) (lado )?(${onde})|isolamento (${onde})`
 const PAREDE: [string, string][] = [
   ['aco', '\\blsf\\b|aco leve|estrutura (leve )?(de |em )?aco|steel fram[a-z]*|perfis (de )?aco'], ['canhamo', 'canhamo'], ['painel', 'paine(l|is)( sanduiche| de (madeira|poliuretano|clt))?|\\bclt\\b|madeira lamelada( cruzada| colada)?|(estrutura|parede|casa) (de |em )?madeira'], ['termico', 'blocos? termicos?|termoargila|ytong|betao celular'],
-  ['dupla', '(paredes?|panos?|alvenarias?|fachadas?) dupl[oa]s?|dois panos|caixas? de ar'], ['exterior', `etics|capoto|${isolado('fora|exterior')}`], ['interior', isolado('dentro|interior')], ['betao', 'paredes? (de |em )?betao( armado)?( a vista)?'],
+  ['dupla', '(paredes?|panos?|alvenarias?|fachadas?) dupl[oa]s?|dois panos|caixas? de ar|isola[a-z]* (termico )?(intersticial|intercalar|intercalad[oa]|interposto|(no meio|dentro) da (parede|alvenaria)|(entre|no meio) (os |dos )?(dois )?panos)'], ['exterior', `etics|capoto|${isolado('fora|exterior')}`], ['interior', isolado('dentro|interior')], ['betao', 'paredes? (de |em )?betao( armado)?( a vista)?'],
 ]
 const EIXOS: Partial<Record<NomeEixo, [string, string][]>> = {
   parede: PAREDE,

@@ -14,7 +14,7 @@ import { projetoDe } from '../projeto'
 import { contaPsi } from '../relatorioPontes'
 import type { Documento, Objeto } from '../tipos'
 import { mover } from '../geometria'
-import { acertar, criarSituacao, ligacaoDe, ligacoes, situacoesDe, todasEscolhas, type Escolha } from '.'
+import { acertar, criarSituacao, ligacaoDe, ligacoes, porParede, posicaoDe, situacoesDe, todasEscolhas, type Escolha } from '.'
 
 const criar = (id: string, e: Escolha = {}) => criarSituacao(ligacaoDe(id)!, e, t), em = (d: Documento, x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
 const area = (p: { x: number; y: number }[]) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a.x * b.y - b.x * a.y }, 0)) / 2
@@ -143,5 +143,13 @@ describe('usar e trocar uma situação', () => {
   it('entra no relatório de pontes térmicas, e um ficheiro com uma escolha inventada não abre', () => {
     const p = projetoDe(criar('naoUtil')); expect(contaPsi(p.detalhes[0])).toBe(true)
     expect(lerProjeto(escreverProjeto(p).replace('"separacao": "fora"', '"separacao": "xx"'))).toMatchObject({ erro: 'invalido' }); expect(trocarSituacao(criar('naoUtil'), { parede: 'dupla', separacao: 'dupla' }, t)!.mexido).toBe(false)
+  })
+})
+
+describe('galeria', () => {
+  it('mostra o isolamento por fora, na caixa de ar e por dentro, e conta todos os desenhos', () => {
+    const c = ligacoes.flatMap(porParede), n = (p: string) => c.filter((x) => posicaoDe(x.escolha) === p).length
+    expect(['exterior', 'dupla', 'interior'].map(n)).toEqual([16, 13, 16])
+    expect(c.reduce((s, x) => s + x.quantos, 0)).toBe(ligacoes.flatMap(situacoesDe).length)
   })
 })

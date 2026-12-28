@@ -202,6 +202,8 @@ export const pt = {
     fichaLonga: 'Ver a ficha no catálogo do Itecons', semFicha: 'O catálogo do Itecons não tem esta combinação. Podes usar o desenho, mas o ψ tem de vir de outra fonte.', maisParecida: 'Ver este tipo de ligação no catálogo',
     fontes: 'Desenho da app, com medidas de partida. Confirma na ficha as espessuras e os materiais a que o ψ se refere.',
     refeito: 'O desenho foi refeito e perdeu o que mexeste à mão. Podes anular.', psiAnterior: 'O ψ do relatório era da situação anterior: confirma-o.', vazio: 'A caixa de ar ainda não entra na conta: falta a resistência dela, com fonte.',
+    posicoes: { exterior: 'Por fora', dupla: 'Na caixa de ar', interior: 'Por dentro', outras: 'Outras paredes' }, posicao: 'Isolamento',
+    paredes: { exterior: 'Isolamento por fora', dupla: 'Parede dupla, com caixa de ar', interior: 'Isolamento por dentro' } as Record<string, string>, umDesenho: '1 desenho', nDesenhos: '{n} desenhos',
     aqui: 'O que acontece aqui', atencao: 'A que dar atenção',
     lista: { cunhal: { nome: 'Cunhal' }, divisoria: { nome: 'Fachada e parede divisória' }, naoUtil: { nome: 'Fachada e parede para espaço não útil' },
       terreo: { nome: 'Fachada e pavimento térreo' }, sobreExterior: { nome: 'Fachada e pavimento sobre o exterior' }, intermedio: { nome: 'Fachada e piso intermédio' }, recuado: { nome: 'Piso que avança sobre o exterior' }, sobreNaoUtil: { nome: 'Fachada e piso sobre espaço não útil' },
