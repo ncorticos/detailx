@@ -1,5 +1,5 @@
 // Ficha de um material próprio: leitura validada, e formulário com valores que só entram com fonte e data.
-import { PROPRIEDADES, UNIDADES, UNIDADES_CARBONO, type Carbono, type Material, type NomePropriedade, type Propriedade, type Resistencia, type Unidade } from './materiais'
+import { PROPRIEDADES, UNIDADES, UNIDADES_CARBONO, type Carbono, type Difusao, type Material, type NomePropriedade, type Propriedade, type Resistencia, type Unidade } from './materiais'
 import { formatarValor, lerMedida, lerNumero } from './numeros'
 import { novoId } from './tipos'
 import { NOMES_TRAMAS } from './tramas'
@@ -18,6 +18,13 @@ function comFonte(q: Dados, onde: string): Propriedade {
   return { valor: medida(q.valor, `${onde}.valor`), fonte: cheio(q.fonte, `${onde}.fonte`), revisao }
 }
 
+/** Um material impermeável tem μ infinito, que o JSON só sabe guardar como `null`. */
+function lerDifusao(q: Dados, onde: string): Difusao {
+  if (q.valor === null || q.valor === Infinity) return { ...comFonte({ ...q, valor: 1 }, onde), valor: Infinity }
+  const d = comFonte(q, onde), ate = q.ate === undefined ? undefined : medida(q.ate, `${onde}.ate`)
+  if (ate !== undefined && ate < d.valor) falhar(`${onde}.ate`)
+  return { ...d, ...(ate === undefined ? {} : { ate }) }
+}
 const anoValido = (n: number) => Number.isInteger(n) && n >= 1990 && n <= 2100
 /** Os materiais guardados antes de haver unidade no fator eram todos por kg. */
 function lerCarbono(q: Dados, onde: string): Carbono {
@@ -41,6 +48,7 @@ export function lerMaterial(v: unknown, onde: string): Material {
     if (p[nome] === undefined) continue
     const q = objeto(p[nome], em(nome))
     if (nome === 'carbono') propriedades.carbono = lerCarbono(q, em(nome))
+    else if (nome === 'difusao') propriedades.difusao = lerDifusao(q, em(nome))
     else propriedades[nome] = comFonte(q, em(nome))
   }
   const resistencias = (m.resistencias === undefined ? [] : lista(m.resistencias, em('resistencias'))).map((r, i): Resistencia => {
@@ -76,7 +84,7 @@ const campos = (p: Propriedade | undefined): CamposPropriedade => ({ valor: escr
 const camposCarbono = (c: Carbono | undefined): CamposCarbono => ({ ...campos(c), por: c?.por ?? 'kg', biogenico: escrito(c?.biogenico), massaVolumica: escrito(c?.massaVolumica), espessura: escrito(c?.espessura), ate: escrito(c?.ate) })
 export const formularioDe = (m: Material): Formulario => ({
   nome: m.nome, fabricante: m.fabricante ?? '', referencia: m.referencia ?? '', espessuras: (m.espessuras ?? []).map(formatarValor).join(' '), unidade: m.unidade ?? '',
-  propriedades: { condutibilidade: campos(m.propriedades.condutibilidade), massaVolumica: campos(m.propriedades.massaVolumica), carbono: camposCarbono(m.propriedades.carbono) },
+  propriedades: { condutibilidade: campos(m.propriedades.condutibilidade), difusao: campos(m.propriedades.difusao), massaVolumica: campos(m.propriedades.massaVolumica), carbono: camposCarbono(m.propriedades.carbono) },
   resistencias: (m.resistencias ?? []).map((r) => ({ espessura: formatarValor(r.espessura), valor: formatarValor(r.valor), fonte: r.fonte, revisao: r.revisao })),
 })
 
@@ -99,7 +107,7 @@ export function lerFormulario(f: Formulario, aparencia: Pick<Material, 'id' | 'a
   const propriedades: Material['propriedades'] = {}
   /** Null se estiver em branco. */
   const ler = (n: string, p: CamposPropriedade): Propriedade | { erro: ErroForm; campo: string } | null => {
-    const fonte = p.fonte.trim(), valor = lerMedida(p.valor)
+    const fonte = p.fonte.trim(), valor = n === 'difusao' && /^(∞|infinito)$/i.test(p.valor.trim()) ? Infinity : lerMedida(p.valor)
     if (!p.valor.trim() && !fonte && !p.revisao) return null
     if (valor === null) return { erro: 'valor', campo: `${n}.valor` }
     if (!fonte) return { erro: 'fonte', campo: `${n}.fonte` }

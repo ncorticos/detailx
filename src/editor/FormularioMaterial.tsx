@@ -31,7 +31,7 @@ export function FormularioMaterial({ m, base, espessura, outras: abertas, para, 
     const mudar = (c: Partial<CamposPropriedade>) => setF({ ...f, propriedades: { ...f.propriedades, [n]: { ...p, ...c } } })
     return (
       <fieldset key={n}><legend>{t.materiais[n]}</legend>
-        {campo(`${n}.valor`, `${x.valor} ${UNIDADE_DE[n]}`, p.valor, (valor) => mudar({ valor }), { inputMode: 'decimal' })}
+        {n === 'difusao' && <p className="nota">{x.difusaoAjuda}</p>}{campo(`${n}.valor`, UNIDADE_DE[n] ? `${x.valor} ${UNIDADE_DE[n]}` : x.valorMu, p.valor, (valor) => mudar({ valor }), { inputMode: 'decimal' })}
         <div className="grelha2">{campo(`${n}.fonte`, x.fonte, p.fonte, (fonte) => mudar({ fonte }))}{campo(`${n}.revisao`, x.data, p.revisao, (revisao) => mudar({ revisao }), { type: 'date' })}</div>
       </fieldset>
     )
@@ -79,7 +79,7 @@ export function FormularioMaterial({ m, base, espessura, outras: abertas, para, 
           <select id={`${raiz}unidade`} value={f.unidade} onChange={(e) => setF({ ...f, unidade: e.target.value as Unidade | '' })}><option value="">{x.semUnidade}</option>{UNIDADES.map((u) => <option key={u}>{u}</option>)}</select></div>
       </div>
       <p className="nota">{x.espessurasAjuda}</p>
-      {propriedade('condutibilidade')}
+      {propriedade('condutibilidade')}{propriedade('difusao')}
       <fieldset><legend>{x.inteira}</legend><p className="nota">{x.inteiraAjuda}</p>{f.resistencias.map(inteira)}
         <button type="button" className="simples" onClick={() => setF({ ...f, resistencias: [...f.resistencias, VAZIA] })}>{x.maisEspessura}</button></fieldset>
       <details open={outras} onToggle={(e) => setOutras(e.currentTarget.open)}><summary>{x.outras}</summary>{propriedade('massaVolumica')}{camposCarbono()}</details>

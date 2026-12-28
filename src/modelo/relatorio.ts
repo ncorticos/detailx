@@ -1,4 +1,5 @@
 // Forma comum a todos os relatórios: o mesmo conteúdo serve o ecrã e a folha A4.
+import type { Forma } from './desenho'
 import type { Material } from './materiais'
 import type { Fluxo } from './termica'
 
@@ -15,6 +16,10 @@ export interface Relatorio {
   titulo: string; resultado: string; nota: string; complemento?: string; avisos: string[]; formula: string[]
   /** De onde vem a expressão, quando não é uma simples soma. */
   fonteFormula?: { texto: string; ligacao: string }
+  /** Desenho a pôr por baixo dos avisos, com a origem no canto superior esquerdo. */
+  diagrama?: { formas: Forma[]; altura: number }
+  /** Fontes que não estão em nenhuma linha. */
+  outrasFontes?: string[]
   dados: string; colunaNome: string; colunas: [titulo: string, unidade: string][]; linhas: LinhaRelatorio[]
   total: string; totais: string[]; exclusoes: string[]
 }

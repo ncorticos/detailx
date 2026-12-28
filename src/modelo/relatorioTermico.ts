@@ -6,7 +6,7 @@ import { decimal, enumerar, type LinhaRelatorio, type Relatorio } from './relato
 import type { CamadaTermica, Termica } from './termica'
 
 export function relatorioTermico(r: Termica, t: Textos): Relatorio {
-  const x = t.relatorios, avisos: string[] = [], semValor = r.faltam.filter((c) => c.material), vazios = r.faltam.filter((c) => !c.material)
+  const x = t.relatorios, avisos: string[] = [], semValor = r.faltam.filter((c) => c.material), vazios = r.camadas.filter((c) => !c.material)
   const nome = (c: CamadaTermica) => c.material?.nome ?? x.vazio
   const espessuras = (c: CamadaTermica) => enumerar((c.material?.resistencias ?? []).map((q) => formatarMm(q.espessura)), x.e)
   if (r.terreno) avisos.push(x.terreno)
@@ -15,7 +15,7 @@ export function relatorioTermico(r: Termica, t: Textos): Relatorio {
     const lista = [...new Set(semValor.map((c) => `${nome(c)} (${formatarMm(c.espessura)} mm)`))]
     avisos.push(`${lista.length === 1 ? x.falta1 : `${x.faltam} ${lista.length} ${x.valores}`}: ${enumerar(lista, x.e)}.${r.U !== null ? ` ${lista.length === 1 ? x.maisBaixo : x.maisBaixoVarios}` : ''}`)
   }
-  for (const v of vazios) avisos.push(`${x.vazioAviso} ${formatarMm(v.espessura)} mm. ${x.vazioEfeito}`)
+  for (const v of vazios) avisos.push(`${x.vazioAviso} ${formatarMm(v.espessura)} mm. ${v.R === null ? x.vazioGrande : x.vazioEfeito}`)
   const superficie = (texto: string, valor: number): LinhaRelatorio => ({ numero: null, nome: texto, fonte: MANUAL, ligacao: ligacaoDe(MANUAL), valores: ['', '', decimal(valor, 3)], falta: false, preencher: null })
   const camada = (c: CamadaTermica, i: number): LinhaRelatorio => ({
     numero: i + 1, nome: nome(c), falta: c.R === null,

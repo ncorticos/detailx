@@ -38,7 +38,16 @@ export type Objeto = Rotura | Linha | Polilinha | Retangulo | Circulo | Texto | 
 /** Diz que camadas entram nas contas: de `a`, do lado de fora, para `b`, do lado de dentro. É sempre horizontal ou vertical. */
 export interface LinhaCalculo { id: string; a: Ponto; b: Ponto
   /** O lado de fora também é um espaço interior. */
-  entreEspacos?: boolean }
+  entreEspacos?: boolean
+  vapor?: Vapor }
+/** Condições da verificação das condensações. */
+export interface Vapor {
+  /** Id de um local de `clima.ts`, ou «outro» para usar os valores de `outro`. */
+  local: string
+  uso: Uso; outro?: { /** °C */ temperatura?: number; /** % */ humidade?: number; fonte?: string } }
+/** Humidade relativa interior a 20 °C, em %. */
+export const USOS = [55, 62, 70] as const
+export type Uso = (typeof USOS)[number]
 
 /** De que modelo veio o desenho. `pecas` são os ids dos objetos, pela ordem em que o modelo os desenha. */
 export interface DeModelo { id: NomeModelo; medidas: Medidas; materiais: Trocas; pecas: string[] }

@@ -47,7 +47,7 @@ export function Biblioteca({ visivel, escolhido, aoEscolher, preencher, aoPreenc
     if (!alvo) return
     avisar(null)
     // Um genérico não se altera: faz-se um próprio a partir dele
-    setForm({ ...(eProprio(alvo.id) ? { m: alvo, base: null } : { m: { ...alvo, id: novoIdMaterial() }, base: alvo.nome }), ...(preencher.dado === 'termica' ? { espessura: preencher.espessura } : { outras: true }), para: preencher })
+    setForm({ ...(eProprio(alvo.id) ? { m: alvo, base: null } : { m: { ...alvo, id: novoIdMaterial() }, base: alvo.nome }), ...(preencher.dado === 'termica' ? { espessura: preencher.espessura } : preencher.dado === 'vapor' ? {} : { outras: true }), para: preencher })
     // Só quando se chega do relatório
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preencher])

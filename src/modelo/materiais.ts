@@ -1,6 +1,6 @@
 // Biblioteca genérica: nome, arte, cor, trama e espessura do contorno (mm de papel).
 // Propriedades físicas só entram com fonte citada; até lá mostram-se «por preencher».
-import { GUIA, REVISAO, REVISAO_CARBONO } from './fontes'
+import { CTE_MATERIAIS, GUIA, REVISAO, REVISAO_CARBONO } from './fontes'
 import { fonteRegisto, REGISTOS } from './registosCarbono'
 import type { NomeTrama } from './tramas'
 
@@ -21,7 +21,12 @@ export interface Carbono extends Propriedade {
   /** Último ano de validade. */
   ate?: number
 }
-export const PROPRIEDADES = ['condutibilidade', 'massaVolumica', 'carbono'] as const
+/** Resistência à difusão do vapor, μ, sem unidade. Num material impermeável é Infinity, que o JSON guarda como `null`. */
+export interface Difusao extends Propriedade {
+  /** Valor mais alto, quando a fonte dá um intervalo. */
+  ate?: number
+}
+export const PROPRIEDADES = ['condutibilidade', 'difusao', 'massaVolumica', 'carbono'] as const
 export type NomePropriedade = (typeof PROPRIEDADES)[number]
 export const UNIDADES = ['m²', 'm³', 'm', 'kg', 'un'] as const
 export type Unidade = (typeof UNIDADES)[number]
@@ -30,7 +35,7 @@ export interface Material {
   fabricante?: string; referencia?: string; unidade?: Unidade
   /** Espessuras comerciais, em mm. */
   espessuras?: number[]
-  propriedades: Partial<Record<Exclude<NomePropriedade, 'carbono'>, Propriedade>> & { carbono?: Carbono }
+  propriedades: Partial<Record<Exclude<NomePropriedade, 'carbono' | 'difusao'>, Propriedade>> & { difusao?: Difusao; carbono?: Carbono }
   resistencias?: Resistencia[]
 }
 export interface Arte { id: string; nome: string }
@@ -44,6 +49,25 @@ export const artesIniciais = (): Arte[] => [
 /** W/(m·K) e página do Guia SCE. */
 const CONDUTIBILIDADES: Record<string, [valor: number, pagina: number]> = {
   cortica: [0.045, 17], 'reboco-armado': [1.8, 17], ceramico: [1.3, 17], reboco: [1.3, 21], argamassa: [1.3, 21], 'betao-armado': [2, 21], xps: [0.037, 21], betonilha: [1.3, 25],
+}
+/** W/(m·K) e página do catálogo espanhol: só folhas e placas que o Guia SCE não traz. */
+const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number]> = { 'barreira-vapor': [0.33, 10], 'membrana-betuminosa': [0.23, 11], 'membrana-pvc': [0.17, 10], 'gesso-cartonado': [0.25, 8] }
+/** μ, página do catálogo espanhol e, quando há intervalo, o valor mais alto. */
+const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number]> = {
+  brita: [50, 2], areia: [50, 2], 'betao-armado': [80, 5], 'betao-limpeza': [70, 5, 80], 'betao-leve': [60, 5], 'aco-estrutural': [Infinity, 3], 'madeira-lamelada': [20, 4], clt: [20, 4, 110],
+  tijolo: [10, 14], 'tijolo-macico': [10, 14], 'bloco-betao': [10, 16], 'bloco-leve': [6, 16], argamassa: [10, 7],
+  cortica: [5, 5], xps: [100, 9, 220], eps: [20, 9, 100], pir: [60, 9, 150], 'la-mineral': [1, 9], 'fibra-madeira': [2, 4, 6],
+  'membrana-betuminosa': [50000, 11], 'membrana-pvc': [50000, 10], 'barreira-vapor': [100000, 10],
+  'reboco-armado': [10, 7], reboco: [10, 7], 'gesso-cartonado': [4, 8], betonilha: [10, 7], ceramico: [30, 12], telha: [30, 12],
+  madeira: [20, 4, 50], contraplacado: [70, 4, 110], osb: [30, 4], mdf: [20, 4],
+  aco: [Infinity, 3], aluminio: [Infinity, 3], zinco: [Infinity, 3], 'aco-inox': [Infinity, 3], poliamida: [50000, 10], pvc: [50000, 10], epdm: [6000, 11], vidro: [Infinity, 13], silicone: [5000, 11],
+}
+const comPagina = (id: string): Pick<Material['propriedades'], 'condutibilidade' | 'difusao'> => {
+  const l = CONDUTIBILIDADES[id], c = CONDUTIBILIDADES_CTE[id], d = DIFUSAO[id]
+  return {
+    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]), revisao: REVISAO_CARBONO } } : {}),
+    ...(d ? { difusao: { valor: d[0], fonte: CTE_MATERIAIS(d[1]), revisao: REVISAO_CARBONO, ...(d[2] ? { ate: d[2] } : {}) } } : {}),
+  }
 }
 /** mm, m²·K/W e página do Guia SCE. */
 const RESISTENCIAS: Record<string, [espessura: number, valor: number, pagina: number][]> = { tijolo: [[110, 0.27, 22], [150, 0.39, 21]], 'bloco-leve': [[200, 0.49, 17]] }
@@ -60,7 +84,7 @@ type Linha = [id: string, nome: string, cor: string, trama: NomeTrama, contorno?
 const grupo = (arte: string, linhas: Linha[]): Material[] =>
   linhas.map(([id, nome, cor, trama, contorno = 0.2]) => ({
     id, nome, arte, cor, trama, contorno,
-    propriedades: { ...(CONDUTIBILIDADES[id] ? { condutibilidade: { valor: CONDUTIBILIDADES[id][0], fonte: GUIA(CONDUTIBILIDADES[id][1]), revisao: REVISAO } } : {}), ...doRegisto(id) },
+    propriedades: { ...comPagina(id), ...doRegisto(id) },
     ...(RESISTENCIAS[id] ? { resistencias: RESISTENCIAS[id].map(([espessura, valor, p]) => ({ espessura, valor, fonte: GUIA(p), revisao: REVISAO })) } : {}),
   }))
 

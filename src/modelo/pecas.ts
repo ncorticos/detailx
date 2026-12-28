@@ -28,6 +28,17 @@ export function pecasDe(o: Objeto): Peca[] {
   return []
 }
 
+/** Uma folha até 0,5 mm não se vê à escala: desenha-se com um traço forte e interrompido, a meio. */
+export const TRACO_FOLHA = 0.9
+const FOLHA = 0.5
+/** Traços de uma folha fina, ou null se a peça tiver espessura que se veja. `p` é a escala. */
+export function tracosFolha({ ret }: Peca, p: number): Segmento[] | null {
+  if (!ret || Math.min(ret.l, ret.a) > FOLHA) return null
+  const deitada = ret.l > ret.a, c = Math.max(ret.l, ret.a), passo = 5.5 * p, n = Math.max(1, Math.round((c + 1.5 * p) / passo)), falha = n > 1 ? 1.5 * p : 0, t = (c - falha * (n - 1)) / n
+  const x = ret.x + ret.l / 2, y = ret.y + ret.a / 2
+  return Array.from({ length: n }, (_, i): Segmento => { const a = i * (t + falha); return deitada ? [ret.x + a, y, ret.x + a + t, y] : [x, ret.y + a, x, ret.y + a + t] })
+}
+
 /** Peça visível num ponto: a que está mais à frente. */
 export function pecaEm(objetos: Objeto[], p: Ponto): Peca | null {
   for (let i = objetos.length - 1; i >= 0; i--) for (const q of pecasDe(objetos[i])) if (dentro(q.poligono, p)) return q

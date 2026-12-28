@@ -9,7 +9,7 @@ import { modelos } from './modelos'
 import { laje, parede, ret } from './modelos/pecasModelo'
 import { remodelar } from './modelos/remodelar'
 import { projetoDe } from './projeto'
-import { atravessar, calcularTermica, fluxoDe } from './termica'
+import { atravessar, calcularTermica, fluxoDe, resistenciaCaixa } from './termica'
 import type { Documento, LinhaCalculo, Objeto } from './tipos'
 
 const doc = (...objetos: Objeto[]): Documento => ({ ...documentoVazio('x'), objetos })
@@ -31,10 +31,10 @@ describe('U-value conferido à mão', () => {
     const r = calcularTermica(doc(laje('L', 0, 500, 0, [['ceramico', 13], ['betonilha', 40], ['xps', 40], ['betao-armado', 200]])), linha(100, -400, 100, 50))!
     expect(r.soma).toBeCloseTo(1.2219, 4); expect(r.fluxo).toBe('descendente'); expect(r.rsi).toBe(0.17)
   })
-  it('cobertura: 0,10 + 0,1/0,037 + 0,06/1,3 + 0,2/2 + 0,015/1,3 + 0,04 = 3,0004, sem a brita, o geotêxtil e a membrana', () => {
+  it('cobertura: 0,10 + 0,1/0,037 + 0,004/0,23 + 0,06/1,3 + 0,2/2 + 0,015/1,3 + 0,04 = 3,0178, sem a brita e o geotêxtil', () => {
     const r = doModelo('cobertura')
     expect(nomes(r.camadas)).toEqual([['brita', 50], ['geotextil', 3], ['xps', 100], ['membrana-betuminosa', 4], ['betonilha', 60], ['betao-armado', 200], ['reboco', 15]])
-    expect(r.fluxo).toBe('ascendente'); expect(r.total).toBeCloseTo(3.0004, 3); expect(r.faltam.map((c) => c.material!.id)).toEqual(['brita', 'geotextil', 'membrana-betuminosa'])
+    expect(r.fluxo).toBe('ascendente'); expect(r.total).toBeCloseTo(3.0178, 3); expect(r.faltam.map((c) => c.material!.id)).toEqual(['brita', 'geotextil'])
   })
 })
 
@@ -48,11 +48,16 @@ describe('camadas atravessadas', () => {
   it('conta o que está à vista e não o que fica tapado', () => expect(atravessar(doc(p, ret('xps', 30, 0, 50, 500)), linha(-5, 50, 300, 50))!.trocos).toEqual([
     { materialId: 'reboco-armado', espessura: 10 }, { materialId: 'cortica', espessura: 20 }, { materialId: 'xps', espessura: 20 }, { materialId: 'cortica', espessura: 40 }, { materialId: 'tijolo', espessura: 150 }]))
   it('aresta tapada não divide a camada', () => expect(atravessar(doc(ret('xps', 5, 0, 20, 90), p), linha(-5, 50, 300, 50))!.trocos).toHaveLength(3))
-  it('um vazio a meio aparece e não entra na conta; um vazio ao lado fica de fora', () => {
+  it('uma caixa de ar a meio conta como não ventilada; um vazio ao lado fica de fora', () => {
     const d = doc(p, ret('tijolo', 270, 0, 380, 500))
     const r = calcularTermica(d, linha(-5, 50, 400, 50))!
-    expect(r.camadas[3]).toMatchObject({ material: null, espessura: 30, R: null, falta: 'vazio' }); expect(r.camadas[4].R).toBe(0.27)
+    expect(r.camadas[3]).toMatchObject({ material: null, espessura: 30, R: 0.18 }); expect(r.camadas[4].R).toBe(0.27)
     expect(atravessar(d, linha(-5, 50, 200, 50))!.trocos).toHaveLength(3)
+  })
+  it('caixa de ar: valores da tabela 24 do Manual SCE, interpolados entre linhas', () => {
+    expect([4, 5, 10, 15, 25, 50, 300].map((e) => resistenciaCaixa(e, 'horizontal'))).toEqual([0, 0.11, 0.15, 0.17, 0.18, 0.18, 0.18])
+    expect([5, 15, 25, 100].map((e) => resistenciaCaixa(e, 'ascendente'))).toEqual([0.11, 0.16, 0.16, 0.16]); expect([15, 25, 50, 100, 300].map((e) => resistenciaCaixa(e, 'descendente'))).toEqual([0.17, 0.19, 0.21, 0.22, 0.23])
+    expect(resistenciaCaixa(20, 'horizontal')).toBeCloseTo(0.175, 6); expect(resistenciaCaixa(301, 'horizontal')).toBeNull()
   })
   it('em cima da junta entre duas peças não perde camadas', () => expect(atravessar(doc(ret('xps', 0, 0, 50, 100), ret('xps', 0, 100, 50, 200)), linha(-5, 100, 60, 100))!.trocos).toEqual([{ materialId: 'xps', espessura: 50 }]))
   it('sem material não há conta; layer oculto não conta', () => {
@@ -96,7 +101,7 @@ describe('linhas no projeto', () => {
     expect(com({ x: 100, y: 251 })).toEqual({ erro: 'invalido', onde: 'detalhes[0].linhas[0].b' }); expect(com({ x: 10, y: 250 })).toMatchObject({ erro: 'invalido' })
   })
   it('todos os valores genéricos têm fonte com ligação', () => {
-    const v = materiais.flatMap((m) => [...Object.values(m.propriedades), ...(m.resistencias ?? [])]); expect(v).toHaveLength(62)
+    const v = materiais.flatMap((m) => [...Object.values(m.propriedades), ...(m.resistencias ?? [])]); expect(v).toHaveLength(107)
     v.forEach((p) => { expect(ligacaoDe(p.fonte)).toMatch(/^https:/); expect(p.valor).toBeGreaterThan(0) }); expect(ligacaoDe('Ficha técnica')).toBeNull()
   })
 })

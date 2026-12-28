@@ -39,8 +39,8 @@ export const casos: Caso[] = [
     m('cortica', 80, '0.080 * 40.98', 3.28), m('tijolo', 150, '0.150 * 112.8', 16.92), m('reboco', 15, '0.015 * 354.4', 5.32)] },
   { id: 'paredeSom', tipo: 'som', doc: aParede, casas: 2, total: 113.25, final: '16.6 * log(113.25) + 5', resultado: 'RA ≈ 39 dBA', semValor: [], linhas: [
     m('tijolo', 150, '0.150 * 575', 86.25), m('reboco', 15, '0.015 * 1800', 27)] },
-  { id: 'coberturaU', tipo: 'termica', doc: aCobertura, casas: 3, total: 3, final: '1 / 3.000', resultado: 'U = 0,33 W/(m²·K)', semValor: ['brita', 'geotextil', 'membrana-betuminosa'], linhas: [
-    s('exterior', 0.04), m('xps', 100, '0.100 / 0.037', 2.703), m('betonilha', 60, '0.060 / 1.3', 0.046), m('betao-armado', 200, '0.200 / 2', 0.1), m('reboco', 15, '0.015 / 1.3', 0.012), s('interior', 0.1)] },
+  { id: 'coberturaU', tipo: 'termica', doc: aCobertura, casas: 3, total: 3.018, final: '1 / 3.018', resultado: 'U = 0,33 W/(m²·K)', semValor: ['brita', 'geotextil'], linhas: [
+    s('exterior', 0.04), m('xps', 100, '0.100 / 0.037', 2.703), m('membrana-betuminosa', 4, '0.004 / 0.23', 0.017), m('betonilha', 60, '0.060 / 1.3', 0.046), m('betao-armado', 200, '0.200 / 2', 0.1), m('reboco', 15, '0.015 / 1.3', 0.012), s('interior', 0.1)] },
   { id: 'coberturaCarbono', tipo: 'carbono', doc: aCobertura, casas: 2, total: 91.59, resultado: '91,6 kg CO₂e/m²', semValor: [], linhas: [
     m('brita', 50, '0.050 * 1400 * 0.008247', 0.58), m('geotextil', 3, '', 1.32), m('xps', 100, '0.100 * 101.6', 10.16), m('membrana-betuminosa', 4, '', 3.3), m('betonilha', 60, '0.060 * 2400 * 0.1844', 26.55), m('betao-armado', 200, '0.200 * 221.8', 44.36), m('reboco', 15, '0.015 * 354.4', 5.32)] },
   { id: 'coberturaSom', tipo: 'som', doc: aCobertura, casas: 0, total: 631, final: '36.5 * log(631) - 38.5', resultado: 'RA ≈ 64 dBA', semValor: [], linhas: [

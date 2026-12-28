@@ -5,7 +5,7 @@ import { pontosRotura } from './geometria'
 import { construirLegenda, numerosDaLegenda, objetosVisiveis } from './legenda'
 import { larguraHelvetica } from './letras'
 import { material, type Material } from './materiais'
-import { contornos, pecaEm, pecasDe } from './pecas'
+import { contornos, pecaEm, pecasDe, TRACO_FOLHA, tracosFolha } from './pecas'
 import { gerarTrama, type PontoTrama, type Segmento } from './tramas'
 import type { Caixa, Documento, Objeto, Ponto } from './tipos'
 
@@ -27,7 +27,7 @@ export const TINTA = '#22282b'
 const RAIO_ETIQUETA = 2.2
 
 /** Mistura duas cores: as tramas ficam opacas e iguais em todos os formatos. */
-function misturar(a: string, b: string, k: number): string {
+export function misturar(a: string, b: string, k: number): string {
   const c = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16)
   return '#' + [1, 3, 5].map((i) => Math.round(c(a, i) * k + c(b, i) * (1 - k)).toString(16).padStart(2, '0')).join('')
 }
@@ -58,7 +58,8 @@ export function formasDesenho(doc: Documento, corUnica?: string): Forma[] {
     const cheios = [
       ...pecas.flatMap(({ q, m }) => formasMaterial(m, q.poligono, p, q.eixo, base)),
       ...pecas.filter(({ q }) => q.ret).sort((a, b) => a.m.contorno - b.m.contorno)
-        .map(({ q, m }): Forma => ({ ...base, material: m.id, t: 'tracos', segmentos: arestas.get(q.chave)!, espessura: m.contorno * p })),
+        .map(({ q, m }): Forma => ({ ...base, material: m.id, t: 'tracos', segmentos: tracosFolha(q, p) ? [] : arestas.get(q.chave)!, espessura: m.contorno * p })).filter((f) => f.t !== 'tracos' || f.segmentos.length),
+      ...pecas.flatMap(({ q, m }): Forma[] => { const segmentos = tracosFolha(q, p); return segmentos ? [{ ...base, cor: m.cor, material: m.id, t: 'tracos', segmentos, espessura: TRACO_FOLHA * p }] : [] }),
     ]
     const cotas = (d: DesenhoCota): Forma[] => [
       { ...base, nota: true, t: 'tracos', segmentos: d.segmentos, espessura: TRACO_COTA * p },

@@ -9,7 +9,7 @@ export function lerMedida(texto: string): number | null {
   const n = lerNumero(texto)
   return n !== null && n > 0 ? n : null
 }
-export const formatarValor = (n: number) => String(n).replace('.', ',')
+export const formatarValor = (n: number) => (n === Infinity ? '∞' : String(n).replace('.', ','))
 export function formatarMm(v: number): string {
   const r = Math.round(v * 10) / 10
   return String(r === 0 ? 0 : r).replace('.', ',')

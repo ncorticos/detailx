@@ -3,12 +3,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { escreverSvg } from '../exportar/svg'
 import { calcularCarbono } from '../modelo/carbono'
+import { calcularCondensacao, VAPOR_INICIAL } from '../modelo/condensacao'
+import type { LinhaRelatorio } from '../modelo/relatorio'
 import { caixaFormas, formasDesenho, transformar } from '../modelo/desenho'
 import { dizerPonto, passoDaSeta } from '../modelo/teclado'
 import { limitesTodos } from '../modelo/geometria'
 import { formasLinha } from '../modelo/folhaRelatorios'
 import { ortogonal } from '../modelo/geometria'
 import { documentoDe, nomeCompleto } from '../modelo/projeto'
+import { relatorioCondensacao } from '../modelo/relatorioCondensacao'
 import { relatorioCarbono } from '../modelo/relatorioCarbono'
 import { relatorioSom } from '../modelo/relatorioSom'
 import { relatorioTermico } from '../modelo/relatorioTermico'
@@ -20,10 +23,11 @@ import { novoId, type Documento, type LinhaCalculo, type Ponto } from '../modelo
 import { t } from '../textos'
 import { RelatorioPontes } from './RelatorioPontes'
 import { Separadores } from './Separadores'
+import { Condensacao } from './Condensacao'
+import { Fonte, TabelaRelatorio } from './TabelaRelatorio'
 import { FolhaRelatorios } from './FolhaRelatorios'
 
 const x = t.relatorios
-const Fonte = ({ texto, url }: { texto: string; url: string | null }) => (url ? <a href={url} target="_blank" rel="noopener noreferrer">{texto}</a> : <>{texto}</>)
 
 /** Desenho com a linha a vermelho. Em `marcar`, dois cliques fazem uma linha nova. */
 function Desenho({ doc, linha, marcar, aoMarcar, comPonte }: { comPonte: boolean; doc: Documento; linha: LinhaCalculo | undefined; marcar: boolean; aoMarcar(a: Ponto, b: Ponto): void }) {
@@ -77,8 +81,10 @@ function Desenho({ doc, linha, marcar, aoMarcar, comPonte }: { comPonte: boolean
 }
 
 const CALCULOS = ['termica', 'carbono', 'som'] as const, ABAS = [...CALCULOS, 'pontes'] as const
+/** Ordem das folhas do PDF. */
+const FOLHAS = ['termica', 'condensacao', 'carbono', 'som'] as const
 export type Aba = (typeof ABAS)[number]
-export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Exclude<Aba, 'pontes'> }
+export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Exclude<Aba, 'pontes'> | 'vapor' }
 
 export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudarAba(a: Aba): void; aoPreencher(p: Preencher): void }) {
   const projeto = useEditor((s) => s.projeto), ativo = useEditor((s) => s.ativo)
@@ -89,14 +95,18 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
   const [folha, setFolha] = useState(false)
   const d = projeto.detalhes.find((y) => y.id === ativo) ?? projeto.detalhes[0]
   const doc = useMemo(() => documentoDe(projeto, d.id), [projeto, d.id])
-  const linhas = d.linhas ?? [], linha = linhas.find((l) => l.id === linhaId) ?? linhas[0]
+  // O clima escolhido numa linha serve de partida para as outras da mesma obra
+  const clima = useMemo(() => projeto.detalhes.flatMap((y) => y.linhas ?? []).find((l) => l.vapor)?.vapor, [projeto])
+  const linhas = d.linhas ?? [], guardada = linhas.find((l) => l.id === linhaId) ?? linhas[0]
+  const linha = useMemo(() => (guardada && !guardada.vapor && clima ? { ...guardada, vapor: { ...clima, uso: VAPOR_INICIAL.uso } } : guardada), [guardada, clima])
   const conta = useMemo(() => (linha ? calcularTermica(doc, linha) : null), [doc, linha])
+  const condensacao = useMemo(() => (conta && linha ? calcularCondensacao(conta, linha) : null), [conta, linha])
   const relatorios = useMemo(() => {
     const carbono = linha && calcularCarbono(doc, linha), som = linha && calcularSom(doc, linha)
-    return conta && carbono && som ? { termica: relatorioTermico(conta, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos) } : null
-  }, [doc, linha, conta])
+    return conta && condensacao && carbono && som ? { termica: relatorioTermico(conta, t), condensacao: relatorioCondensacao(condensacao, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos) } : null
+  }, [doc, linha, conta, condensacao])
   const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
-  const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && CALCULOS.map((y) => relatorios[y]), [relatorios])
+  const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && FOLHAS.map((y) => relatorios[y]), [relatorios])
   const vazio = !d.objetos.length
   useEffect(() => {
     if (!marcar) return
@@ -107,6 +117,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
   const nova = useRef<HTMLButtonElement>(null), marcou = useRef(false)
   useEffect(() => { if (marcou.current && !marcar && !document.activeElement?.closest('button, input, a')) nova.current?.focus({ preventScroll: true }); marcou.current = marcar }, [marcar])
   const escolher = (detalhe: string, l: string | null) => { useEditor.getState().abrirDetalhe(detalhe); setLinhaId(l); setMarcar(false); setErro(null) }
+  const preencher = (l: LinhaRelatorio, dado: Preencher['dado']) => aoPreencher({ materialId: l.preencher!, espessura: conta!.camadas[l.numero! - 1].espessura, detalheId: d.id, dado })
   const aoMarcar = (a: Ponto, b: Ponto) => {
     if (!atravessar(doc, { a, b })) { setErro(x.naoAtravessa); setMarcar(false); return }
     const l = { id: novoId(), a, b }
@@ -124,7 +135,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
         })}</ul>
         {!daPonte && <><div className="linha">
           <button ref={nova} aria-pressed={marcar} disabled={vazio} onClick={() => { setMarcar(!marcar); setErro(null) }}>{marcar ? x.cancelar : x.nova}</button>
-          {linha && !marcar && <><button className="simples" onClick={() => definirLinha(d.id, { ...linha, a: linha.b, b: linha.a })}>{x.trocar}</button><button className="simples" onClick={() => { apagarLinha(d.id, linha.id); setLinhaId(null) }}>{x.apagar}</button></>}
+          {linha && !marcar && <><button className="simples" onClick={() => definirLinha(d.id, { ...guardada, a: linha.b, b: linha.a })}>{x.trocar}</button><button className="simples" onClick={() => { apagarLinha(d.id, linha.id); setLinhaId(null) }}>{x.apagar}</button></>}
         </div>
         <p className={erro ? 'erro' : 'nota'} role="status">{erro ?? (marcar ? x.marca : x.ajuda)}</p></>}
         <Desenho key={d.id} doc={doc} linha={daPonte ? undefined : linha} marcar={marcar} aoMarcar={aoMarcar} comPonte={daPonte} />
@@ -137,23 +148,14 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           <p className="resultado"><strong>{rel.resultado}</strong> <span>{rel.nota}</span></p>
           {rel.complemento && <p className="nota">{rel.complemento}</p>}
           {rel.avisos.map((a) => <p key={a} className="diferente">{a}</p>)}
-          {aba === 'termica' && <label className="opcao"><input type="checkbox" checked={conta.entreEspacos} onChange={(e) => { const { entreEspacos: _, ...l } = linha; definirLinha(d.id, e.target.checked ? { ...l, entreEspacos: true } : l) }} />{x.entre}</label>}
+          {aba === 'termica' && <label className="opcao"><input type="checkbox" checked={conta.entreEspacos} onChange={(e) => { const { entreEspacos: _, ...l } = guardada; definirLinha(d.id, e.target.checked ? { ...l, entreEspacos: true } : l) }} />{x.entre}</label>}
           <h2>{x.formula}</h2>
           <div className="formula">{rel.formula.map((f) => <div key={f}>{f}</div>)}{rel.fonteFormula && <div><Fonte texto={rel.fonteFormula.texto} url={rel.fonteFormula.ligacao} /></div>}<div><a href="../contas/" target="_blank" rel="noopener noreferrer">{t.contas.ver}</a></div></div>
           <h2>{rel.dados}</h2>
-          <table>
-            <thead><tr><th scope="col" className="num">{x.numero}</th><th scope="col">{rel.colunaNome}</th>{rel.colunas.map(([nome, unidade]) => <th key={nome} scope="col" className="num">{nome}<br />{unidade}</th>)}</tr></thead>
-            <tbody>{rel.linhas.map((l, i) => (
-              <tr key={i} className={l.falta ? 'falta' : undefined}>
-                <td className="num">{l.numero}</td>
-                <td>{l.nome}<small>{l.fonte && <Fonte texto={l.fonte} url={l.ligacao} />}{l.preencher && <> <button className="simples" aria-label={`${x.preencher}: ${l.nome}`} onClick={() => aoPreencher({ materialId: l.preencher!, espessura: conta.camadas[l.numero! - 1].espessura, detalheId: d.id, dado: aba })}>{x.preencher}</button></>}</small></td>
-                {l.valores.map((v, j) => <td key={j} className="num">{v}</td>)}
-              </tr>
-            ))}</tbody>
-            <tfoot><tr><td /><td>{rel.total}</td>{rel.totais.map((v, j) => <td key={j} className="num">{v}</td>)}</tr></tfoot>
-          </table>
+          <TabelaRelatorio rel={rel} aoPreencher={(l) => preencher(l, aba)} />
           <h2>{x.naoInclui}</h2>
           <ul>{rel.exclusoes.map((e) => <li key={e}>{e}</li>)}</ul>
+          {aba === 'termica' && condensacao && relatorios && <Condensacao doc={doc} linha={linha} conta={condensacao} rel={relatorios.condensacao} aoMudar={(vapor) => definirLinha(d.id, { ...guardada, vapor })} aoPreencher={(l) => preencher(l, condensacao.camadas[l.numero! - 1].R === null ? 'termica' : 'vapor')} />}
         </>}
         </div>
       </div>

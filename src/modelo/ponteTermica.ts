@@ -58,7 +58,7 @@ export const ePonte = (id?: NomeModelo): id is Ponte['id'] => !!id && !!PONTES[i
 function contaEm(doc: Documento, a: Ponto, b: Ponto): Conta {
   const r = calcularTermica(doc, { id: '', a, b })
   const isolamento = r?.camadas.reduce((s, c) => s + (c.material?.arte === 'isolamentos' ? c.espessura : 0), 0) ?? 0
-  return { isolamento, U: r && !r.faltam.length ? r.U : null, faltam: [...new Set(r?.faltam.flatMap((c) => (c.material ? [c.material.nome] : [])))], vazio: !!r?.faltam.some((c) => !c.material) }
+  return { isolamento, U: r && !r.faltam.length ? r.U : null, faltam: [...new Set(r?.faltam.flatMap((c) => (c.material ? [c.material.nome] : [])))], vazio: !!r?.camadas.some((c) => !c.material) }
 }
 
 /** É null se o detalhe não veio do catálogo. Segue o desenho, se tiver sido arrastado. */

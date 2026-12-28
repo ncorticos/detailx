@@ -3,6 +3,7 @@ import type { Textos } from '../textos/pt'
 import { caixaFormas, formasDesenho, formasMaterial, TINTA, transformar, type Forma } from './desenho'
 import { codigo1252, larguraHelvetica, SYMBOL } from './letras'
 import { nomeCompleto } from './projeto'
+import { ligacaoDe } from './fontes'
 import type { Corte, Relatorio } from './relatorio'
 import type { Travessia } from './termica'
 import { ESCALAS, type Documento } from './tipos'
@@ -134,6 +135,7 @@ export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Tr
     if (rel.complemento) { y -= 1; paragrafo(rel.complemento, 3, SUAVE) }
     rel.avisos.forEach((a) => { y -= 1; paragrafo(a) })
     if (!qual && corte) desenhar(corte)
+    if (rel.diagrama) { const { formas, altura } = rel.diagrama; reservar(altura + 4); y -= 4; por(...transformar(formas, 1, M, y)); y -= altura }
     titulo(x.formula); rel.formula.forEach((f) => paragrafo(f)); if (rel.fonteFormula) paragrafo(rel.fonteFormula.texto, 2.5, SUAVE)
 
     const colunas = COLUNAS[rel.colunas.length].map((c) => M + c), nomeX = M + 8, maxNome = colunas[0] - nomeX - 12
@@ -158,7 +160,7 @@ export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Tr
     reservar(5); y -= 5; por(escrever(nomeX, y, rel.total, 3, { negrito: true })); valores(rel.totais, y, 3, { negrito: true })
 
     titulo(x.naoInclui); rel.exclusoes.forEach((e) => paragrafo(e))
-    const ligacoes = [...new Set([...(rel.fonteFormula ? [rel.fonteFormula.ligacao] : []), ...rel.linhas.flatMap((l) => (l.ligacao ? [l.ligacao] : []))])]
+    const ligacoes = [...new Set([...(rel.fonteFormula ? [rel.fonteFormula.ligacao] : []), ...rel.linhas.flatMap((l) => (l.ligacao ? [l.ligacao] : [])), ...(rel.outrasFontes ?? []).flatMap((f) => ligacaoDe(f) ?? [])])]
     if (ligacoes.length) { titulo(x.fontes); ligacoes.forEach((l) => paragrafo(l, 2.5, SUAVE)) }
   })
 

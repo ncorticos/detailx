@@ -19,6 +19,7 @@ Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app
 - `src/partilha`: ligação e QR. O detalhe vai compactado na parte da ligação depois do #, que não chega ao servidor. Só se partilha uma versão guardada, e só o que se vê no desenho. O endereço publicado está em `ligacao.ts`.
 - `src/obra` e `v/`: página para ver o detalhe em obra, sem React. `ligar.ts` também vai por extenso na página que se descarrega, por isso não pode usar nada de fora.
 - `src/modelo/termica.ts`: camadas atravessadas pela linha de cálculo e U-value. Valores genéricos em `materiais.ts`, fontes em `fontes.ts`.
+- `src/modelo/condensacao.ts`: diagrama de Glaser de janeiro, pelo DA DB-HE/2 espanhol (baseado na EN ISO 13788). O desenho está em `diagramaGlaser.ts`, o texto em `relatorioCondensacao.ts`, o clima em `clima.ts` e a barreira de vapor em `barreiraVapor.ts`. O balanço do ano espera pela EN ISO 13788:2012.
 - `src/modelo/carbono.ts`: carbono incorporado (A1 a A3) por camada. Fatores da ÖKOBAUDAT 2024-III em `registosCarbono.ts`; quase todos são válidos até 2026 e a app avisa quando passam de validade.
 - `src/modelo/som.ts`: estimativa grosseira do isolamento ao som aéreo (RA) pela lei da massa do CTE DB-HR, só com a folha mais pesada. As massas volúmicas genéricas vêm dos mesmos registos da ÖKOBAUDAT.
 - `src/modelo/contas.ts`: contas feitas à mão, comparadas com a app nos testes (`contas.test.ts`) e na página pública `contas/` (`src/contas`). Se mudares um valor ou uma fórmula de propósito, refaz a conta aqui.

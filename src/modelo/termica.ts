@@ -2,6 +2,8 @@
 import { objetosVisiveis } from './legenda'
 import { material, type Material, type Propriedade } from './materiais'
 import { pecaEm, pecasDe } from './pecas'
+import { dentro as contem } from './tramas'
+import { MANUAL, REVISAO } from './fontes'
 import type { Documento, LinhaCalculo, Ponto } from './tipos'
 
 /** Resistências superficiais, em m²·K/W: Manual SCE, tabela 23, p. 50. */
@@ -16,8 +18,13 @@ export interface Travessia { trocos: Troco[]
   de: Ponto; ate: Ponto }
 
 const FOLGA = 0.01
+/** Uma película até esta espessura, desenhada por cima de uma peça, não lhe tira espessura. Em mm. */
+const PELICULA = 0.5
+/** Parte da linha dentro de uma só peça. `de` e `ate` são posições ao longo da linha. */
+export interface Parte { de: number; ate: number; chave: string | null; materialId: string | null }
+export interface Partes { partes: Parte[]; deitada: boolean; sentido: number; em(v: number): Ponto }
 /** Segue a linha de `a` para `b` e prolonga-a até às duas faces do elemento. Null se não tocar em nenhum material. */
-export function atravessar(doc: Documento, { a, b }: Pick<LinhaCalculo, 'a' | 'b'>): Travessia | null {
+export function partesDe(doc: Documento, { a, b }: Pick<LinhaCalculo, 'a' | 'b'>): Partes | null {
   const objetos = objetosVisiveis(doc), deitada = a.y === b.y
   // Um nada ao lado, para nunca correr em cima da junta entre duas peças
   const fixo = (deitada ? a.y : a.x) + 0.001, sentido = Math.sign(deitada ? b.x - a.x : b.y - a.y) || 1
@@ -26,7 +33,7 @@ export function atravessar(doc: Documento, { a, b }: Pick<LinhaCalculo, 'a' | 'b
     const q = poligono[(i + 1) % poligono.length], [p1, p2, q1, q2] = deitada ? [p.x, p.y, q.x, q.y] : [p.y, p.x, q.y, q.x]
     return p2 > fixo !== q2 > fixo ? [p1 + ((q1 - p1) * (fixo - p2)) / (q2 - p2)] : []
   })).sort((m, n) => (m - n) * sentido)
-  const partes: { de: number; ate: number; chave: string | null; materialId: string | null }[] = []
+  const partes: Parte[] = []
   for (let i = 0, de = cortes[0]; i < cortes.length; i++) {
     const ate = cortes[i]
     if (Math.abs(ate - de) < FOLGA) continue
@@ -42,9 +49,36 @@ export function atravessar(doc: Documento, { a, b }: Pick<LinhaCalculo, 'a' | 'b
   if (i < 0) return null
   while (partes[i - 1]?.chave) i--
   while (partes[j + 1]?.chave) j++
-  const dentro = partes.slice(i, j + 1)
+  return { partes: partes.slice(i, j + 1), deitada, sentido, em }
+}
+
+export function atravessar(doc: Documento, linha: Pick<LinhaCalculo, 'a' | 'b'>): Travessia | null {
+  const r = partesDe(doc, linha)
+  if (!r) return null
+  const { partes: dentro, deitada, em } = r, { a } = linha, medidas = dentro.map((p) => Math.abs(p.ate - p.de))
+  const pecas = dentro.some((_, i) => medidas[i] <= PELICULA) ? objetosVisiveis(doc).flatMap(pecasDe) : []
+  dentro.forEach((p, i) => {
+    if (medidas[i] > PELICULA || !p.chave) return
+    const meio = em((p.de + p.ate) / 2), j = [i + 1, i - 1].find((k) => dentro[k]?.chave && dentro[k].chave !== p.chave && pecas.some((q) => q.chave === dentro[k].chave && contem(q.poligono, meio)))
+    if (j !== undefined) medidas[j] += Math.abs(p.ate - p.de)
+  })
   const face = (v: number): Ponto => (deitada ? { x: v, y: a.y } : { x: a.x, y: v })
-  return { trocos: dentro.map((p) => ({ materialId: p.materialId, espessura: Math.round(Math.abs(p.ate - p.de) * 1e3) / 1e3 })), de: face(dentro[0].de), ate: face(dentro[dentro.length - 1].ate) }
+  return { trocos: dentro.map((p, i) => ({ materialId: p.materialId, espessura: Math.round(medidas[i] * 1e3) / 1e3 })), de: face(dentro[0].de), ate: face(dentro[dentro.length - 1].ate) }
+}
+
+/** Resistência de uma caixa de ar não ventilada, em mm e m²·K/W: Manual SCE, tabela 24, p. 50. Entre duas linhas da tabela interpola-se. */
+const CAIXA: Record<Fluxo, [espessura: number, valor: number][]> = {
+  horizontal: [[5, 0.11], [7, 0.13], [10, 0.15], [15, 0.17], [25, 0.18], [300, 0.18]],
+  ascendente: [[5, 0.11], [7, 0.13], [10, 0.15], [15, 0.16], [300, 0.16]],
+  descendente: [[5, 0.11], [7, 0.13], [10, 0.15], [15, 0.17], [25, 0.19], [50, 0.21], [100, 0.22], [300, 0.23]],
+}
+/** Null acima de 300 mm, que a tabela não cobre. */
+export function resistenciaCaixa(espessura: number, fluxo: Fluxo): number | null {
+  const l = CAIXA[fluxo], i = l.findIndex(([e]) => espessura <= e)
+  if (espessura < 5) return 0
+  if (i < 0) return null
+  const [e2, r2] = l[i], [e1, r1] = l[i - 1] ?? l[i]
+  return e2 === e1 ? r2 : r1 + ((r2 - r1) * (espessura - e1)) / (e2 - e1)
 }
 
 export type Falta = 'vazio' | 'semValor' | 'outraEspessura'
@@ -80,12 +114,16 @@ const TERRENO = new Set(['terreno', 'aterro'])
 export function calcularTermica(doc: Documento, linha: LinhaCalculo): Termica | null {
   const travessia = atravessar(doc, linha)
   if (!travessia) return null
+  const fluxo = fluxoDe(linha)
   const camadas = travessia.trocos.map(({ materialId, espessura }): CamadaTermica => {
-    if (materialId === null) return { material: null, espessura, R: null, falta: 'vazio' }
+    if (materialId === null) {
+      const R = resistenciaCaixa(espessura, fluxo)
+      return R === null ? { material: null, espessura, R, falta: 'vazio' } : { material: null, espessura, R, fonte: { valor: R, fonte: MANUAL, revisao: REVISAO } }
+    }
     const m = material(materialId, doc.materiais)
     return { material: m, espessura, ...resistencia(m, espessura) }
   })
-  const fluxo = fluxoDe(linha), entreEspacos = !!linha.entreEspacos, rsi = RSI[fluxo], rse = entreEspacos ? rsi : RSE
+  const entreEspacos = !!linha.entreEspacos, rsi = RSI[fluxo], rse = entreEspacos ? rsi : RSE
   const soma = camadas.reduce((s, c) => s + (c.R ?? 0), 0), total = rsi + soma + rse, terreno = travessia.trocos.some((x) => TERRENO.has(x.materialId ?? ''))
   return { camadas, fluxo, entreEspacos, rsi, rse, soma, total, U: terreno || !soma ? null : 1 / total, terreno, faltam: camadas.filter((c) => c.R === null), travessia }
 }

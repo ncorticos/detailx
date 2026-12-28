@@ -2,7 +2,7 @@
 import { memo } from 'react'
 import { pontosRotura } from '../modelo/geometria'
 import { material, type Material } from '../modelo/materiais'
-import { pecasDe } from '../modelo/pecas'
+import { pecasDe, TRACO_FOLHA, tracosFolha } from '../modelo/pecas'
 import type { Escala, Etiqueta, Objeto } from '../modelo/tipos'
 import type { Segmento } from '../modelo/tramas'
 import { CotaSimples, CotasElemento } from './DesenhoCotas'
@@ -36,7 +36,8 @@ export const DesenhoObjeto = memo(function DesenhoObjeto({ o, cor, escala: p, pr
         {lista.filter(({ q }) => q.ret).sort((a, b) => a.m.contorno - b.m.contorno).map(({ q, m }) => {
           const { x, y, l, a } = q.ret!
           const segmentos: Segmento[] = contornos?.get(q.chave) ?? [[x, y, x + l, y], [x + l, y, x + l, y + a], [x, y + a, x + l, y + a], [x, y, x, y + a]]
-          return <path key={q.chave} d={segmentos.map(([a1, b1, a2, b2]) => `M${a1} ${-b1}L${a2} ${-b2}`).join('')} stroke={cor} strokeWidth={m.contorno * p} strokeLinecap="square" fill="none" />
+          const folha = tracosFolha(q, p)
+          return <path key={q.chave} d={(folha ?? segmentos).map(([a1, b1, a2, b2]) => `M${a1} ${-b1}L${a2} ${-b2}`).join('')} stroke={folha ? m.cor : cor} strokeWidth={(folha ? TRACO_FOLHA : m.contorno) * p} strokeLinecap={folha ? 'butt' : 'square'} fill="none" />
         })}
       </>
     )

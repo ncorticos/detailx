@@ -5,7 +5,9 @@ import { ANTES, acertar, ligacaoDe, type Escolha, type NomeEixo } from './catalo
 import type { Arte } from './materiais'
 import { modelos, type Medidas, type Trocas } from './modelos'
 import { projetoDe } from './projeto'
-import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, LinhaCalculo, Objeto, Projeto, Psi, Versao } from './tipos'
+import { CLIMAS } from './clima'
+import { USOS } from './tipos'
+import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, LinhaCalculo, Objeto, Projeto, Psi, Vapor, Versao } from './tipos'
 import { cor, data, falhar, id, Invalido, lista, medida, numero, objeto, ponto, semRepetir, sim, texto, um, type Dados } from './validar'
 
 export const FORMATO = 'detalhes-construtivos'
@@ -87,12 +89,19 @@ function lerLigacao(v: unknown, onde: string): DeLigacao {
   return { id: l.id, escolha, pecas }
 }
 
+function lerVapor(v: unknown, onde: string): Vapor {
+  const d = objeto(v, onde), local = um(d.local, ['outro', ...CLIMAS.map((c) => c.id)], `${onde}.local`), uso = um(d.uso, USOS, `${onde}.uso`)
+  if (d.outro === undefined) return { local, uso }
+  const em = `${onde}.outro`, o = objeto(d.outro, em), humidade = o.humidade === undefined ? undefined : medida(o.humidade, `${em}.humidade`)
+  if (humidade !== undefined && humidade > 100) falhar(`${em}.humidade`)
+  return { local, uso, outro: { ...(o.temperatura === undefined ? {} : { temperatura: numero(o.temperatura, `${em}.temperatura`) }), ...(humidade === undefined ? {} : { humidade }), ...(o.fonte === undefined ? {} : { fonte: texto(o.fonte, `${em}.fonte`) }) } }
+}
 function lerLinhas(v: unknown, onde: string): LinhaCalculo[] {
   const linhas = lista(v, onde).map((x, i): LinhaCalculo => {
     const em = `${onde}[${i}]`, l = objeto(x, em), a = ponto(l.a, `${em}.a`), b = ponto(l.b, `${em}.b`)
     // Só horizontal ou vertical, e com comprimento
     if ((a.x === b.x) === (a.y === b.y)) falhar(`${em}.b`)
-    return { id: id(l.id, `${em}.id`), a, b, ...(l.entreEspacos === undefined ? {} : { entreEspacos: sim(l.entreEspacos, `${em}.entreEspacos`) }) }
+    return { id: id(l.id, `${em}.id`), a, b, ...(l.entreEspacos === undefined ? {} : { entreEspacos: sim(l.entreEspacos, `${em}.entreEspacos`) }), ...(l.vapor === undefined ? {} : { vapor: lerVapor(l.vapor, `${em}.vapor`) }) }
   })
   semRepetir(linhas.map((l) => l.id), onde)
   return linhas
