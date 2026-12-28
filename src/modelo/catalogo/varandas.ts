@@ -137,7 +137,7 @@ const varandaNaoUtil: TipoLigacao = {
     const pecas = [
       ...cima(a, e, soma(chao), dobrado ? i : 0), laje('Laje', V, fim, 0, [[BETAO, h]]), ...(e.viga === 'invertida' ? viga(a, 0, INVERTIDA, e.faixa, i) : []),
       // Em 456, a parede de baixo separa o exterior do espaço não útil e não tem isolamento
-      ...(comParede ? [ret('reboco', x1 - 15, BASE, x1, -h), ret('tijolo', x1, BASE, x2, -h), ret('reboco', x2, BASE, W, -h), laje('Por baixo da varanda', V, x1 - 15, -h, [['reboco', 15]]), laje('Teto', W, fim, -h, [['reboco', 15]]), rotura([x1 - 15, BASE], [W, BASE])]
+      ...(comParede ? [ret('reboco', x1 - 15, BASE, x1, -h), ret(a.c[a.k][0]!, x1, BASE, x2, -h), ret('reboco', x2, BASE, W, -h), laje('Por baixo da varanda', V, x1 - 15, -h, [['reboco', 15]]), laje('Teto', W, fim, -h, [['reboco', 15]]), rotura([x1 - 15, BASE], [W, BASE])]
         : [laje('Teto', V, fim, -h, [['reboco', 15]])]),
     ]
     const desenho = acabar({

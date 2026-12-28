@@ -208,7 +208,7 @@ export const pt = {
       fachadaVaranda: { nome: 'Fachada e varanda' }, varandaInterior: { nome: 'Varanda sobre espaço interior' }, varandaNaoUtil: { nome: 'Varanda sobre espaço não útil' },
       cobertura: { nome: 'Fachada e cobertura' }, coberturaContinua: { nome: 'Cobertura que continua para fora' }, coberturaPlatibanda: { nome: 'Fachada e cobertura com platibanda' },
       vao: { nome: 'Fachada e caixilho' }, caixaEstore: { nome: 'Fachada e caixa de estore' }, soleira: { nome: 'Soleira de varanda' } },
-    eixos: { parede: 'Parede da fachada', caixa: 'Caixa de ar', painel: 'Painel', pilar: 'Pilar no cunhal', alvenaria: 'Material da parede', isolamento: 'Isolamento, mm', divisoria: 'Parede divisória', separacao: 'Parede para o espaço não útil', chao: 'Isolamento junto ao terreno', pavimento: 'Isolamento do pavimento', viga: 'Viga na fachada', topo: 'Isolamento do topo da laje', teto: 'Teto falso', capoto: 'Isolamento pelo exterior do bloco', descida: 'Isolamento da fachada', baixo: 'Parede de baixo', corte: 'Corte térmico', faixa: 'Isolamento da viga', varanda: 'Isolamento da varanda', sob: 'Por baixo da varanda', cobertura: 'Isolamento da cobertura', platibanda: 'Isolamento da platibanda', caixilho: 'Posição do caixilho', estore: 'Isolamento da caixa de estore', bloco: 'Tipo de bloco', sitio: 'Corte do vão', revestimento: 'Revestimento da cobertura', desvao: 'Desvão' },
+    eixos: { parede: 'Parede da fachada', caixa: 'Caixa de ar', painel: 'Painel', pilar: 'Pilar no cunhal', alvenaria: 'Material da parede', isolamento: 'Isolamento, mm', divisoria: 'Parede divisória', separacao: 'Parede para o espaço não útil', chao: 'Isolamento junto ao terreno', pavimento: 'Isolamento do pavimento', viga: 'Viga na fachada', topo: 'Isolamento do topo da laje', teto: 'Teto falso', capoto: 'Isolamento pelo exterior do bloco', descida: 'Isolamento da fachada', baixo: 'Parede de baixo', corte: 'Corte térmico', faixa: 'Isolamento da viga', varanda: 'Isolamento da varanda', sob: 'Por baixo da varanda', cobertura: 'Isolamento da cobertura', platibanda: 'Isolamento da platibanda', caixilho: 'Posição do caixilho', estore: 'Isolamento da caixa de estore', bloco: 'Tipo de bloco', sitio: 'Corte do vão', revestimento: 'Revestimento da cobertura', desvao: 'Desvão', espessura: 'Espessura da alvenaria, mm', isolante: 'Material do isolamento' },
     opcoes: {
       parede: { exterior: 'Simples, isolamento por fora', interior: 'Simples, isolamento por dentro', dupla: 'Dupla, com caixa de ar', termico: 'Bloco térmico', canhamo: 'Bloco de cânhamo', painel: 'Painel de madeira ou poliuretano', aco: 'Estrutura leve de aço (LSF)', betao: 'Betão sem isolamento, para espaço não útil' },
       caixa: { parcial: 'Com isolamento e ar', cheia: 'Cheia de isolamento', vazia: 'Sem isolamento' },
@@ -361,14 +361,15 @@ export const pt = {
     qual: 'Que pormenor é?', qualTexto: 'Escolhe o modelo, ou muda a frase.', iaNenhum: 'A IA diz que nenhum modelo serve para este pedido.',
     confirma: 'Confirma antes de desenhar', parte: 'Parte', percebeu: 'O que a app percebeu', origem: 'De onde vem', pormenor: 'Pormenor',
     partes: { isolamento: 'Isolamento da parede, material', alvenaria: 'Alvenaria, material', pavimento: 'Pavimento' },
-    origens: { frase: 'da frase:', lidoEm: 'lido em', ia: 'da IA', duvidosa: 'da IA: não está na tua frase', escolha: 'escolhido por ti', partida: 'não disseste: valor de partida' },
-    falta: 'Falta uma coisa:', materialIsolamento: 'que isolamento?', qualIsolamento: 'o isolamento é de onde?',
+    origens: { frase: 'da frase:', lidoEm: 'lido em', ia: 'da IA', duvidosa: 'da IA: não está na tua frase', escolha: 'escolhido por ti', partida: 'não disseste: valor de partida', assumida: 'não disseste de onde: assumi este' },
+    falta: 'Não disseste:', materialIsolamento: 'que isolamento? Podes escolher já ou mudar depois.', qualIsolamento: 'o isolamento é de onde? Podes escolher já ou mudar depois.',
     naoEntrou: 'Não entrou no desenho',
     motivos: {
       limites: 'neste modelo vai de {min} a {max} mm', parede: 'diz antes a espessura da alvenaria e a do isolamento', repetido: 'já havia outro valor para o mesmo', solto: 'não percebi a que se refere', fixo: 'neste modelo esta medida não se escolhe', material: 'este modelo não usa este material', sem: 'o modelo desenha-o sempre',
       ausente: 'o desenho não tem este material', naoMuda: 'neste pormenor isto não se muda por pedido. Usa as ferramentas do desenho', acrescentar: 'ainda não sei acrescentar nem tirar peças por pedido. Usa as ferramentas do desenho', foraModelo: 'este pormenor não tem isto', semValor: 'diz para quanto, ou para que material',
+      semDesenho: 'ainda não sei desenhar isto. Fiz o mais parecido', semOpcao: 'este pormenor não tem esta opção. Fiz com a de partida',
     },
-    semUso: 'Palavras que não usei:', duvidas: 'Dúvidas da IA:', desenhar: 'Desenhar', mudar: 'Se algo estiver errado, muda a frase. Depois de desenhado, tudo se edita.', vazio: 'O desenho aparece aqui antes de entrar no projeto.', previsao: 'Pré-visualização',
+    semUso: 'Palavras que não usei:', duvidas: 'Dúvidas da IA:', desenhar: 'Desenhar', mudar: 'Se algo estiver errado, muda a frase. Depois de desenhado, tudo se edita.', mudarSituacao: 'Muda aqui o que não estiver certo. Depois de desenhado, muda-se no separador «Ponte» ou com as ferramentas do desenho.', vazio: 'O desenho aparece aqui antes de entrar no projeto.', previsao: 'Pré-visualização',
     erros: {
       ilegivel: 'A resposta não se consegue ler. Copia-a inteira, com as chavetas { }.', modelo: 'A IA escolheu um modelo que não existe:', medida: 'A IA deu uma medida que este modelo não tem:', limites: 'A IA deu uma medida fora dos limites:', material: 'A IA pediu um material que não serve nesta parte:', repetir: 'Pede-lhe que corrija, ou muda a frase.',
     },
@@ -378,9 +379,10 @@ export const pt = {
 - Usa só os modelos, medidas e materiais das listas, com os nomes entre aspas.
 - As medidas são em milímetros. Um número sem unidade costuma ser em centímetros.
 - Não inventes. O que a frase não disser fica de fora de "medidas" e de "materiais".
-- Se nenhum modelo servir, responde {"modelo": null, "medidas": {}, "materiais": {}, "duvidas": ["porquê"]}.
+- Se uma situação do catálogo servir melhor do que um modelo, responde {"ligacao": "soleira", "escolha": {"parede": "exterior", "isolamento": 100}, "duvidas": []}. Usa só os nomes e valores da lista das situações, e escreve em "escolha" só o que a frase disser.
+- Se faltar informação, escolhe o pormenor mais parecido e diz em "duvidas" o que falta. Só se nada servir, responde {"modelo": null, "medidas": {}, "materiais": {}, "duvidas": ["porquê"]}.
 - Em "duvidas" escreve, em português de Portugal, o que ficou por perceber.`,
-      modelos: 'Modelos, com os limites de cada medida em mm:', materiais: 'Nomes dos materiais:', frase: 'Frase:',
+      modelos: 'Modelos, com os limites de cada medida em mm:', situacoes: 'Situações do catálogo, com as escolhas de cada uma. Nem todas as combinações existem:', de: 'de', a: 'a', materiais: 'Nomes dos materiais:', frase: 'Frase:',
     },
   },
   alterar: {
@@ -390,6 +392,7 @@ export const pt = {
     semModelo: 'Só consigo alterar por pedido os detalhes criados a partir de um modelo ou de uma descrição. Este muda-se com as ferramentas do desenho.',
     mexidas: ['1 peça foi mexida à mão e fica como está. Confere o desenho antes de aplicar.', '{n} peças foram mexidas à mão e ficam como estão. Confere o desenho antes de aplicar.'],
     acrescentados: ['1 objeto que acrescentaste não sai do sítio.', '{n} objetos que acrescentaste não saem do sítio.'], bloqueado: 'Há um layer bloqueado com peças que iam mudar. Desbloqueia-o para aplicar.',
+    perde: 'O que mexeste à mão neste desenho perde-se: ele é refeito. Podes anular.', exemplosSituacao: ['Passa o isolamento para 12 cm', 'Troca o tijolo por bloco de betão'],
     outroModelo: 'A IA respondeu com outro pormenor. Pede-lhe que mantenha este.',
     exemplos: { parede: ['Passa o isolamento para 12 cm e troca a cortiça por EPS', 'Mais 5 cm na laje'], cobertura: ['Passa o isolamento da cobertura para 14 cm', 'Sobe a platibanda 5 cm'], caixilho: ['Passa o isolamento para 10 cm', 'Troca o tijolo por bloco de betão'], fundacao: ['Alarga a sapata 8 cm', 'Passa o isolamento do pavimento para 10 cm'], banho: ['Passa a parede de tijolo para 15 cm', 'Betonilha com 8 cm'],
       pilar: ['3 cm de XPS à frente do betão', 'Troca a cortiça por EPS'], viga: ['3 cm de XPS à frente do betão', 'Troca o tijolo por bloco de betão'], varanda: ['Põe corte térmico', 'Troca a cortiça por EPS'], pavimento: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'], platibanda: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'], estore: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'] },

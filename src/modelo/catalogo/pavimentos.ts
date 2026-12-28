@@ -16,7 +16,7 @@ const isolamentoDe = (e: Escolha) => (e.parede === 'dupla' ? ISOLAMENTO_CAIXA : 
 /** Fachada: camadas, faces, primeira camada resistente (`k`) e faces dela. Na parede dupla, `x2` é a face de dentro do pano interior. */
 export function fachada(e: Escolha) {
   const c = camadasDe({ caixa: 'parcial', ...e, isolamento: e.isolamento ?? '60' }), f = faces(c), n = c.length - 1
-  const k = c.findIndex(([m]) => ['tijolo', 'bloco-leve', BETAO, 'la-mineral', 'pir', MADEIRA].includes(m!) || (e.parede === 'painel' && m === 'cortica'))
+  const k = c.findIndex(([m]) => ['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'pedra', BETAO, 'la-mineral', 'pir', MADEIRA].includes(m!) || (e.parede === 'painel' && m === 'cortica'))
   return { c, f, n, k, W: largura(c), x1: f[k][0], x2: e.parede === 'dupla' || e.bloco === 'isolado' ? f[n - 1][1] : f[k][1], i: Number(e.isolamento ?? 60) }
 }
 export type Fachada = ReturnType<typeof fachada>

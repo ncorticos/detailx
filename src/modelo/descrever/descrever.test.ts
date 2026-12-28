@@ -51,13 +51,13 @@ describe('regras', () => {
     }
   })
   it('mostra as palavras que não conhece', () => { expect(ler('parede com 8 cm de aerogel e tijolo de 22').semUso).toEqual(['aerogel']); expect(propor(ler('laje de CLT e parede de tijolo'), t).faltas).toContainEqual({ trecho: 'CLT', motivo: 'material' }) })
-  it('pergunta o material do isolamento e só depois fica pronta', () => {
-    const i = ler('Parede com 8 de isolamento e tijolo de 22'); expect(i.medidas.isolamento).toMatchObject({ valor: 80, origem: { lido: 'cm' } }); expect(i.perguntas).toHaveLength(1); expect(propor(i, t).pronta).toBe(false)
-    const r = responder(i, i.perguntas[0], 1); expect(r.materiais.isolamento?.valor).toBe('eps'); expect(propor(r, t).pronta).toBe(true)
+  it('assume o material do isolamento, e pergunta-o', () => {
+    const i = ler('Parede com 8 de isolamento e tijolo de 22'); expect(i.medidas.isolamento).toMatchObject({ valor: 80, origem: { lido: 'cm' } }); expect(i.perguntas).toHaveLength(1); expect(propor(i, t).linhas).toContainEqual({ tipo: 'material', id: 'isolamento', valor: 'cortica', origem: { tipo: 'partida' } })
+    const r = responder(i, i.perguntas[0], 1); expect(r.materiais.isolamento?.valor).toBe('eps')
   })
   it('pergunta de que isolamento se trata na fundação', () => {
-    const i = ler('sapata e isolamento de 10 cm'), q = i.perguntas[0]; expect(q).toMatchObject({ tipo: 'qualIsolamento' }); expect(propor(i, t).pronta).toBe(false)
-    const a = responder(i, q, 1), b = responder(a, q, 0); expect(a.medidas).toMatchObject({ isolamentoPavimento: { valor: 100 } }); expect(b.medidas.isolamentoPavimento).toBeUndefined(); expect(propor(b, t).pronta).toBe(true)
+    const i = ler('sapata e isolamento de 10 cm'), q = i.perguntas[0]; expect(q).toMatchObject({ tipo: 'qualIsolamento' }); expect(propor(i, t).linhas).toContainEqual({ tipo: 'medida', id: 'isolamentoPavimento', valor: 100, origem: { tipo: 'assumida' } })
+    const a = responder(i, q, 1), b = responder(a, q, 0); expect(a.medidas).toMatchObject({ isolamentoPavimento: { valor: 100 } }); expect(b.medidas.isolamentoPavimento).toBeUndefined()
   })
   it('reconhece as pontes térmicas e a correção pedida', () => {
     for (const [frase, modelo, medidas] of [

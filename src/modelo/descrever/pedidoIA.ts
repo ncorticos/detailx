@@ -3,7 +3,9 @@ import { material } from '../materiais'
 import { modelos, type NomeModelo, type NomeParametro, type NomeParte } from '../modelos'
 import type { Atual } from '../modelos/remodelar'
 import type { Textos } from '../../textos/pt'
+import { ligacoes, LIMITES, type NomeEixo } from '../catalogo'
 import { limitesDe, modeloDe, type Interpretacao } from './interpretacao'
+import { opcoesDe, type LeituraSituacao } from './situacoes'
 import { medidasDe } from './regras'
 
 export function escreverPedido(frase: string, t: Textos): string {
@@ -13,6 +15,8 @@ export function escreverPedido(frase: string, t: Textos): string {
     `  medidas: ${m.parametros.map((p) => `"${p.id}" (${x.parametros[p.id]}, ${p.opcoes[0]} a ${p.opcoes[p.opcoes.length - 1]})`).join(', ')}`,
     `  materiais: ${m.partes.map((p) => `"${p.id}": ${p.opcoes.map((o) => `"${o}"`).join(' | ')}`).join('; ')}`,
   ].join('\n')).join('\n')
+  const dizer = (k: NomeEixo, v: string) => t.catalogo.opcoes[k]?.[v] ?? material(v, []).nome
+  const situacoes = ligacoes.map((l) => [`- "${l.id}": ${t.catalogo.lista[l.id].nome}`, ...[...opcoesDe(l)].map(([k, o]) => { const m = LIMITES(k, {}); return `  "${k}" (${t.catalogo.eixos[k]}): ${m ? `${t.descrever.pedido.de} ${m[0]} ${t.descrever.pedido.a} ${m[1]}` : o.map((v) => `"${v}" = ${dizer(k, v)}`).join(' | ')}` })].join('\n')).join('\n')
   const nomes = [...new Set(modelos.flatMap((m) => m.partes.flatMap((p) => p.opcoes)))].map((id) => `"${id}" = ${material(id, []).nome}`).join('; ')
   return `${t.descrever.pedido.inicio}
 
@@ -22,6 +26,9 @@ ${t.descrever.pedido.regras}
 
 ${t.descrever.pedido.modelos}
 ${lista}
+
+${t.descrever.pedido.situacoes}
+${situacoes}
 
 ${t.descrever.pedido.materiais} ${nomes}
 
@@ -56,21 +63,40 @@ ${frase.trim()}
 }
 
 export type ErroResposta = 'ilegivel' | 'modelo' | 'medida' | 'limites' | 'material'
-export type LeituraResposta = { interpretacao: Interpretacao; duvidas: string[] } | { nenhum: true; duvidas: string[] } | { erro: ErroResposta; onde?: string; min?: number; max?: number }
+export type LeituraResposta = { situacao: LeituraSituacao; duvidas: string[] } | { interpretacao: Interpretacao; duvidas: string[] } | { nenhum: true; duvidas: string[] } | { erro: ErroResposta; onde?: string; min?: number; max?: number }
 const objeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
 /** Aceita texto à volta e blocos de código: procura o objeto que traz «modelo». */
 function extrair(texto: string): Record<string, unknown> | null {
   for (let de = texto.indexOf('{'); de >= 0; de = texto.indexOf('{', de + 1)) for (let ate = texto.lastIndexOf('}'), n = 0; ate > de && n < 50; ate = texto.lastIndexOf('}', ate - 1), n++) {
-    try { const v: unknown = JSON.parse(texto.slice(de, ate + 1)); if (objeto(v) && 'modelo' in v) return v } catch { /* tenta um troço mais curto */ }
+    try { const v: unknown = JSON.parse(texto.slice(de, ate + 1)); if (objeto(v) && ('modelo' in v || 'ligacao' in v)) return v } catch { /* tenta um troço mais curto */ }
   }
   return null
+}
+
+function lerLigacao(id: string, escolha: unknown, frase: string, duvidas: string[]): LeituraResposta {
+  const l = ligacoes.find((x) => x.id === id), naFrase = medidasDe(frase)
+  if (!l) return { erro: 'modelo', onde: id.slice(0, 60) }
+  if (escolha !== undefined && !objeto(escolha)) return { erro: 'ilegivel' }
+  const opcoes = opcoesDe(l), i: LeituraSituacao = { ligacao: { valor: l.id, origem: { tipo: 'ia' } }, escolha: {}, faltas: [], porVerificar: [], semUso: [] }, ditas: number[] = []
+  for (const [k, bruto] of Object.entries(escolha ?? {})) {
+    if (bruto === null) continue
+    const o = opcoes.get(k as NomeEixo), m = LIMITES(k as NomeEixo, {}), v = String(bruto)
+    if (!o) return { erro: 'medida', onde: k.slice(0, 60) }
+    if (m && !(/^\d+$/.test(v) && +v >= Math.min(m[0], +o[0]) && +v <= m[1])) return { erro: 'limites', onde: `${k}: ${v.slice(0, 20)}`, min: m[0], max: m[1] }
+    if (!m && !o.includes(v)) return { erro: 'material', onde: `${k}: ${v}`.slice(0, 80) }
+    if (m) ditas.push(+v)
+    i.escolha[k as NomeEixo] = { valor: v, origem: { tipo: 'ia', ...(m && !naFrase.some((x) => x.mm.includes(+v)) ? { duvidosa: true } : {}) } }
+  }
+  i.faltas = naFrase.filter((x) => !x.mm.some((v) => ditas.includes(v))).map((x) => ({ trecho: frase.normalize('NFC').slice(x.de, x.ate), motivo: 'solto' }))
+  return { situacao: i, duvidas }
 }
 
 export function lerResposta(texto: string, frase: string): LeituraResposta {
   const r = extrair(texto.slice(0, 20000).replace(/[“”]/g, '"'))
   if (!r) return { erro: 'ilegivel' }
   const duvidas = Array.isArray(r.duvidas) ? r.duvidas.filter((d): d is string => typeof d === 'string' && !!d.trim()).slice(0, 5).map((d) => d.trim().slice(0, 300)) : []
+  if (typeof r.ligacao === 'string') return lerLigacao(r.ligacao, r.escolha, frase, duvidas)
   if (r.modelo === null || r.modelo === 'nenhum') return { nenhum: true, duvidas }
   const m = modelos.find((x) => x.id === r.modelo)
   if (!m) return { erro: 'modelo', onde: String(r.modelo).slice(0, 60) }

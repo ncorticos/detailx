@@ -1,8 +1,8 @@
 // Regras que leem uma descrição em português. O que não entra fica registado, nunca se perde em silêncio.
 import { simplificar } from '../materiais'
 import type { NomeModelo, NomeParametro, NomeParte } from '../modelos'
-import { limitesDe, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
-import { ALVENARIAS, COMUNS, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, semErro, type Palavra } from './palavras'
+import { limitesDe as limitesDoModelo, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
+import { ALVENARIAS, COMUNS, DITADO, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, semErro, type Palavra } from './palavras'
 
 /** Texto sem acentos, com o mesmo comprimento do original. */
 export const simples = (s: string) => s.split('').map((c) => simplificar(c).charAt(0) || ' ').join('')
@@ -51,9 +51,9 @@ function modeloDa(s: string, trecho: (x: Trecho) => string): { id: NomeModelo; t
 }
 
 /** Texto simples com os erros de escrita corrigidos, e a posição de cada letra no original. */
-function corrigida(original: string): { s: string; pos: number[] } {
+export function corrigida(original: string): { s: string; pos: number[] } {
   let s = ''; const pos: number[] = []
-  for (const [p] of simples(original).matchAll(/[a-z]+|[^a-z]+/g)) { const de = pos.length ? pos[pos.length - 1] : 0, c = semErro(p) ?? p; if (!pos.length) pos.push(0); for (let k = 1; k <= c.length; k++) pos.push(k === c.length ? de + p.length : de + Math.min(k, p.length)); s += c }
+  for (const [p] of simples(original).matchAll(/[a-z]+|[^a-z]+/g)) { const de = pos.length ? pos[pos.length - 1] : 0, c = DITADO[p] ?? semErro(p) ?? p; if (!pos.length) pos.push(0); for (let k = 1; k <= c.length; k++) pos.push(k === c.length ? de + p.length : de + Math.min(k, p.length)); s += c }
   return { s, pos }
 }
 
@@ -66,7 +66,15 @@ export function lerDescricao(frase: string, escolhido?: NomeModelo): Leitura {
   return { interpretacao: custo(b) < custo(a) ? b : a }
 }
 
-function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeModelo; t: Trecho | null }, seguintePrimeiro: boolean): Interpretacao {
+type Limites = typeof limitesDoModelo
+/** Materiais e medidas de uma fachada, com os limites de quem pergunta. Serve às situações do catálogo. */
+export function lerFachada(frase: string, limites: Limites): Interpretacao {
+  const original = frase.normalize('NFC'), { s, pos } = corrigida(original), trecho = (x: Trecho) => original.slice(pos[x.de], pos[x.ate]).trim(), ler = (p: boolean) => interpretar(s, trecho, { id: 'parede', t: null }, p, limites)
+  const a = ler(true), b = ler(false), custo = (i: Interpretacao) => i.faltas.length * 2 + i.porVerificar.length - Object.keys(i.medidas).length
+  return custo(b) < custo(a) ? b : a
+}
+
+function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeModelo; t: Trecho | null }, seguintePrimeiro: boolean, limitesDe: Limites = limitesDoModelo): Interpretacao {
   const { id } = qual
   const i: Interpretacao = { modelo: { valor: id, origem: qual.t ? { tipo: 'frase', trecho: trecho(qual.t) } : { tipo: 'escolha' } }, medidas: {}, materiais: {}, perguntas: [], faltas: [], porVerificar: [], semUso: [] }
 

@@ -3,10 +3,10 @@
 import type { Textos } from '../../textos/pt'
 import type { GrupoPonte } from '../modelos'
 import type { Desenhado } from '../modelos/pecasModelo'
-import { novoId, type Documento } from '../tipos'
+import { novoId, type Documento, type Objeto } from '../tipos'
 import { coberturas } from './coberturas'
 import { vaos } from './vaos'
-import { paredes } from './paredes'
+import { espessuraAlvenaria, paredes } from './paredes'
 import { pavimentos } from './pavimentos'
 import { varandas } from './varandas'
 
@@ -37,9 +37,30 @@ export const ligacaoDe = (id: string | undefined) => ligacoes.find((l) => l.id =
 export const enderecoFicha = (id: number) => `https://www.itecons.uc.pt/catalogoptl/index.php?module=nivs&id=${id}`
 
 export const mesmaEscolha = (a: Escolha, b: Escolha) => { const k = Object.keys(a) as NomeEixo[]; return k.length === Object.keys(b).length && k.every((x) => a[x] === b[x]) }
-/** Escolha completa e possível: o que deixou de servir passa ao valor de partida. */
+/** O que se pode ajustar sem mudar de situação: não muda a ficha, mas as espessuras e os materiais deixam de ser os de partida. */
+export function ajustesDe(l: TipoLigacao, e: Escolha): Eixo[] {
+  const simples = e.parede === 'exterior' || e.parede === 'interior', temAlvenaria = l.eixos(e).some(([k]) => k === 'alvenaria'), m = e.alvenaria ?? 'tijolo', de = String(espessuraAlvenaria(m))
+  // Nas coberturas, o isolamento por dentro da parede e o da cobertura são o mesmo material: não se troca um sem o outro
+  const isolada = l.eixos(e).some(([k]) => k === 'isolamento') && !(l.grupo === 'coberturas' && e.parede !== 'exterior')
+  return [
+    ...(simples && !temAlvenaria ? [['alvenaria', ALVENARIAS, 'tijolo'] as Eixo] : []),
+    ...(simples ? [['espessura', [...new Set([de, '150', '200', '220', '240', '250', '300'])].sort((a, b) => +a - +b), de] as Eixo] : []),
+    ...(isolada ? [['isolante', ISOLANTES, isolanteDe(e)] as Eixo] : []),
+  ]
+}
+const ALVENARIAS = ['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'pedra', 'betao-armado'], ISOLANTES = ['cortica', 'eps', 'xps', 'pir', 'la-mineral', 'fibra-madeira']
+/** Isolamento da parede com que cada tipo é desenhado. */
+const isolanteDe = (e: Escolha) => (e.parede === 'interior' || e.parede === 'dupla' ? 'xps' : 'cortica')
+/** Espessuras, em mm, que se podem escrever além das que se oferecem. */
+export const LIMITES = (k: NomeEixo, e: Escolha): [number, number] | null => (k === 'isolamento' ? (e.parede === 'dupla' ? [30, 60] : [40, 160]) : k === 'espessura' ? [150, 300] : null)
+export function serve(k: NomeEixo, opcoes: string[], v: string | undefined, e: Escolha): v is string {
+  const l = LIMITES(k, e)
+  return v !== undefined && (opcoes.includes(v) || (!!l && /^\d{2,3}$/.test(v) && +v >= l[0] && +v <= l[1]))
+}
+/** Escolha completa e possível: o que deixou de servir passa ao valor de partida. Os ajustes só ficam se forem diferentes dele. */
 export function acertar(l: TipoLigacao, e: Escolha): Escolha {
-  const n: Escolha = Object.fromEntries(l.eixos(e).map(([k, o, inicial = o[0]]) => [k, o.includes(e[k]!) ? e[k] : inicial]))
+  const n: Escolha = Object.fromEntries(l.eixos(e).map(([k, o, inicial = o[0]]) => [k, serve(k, o, e[k], e) ? e[k] : inicial]))
+  for (const [k, o, inicial] of ajustesDe(l, { ...n, ...(e.alvenaria ? { alvenaria: n.alvenaria ?? e.alvenaria } : {}) })) if (serve(k, o, e[k], n) && e[k] !== inicial) n[k] = e[k]
   return mesmaEscolha(n, e) ? n : acertar(l, n)
 }
 /** Todas as escolhas possíveis de um tipo, a partir da inicial. */
@@ -61,5 +82,9 @@ export function situacoesDe(l: TipoLigacao): { escolha: Escolha; ficha: number }
 }
 export function criarSituacao(l: TipoLigacao, escolha: Escolha, t: Textos): Documento {
   const e = acertar(l, escolha), { desenho: { lugares, ...doc }, marca: { corrente: y, largura } } = l.desenhar(e, t)
-  return { ...doc, linhas: [{ id: novoId(), a: { x: 20, y }, b: { x: largura - 5, y } }], ligacao: { id: l.id, escolha: e, pecas: lugares } }
+  const de = isolanteDe(e), trocar = <T extends { materialId?: string }>(x: T): T => (x.materialId === de ? { ...x, materialId: e.isolante } : x)
+  const objetos = e.isolante ? doc.objetos.map((o): Objeto => (o.tipo === 'elemento' ? { ...o, camadas: o.camadas.map(trocar) } : 'materialId' in o ? trocar(o) : o)) : doc.objetos
+  // Com mais de 10 cm no pavimento, as etiquetas sobem: os textos por cima dele sobem com elas
+  const sobe = Math.max(0, Number(e.isolamento ?? 0) - 100), afastados = sobe ? objetos.map((o): Objeto => (o.tipo === 'texto' && o.pos.y > 250 && o.pos.y < 420 ? { ...o, pos: { x: o.pos.x, y: o.pos.y + sobe } } : o)) : objetos
+  return { ...doc, objetos: afastados, linhas: [{ id: novoId(), a: { x: 20, y }, b: { x: largura - 5, y } }], ligacao: { id: l.id, escolha: e, pecas: lugares } }
 }

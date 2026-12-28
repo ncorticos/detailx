@@ -1,24 +1,29 @@
 // Escolher uma situação do catálogo de pontes térmicas: parede, pilar e isolamento, com o desenho à vista.
 import { useId, useMemo, useState } from 'react'
 import { useEditor } from '../estado/editor'
-import { acertar, criarSituacao, enderecoFicha, type Escolha, type TipoLigacao } from '../modelo/catalogo'
+import { acertar, ajustesDe, criarSituacao, enderecoFicha, type Eixo, type Escolha, type NomeEixo, type TipoLigacao } from '../modelo/catalogo'
 import { construirLegenda } from '../modelo/legenda'
+import { material } from '../modelo/materiais'
 import { t } from '../textos'
 import { ItensLegenda } from './ItensLegenda'
 import { Previsao } from './Previsao'
 
 const x = t.catalogo
 
+export const dizerOpcao = (k: NomeEixo, v: string) => x.opcoes[k]?.[v] ?? (/^\d+$/.test(v) ? v : material(v, []).nome)
 /** O que se pode escolher. No painel estreito, a parede é uma lista de abrir. */
-export function Eixos({ tipo, escolha, aoMudar, curto }: { tipo: TipoLigacao; escolha: Escolha; aoMudar(e: Escolha): void; curto?: boolean }) {
+export function Eixos({ tipo, escolha, aoMudar, curto: curtos }: { tipo: TipoLigacao; escolha: Escolha; aoMudar(e: Escolha): void; curto?: boolean }) {
   const id = useId()
+  const ajustes = ajustesDe(tipo, escolha), todos: Eixo[] = [...tipo.eixos(escolha).filter(([, o]) => o.length > 1), ...ajustes]
   return (
-    <>{tipo.eixos(escolha).filter(([, o]) => o.length > 1).map(([k, opcoes]) => {
-      const dizer = (v: string) => x.opcoes[k]?.[v] ?? v, mudar = (v: string) => aoMudar(acertar(tipo, { ...escolha, [k]: v })), numeros = !x.opcoes[k]
-      if (curto && !numeros) return <div key={k} className="campo"><label htmlFor={`${id}-${k}`}>{x.eixos[k]}</label><select id={`${id}-${k}`} value={escolha[k]} onChange={(e) => mudar(e.target.value)}>{opcoes.map((v) => <option key={v} value={v}>{dizer(v)}</option>)}</select></div>
+    <>{todos.map(([k, base, inicial = base[0]]) => {
+      // Uma medida escrita à mão ou lida de uma descrição pode não estar entre as que se oferecem
+      const atual = escolha[k] ?? inicial, opcoes = base.includes(atual) ? base : [...base, atual].sort((a, b) => +a - +b), curto = curtos || ajustes.some(([a]) => a === k)
+      const dizer = (v: string) => dizerOpcao(k, v), mudar = (v: string) => aoMudar(acertar(tipo, { ...escolha, [k]: v })), numeros = k === 'isolamento'
+      if (curto && !numeros) return <div key={k} className="campo"><label htmlFor={`${id}-${k}`}>{x.eixos[k]}</label><select id={`${id}-${k}`} value={atual} onChange={(e) => mudar(e.target.value)}>{opcoes.map((v) => <option key={v} value={v}>{dizer(v)}</option>)}</select></div>
       return (
         <div key={k} className="eixo"><h2 id={`${id}-${k}`}>{x.eixos[k]}</h2>
-          <div className={numeros ? 'segmentos' : 'empilhados'} role="group" aria-labelledby={`${id}-${k}`}>{opcoes.map((v) => <button key={v} aria-pressed={v === escolha[k]} onClick={() => mudar(v)}>{dizer(v)}</button>)}</div></div>
+          <div className={numeros ? 'segmentos' : 'empilhados'} role="group" aria-labelledby={`${id}-${k}`}>{opcoes.map((v) => <button key={v} aria-pressed={v === atual} onClick={() => mudar(v)}>{dizer(v)}</button>)}</div></div>
       )
     })}</>
   )

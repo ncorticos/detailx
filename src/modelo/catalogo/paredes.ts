@@ -8,12 +8,12 @@ import type { Eixo, Escolha, MarcaSituacao, TipoLigacao } from '.'
 /** Camada da fachada, de fora para dentro; null é a caixa de ar. */
 export type Camada = [materialId: string | null, espessura: number]
 export const ESQ = -110, BETAO = 'betao-armado', MADEIRA = 'madeira-lamelada'
-const espessuraAlvenaria = (m: string) => (m === 'tijolo' ? 150 : m === MADEIRA ? 100 : 200)
+export const espessuraAlvenaria = (m: string) => (m === 'tijolo' ? 150 : m === MADEIRA ? 100 : 200)
 /** Bloco térmico simples ou com isolamento incorporado, sem os rebocos. */
 const bloco = (e: Escolha): Camada[] => (e.bloco === 'isolado' ? [['bloco-leve', 90], ['eps', 60], ['bloco-leve', 100]] : [['bloco-leve', 250]])
 
 export function camadasDe(e: Escolha): Camada[] {
-  const i = Number(e.isolamento), m = e.alvenaria ?? 'tijolo', alvenaria: Camada = [m, espessuraAlvenaria(m)]
+  const i = Number(e.isolamento), m = e.alvenaria ?? 'tijolo', alvenaria: Camada = [m, Number(e.espessura) || espessuraAlvenaria(m)]
   switch (e.parede) {
     case 'exterior': return [['reboco-armado', 8], ['cortica', i], alvenaria, ['reboco', 15]]
     case 'interior': return [['reboco', 15], alvenaria, ['xps', i], ['gesso-cartonado', 13]]
@@ -198,7 +198,7 @@ const naoUtil: TipoLigacao = {
   ficha: (e) => ({ exterior: { fora: 405, dentro: 404 }, interior: { fora: 400, dentro: 399 }, dupla: { fora: 409, dupla: 401 } } as Record<string, Record<string, number>>)[e.parede!][e.separacao!],
   desenhar: (e, t) => {
     const c = camadasDe({ ...e, caixa: 'parcial' }), W = largura(c), f = faces(c), i = Number(e.isolamento), H = 720, B = -480, fim = W + 560, vistos = new Set<string>()
-    const fora = e.separacao === 'fora', dupla = e.separacao === 'dupla', k = c.findIndex(([m]) => m === 'tijolo'), s = f[k][0], sob = fora ? i + 8 : 15
+    const fora = e.separacao === 'fora', dupla = e.separacao === 'dupla', k = c.findIndex(([m]) => m === (dupla ? 'tijolo' : e.alvenaria ?? 'tijolo')), s = f[k][0], sob = fora ? i + 8 : 15
     // Parede de separação, de cima (interior) para baixo (espaço não útil); y = 0 na face de baixo do tijolo
     const cima: Camada[] = fora ? [['reboco', 15], ['tijolo', 150]] : dupla ? [['reboco', 15], ['tijolo', 110], ['xps', i], [null, 30], ['tijolo', 110]] : [['gesso-cartonado', 13], ['xps', i], ['tijolo', 150]]
     const baixo: [string, number][] = fora ? [['cortica', i], ['reboco-armado', 8]] : [['reboco', 15]], T = largura(cima), y = (n: number) => T - largura(cima.slice(0, n))
@@ -218,7 +218,7 @@ const naoUtil: TipoLigacao = {
       ...cotasFachada(c, H), ...cotasV(fim + 75, fim, [...(fora ? [-i] : []), ...cima.map((_, n) => y(cima.length - n))]),
       texto(t.modelos.textos.exterior, -330, -150), texto(t.modelos.textos.interior, W + 250, T + 260), texto(t.modelos.textos.naoUtil, W + 180, -330),
       ...etiquetas(c, H - 25, vistos),
-      ...cima.flatMap(([m, esp], n) => { if (!m || vistos.has(m)) return []; vistos.add(m); const X = W + 400 + n * 80; return [etiqueta(X, y(n) - esp / 2, X, T + 110)] }),
+      ...cima.flatMap(([m, esp], n) => { if (!m || vistos.has(m)) return []; vistos.add(m); const X = W + 390 + n * 75; return [etiqueta(X, y(n) - esp / 2, X, T + 110)] }),
       ...baixo.flatMap(([m, esp], n) => { if (vistos.has(m)) return []; vistos.add(m); const X = W + 380 + n * 80; return [etiqueta(X, -largura(baixo.slice(0, n)) - esp / 2, X, -largura(baixo) - 110)] }),
     ])
     const bom = !fora && e.parede !== 'exterior', setas: MarcaSituacao['setas'] = e.parede === 'exterior' ? [[[W + 210, T + 210], [s + 80, 70]], [[s + 55, -100], [s + 300, -250]]] : [bom ? [[W + 210, T + 210], [-150, -60]] : [[W + 210, T + 100], [-150, -20]]]
