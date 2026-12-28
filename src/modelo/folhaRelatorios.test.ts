@@ -16,12 +16,14 @@ import { parede } from './modelos/pecasModelo'
 import { relatorioSom } from './relatorioSom'
 import { calcularSom } from './som'
 import { calcularCondensacao } from './condensacao'
-import { relatorioCondensacao } from './relatorioCondensacao'
+import { calcularBalancoAnual } from './balancoAnual'
+import { relatorioBalanco } from './relatorioBalanco'
+import { LARGURA_GLASER, relatorioCondensacao } from './relatorioCondensacao'
 import { relatorioTermico } from './relatorioTermico'
 import { calcularTermica } from './termica'
 
 const dia = new Date(2026, 11, 27)
-const compor = (d: Documento) => { const l = d.linhas![0], c = calcularTermica(d, l)!; return comporRelatorios(d, c, [relatorioTermico(c, t), relatorioCondensacao(calcularCondensacao(c, l), t), relatorioCarbono(calcularCarbono(d, l)!, t, 2027), relatorioSom(calcularSom(d, l)!, t)], t, dia) }
+const compor = (d: Documento) => { const l = d.linhas![0], c = calcularTermica(d, l)!; return comporRelatorios(d, c, [relatorioTermico(c, t), relatorioCondensacao(calcularCondensacao(c, l), t), relatorioBalanco(calcularBalancoAnual(c, l, calcularCondensacao(c, l)), LARGURA_GLASER, t), relatorioCarbono(calcularCarbono(d, l)!, t, 2027), relatorioSom(calcularSom(d, l)!, t)], t, dia) }
 const folha = (id: string, medidas = {}) => { const d = { ...modelos.find((m) => m.id === id)!.criar(medidas, t), codigo: 'D01', projeto: 'Obra' }; return compor(d) }
 
 describe('relatório térmico', () => {
@@ -35,9 +37,9 @@ describe('relatório térmico', () => {
     const d = { ...documentoVazio('x'), objetos: [parede('A', 0, 0, 100, [['tijolo', 150]]), parede('B', 200, 0, 100, [['tijolo', 110]])] }
     expect(relatorioTermico(calcularTermica(d, { id: 'l', a: { x: -5, y: 50 }, b: { x: 400, y: 50 } })!, t).avisos).toEqual(['A linha atravessa uma caixa de ar de 50 mm. Conta como não ventilada. Se for ventilada, o que está para fora dela deixa de contar e o U sobe.'])
   })
-  it.each(['parede', 'cobertura', 'caixilho', 'fundacao'])('%s cabe em quatro folhas A4, uma por relatório, sem sair das margens nem perder letras', (id) => {
+  it.each(['parede', 'cobertura', 'caixilho', 'fundacao'])('%s cabe em cinco folhas A4, uma por relatório, sem sair das margens nem perder letras', (id) => {
     const f = folha(id), c = caixaFormas(f.paginas.flat())!
-    expect(f.semLetra).toEqual([]); expect(f.paginas).toHaveLength(4); expect(c.x1).toBeGreaterThan(10); expect(c.x2).toBeLessThan(A4_VERTICAL.largura - 10); expect(c.y1).toBeGreaterThan(10); expect(c.y2).toBeLessThan(A4_VERTICAL.altura - 10)
+    expect(f.semLetra).toEqual([]); expect(f.paginas).toHaveLength(5); expect(c.x1).toBeGreaterThan(10); expect(c.x2).toBeLessThan(A4_VERTICAL.largura - 10); expect(c.y1).toBeGreaterThan(10); expect(c.y2).toBeLessThan(A4_VERTICAL.altura - 10)
   })
   it('muitas camadas passam para outra página', () => {
     const d = { ...documentoVazio('Muitas'), objetos: [parede('P', 0, 0, 500, Array.from({ length: 40 }, () => ['reboco', 5] as [string, number]))] }, f = compor({ ...d, linhas: [{ id: 'l', a: { x: -9, y: 50 }, b: { x: 400, y: 50 } }] })

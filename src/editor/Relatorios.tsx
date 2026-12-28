@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { escreverSvg } from '../exportar/svg'
 import { calcularCarbono } from '../modelo/carbono'
+import { calcularBalancoAnual } from '../modelo/balancoAnual'
 import { calcularCondensacao, VAPOR_INICIAL } from '../modelo/condensacao'
 import type { LinhaRelatorio } from '../modelo/relatorio'
 import { caixaFormas, formasDesenho, transformar } from '../modelo/desenho'
@@ -11,7 +12,8 @@ import { limitesTodos } from '../modelo/geometria'
 import { formasLinha } from '../modelo/folhaRelatorios'
 import { ortogonal } from '../modelo/geometria'
 import { documentoDe, nomeCompleto } from '../modelo/projeto'
-import { relatorioCondensacao } from '../modelo/relatorioCondensacao'
+import { relatorioBalanco } from '../modelo/relatorioBalanco'
+import { LARGURA_GLASER, relatorioCondensacao } from '../modelo/relatorioCondensacao'
 import { relatorioCarbono } from '../modelo/relatorioCarbono'
 import { relatorioSom } from '../modelo/relatorioSom'
 import { relatorioTermico } from '../modelo/relatorioTermico'
@@ -23,6 +25,7 @@ import { novoId, type Documento, type LinhaCalculo, type Ponto } from '../modelo
 import { t } from '../textos'
 import { RelatorioPontes } from './RelatorioPontes'
 import { Separadores } from './Separadores'
+import { BalancoAnual } from './BalancoAnual'
 import { Condensacao } from './Condensacao'
 import { Fonte, TabelaRelatorio } from './TabelaRelatorio'
 import { FolhaRelatorios } from './FolhaRelatorios'
@@ -82,7 +85,7 @@ function Desenho({ doc, linha, marcar, aoMarcar, comPonte }: { comPonte: boolean
 
 const CALCULOS = ['termica', 'carbono', 'som'] as const, ABAS = [...CALCULOS, 'pontes'] as const
 /** Ordem das folhas do PDF. */
-const FOLHAS = ['termica', 'condensacao', 'carbono', 'som'] as const
+const FOLHAS = ['termica', 'condensacao', 'balanco', 'carbono', 'som'] as const
 export type Aba = (typeof ABAS)[number]
 export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Exclude<Aba, 'pontes'> | 'vapor' }
 
@@ -101,10 +104,11 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
   const linha = useMemo(() => (guardada && !guardada.vapor && clima ? { ...guardada, vapor: { ...clima, uso: VAPOR_INICIAL.uso } } : guardada), [guardada, clima])
   const conta = useMemo(() => (linha ? calcularTermica(doc, linha) : null), [doc, linha])
   const condensacao = useMemo(() => (conta && linha ? calcularCondensacao(conta, linha) : null), [conta, linha])
+  const balanco = useMemo(() => (conta && linha && condensacao ? calcularBalancoAnual(conta, linha, condensacao) : null), [conta, linha, condensacao])
   const relatorios = useMemo(() => {
     const carbono = linha && calcularCarbono(doc, linha), som = linha && calcularSom(doc, linha)
-    return conta && condensacao && carbono && som ? { termica: relatorioTermico(conta, t), condensacao: relatorioCondensacao(condensacao, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos) } : null
-  }, [doc, linha, conta, condensacao])
+    return conta && condensacao && balanco && carbono && som ? { termica: relatorioTermico(conta, t), condensacao: relatorioCondensacao(condensacao, t), balanco: relatorioBalanco(balanco, LARGURA_GLASER, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos) } : null
+  }, [doc, linha, conta, condensacao, balanco])
   const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
   const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && FOLHAS.map((y) => relatorios[y]), [relatorios])
   const vazio = !d.objetos.length
@@ -156,6 +160,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           <h2>{x.naoInclui}</h2>
           <ul>{rel.exclusoes.map((e) => <li key={e}>{e}</li>)}</ul>
           {aba === 'termica' && condensacao && relatorios && <Condensacao doc={doc} linha={linha} conta={condensacao} rel={relatorios.condensacao} aoMudar={(vapor) => definirLinha(d.id, { ...guardada, vapor })} aoPreencher={(l) => preencher(l, condensacao.camadas[l.numero! - 1].R === null ? 'termica' : 'vapor')} />}
+          {aba === 'termica' && balanco && relatorios && <BalancoAnual conta={balanco} rel={relatorios.balanco} />}
         </>}
         </div>
       </div>

@@ -11,6 +11,7 @@ export const MANUAL = 'Manual SCE, p. 48 a 50 (EN ISO 6946)'
 export const CTE_HR = 'CTE DB-HR, Espanha, p. HR A-8, expressões A.15 e A.16'
 export const CTE_MATERIAIS = (pagina: number) => `Catálogo de Elementos Constructivos do CTE, Espanha, «Materiales y productos», p. ${pagina}`
 export const CTE_CONDENSACOES = 'CTE, DA DB-HE/2, Espanha, p. 3 a 10 (baseado na EN ISO 13788)'
+export const ISO_13788 = 'EN ISO 13788:2012, secções 4 e 6 e anexo A'
 export const ERA5 = 'ERA5-Land (Copernicus), médias de 2015 a 2024, lidas em open-meteo.com'
 /** Fichas de fabricantes com venda em Portugal. */
 export const PRECERAM = 'Preceram, tijolo Térmico e Acústico, características da gama'
@@ -24,6 +25,7 @@ const LIGACOES: [inicio: string, url: string][] = [
   ['CTE DB-HR', 'https://www.codigotecnico.org/pdf/Documentos/HR/DBHR.pdf'],
   ['Catálogo de Elementos Constructivos do CTE', 'https://www.codigotecnico.org/pdf/Programas/CEC/CAT-EC-v06.3_marzo_10.pdf'],
   ['CTE, DA DB-HE/2', 'https://www.codigotecnico.org/pdf/Documentos/HE/DA-DB-HE-2_-_Condensaciones.pdf'],
+  ['EN ISO 13788:2012', 'https://www.iso.org/standard/51615.html'],
   ['ERA5-Land', 'https://open-meteo.com/en/docs/historical-weather-api'],
   ['ITE 50 do LNEC', 'http://livraria.lnec.pt/fichs/i_ite50_23ed.pdf'],
   [PRECERAM, 'https://preceram.pt/termico-e-acustico/'],

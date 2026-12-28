@@ -97,7 +97,7 @@ export function baixarIndices(f: Forma): Forma[] {
 }
 
 /** Margem direita de cada coluna de valores, a contar da margem da folha. */
-const COLUNAS: Record<number, number[]> = { 3: [118, 150, L], 4: [92, 130, 156, L] }
+const COLUNAS: Record<number, number[]> = { 3: [118, 150, L], 4: [92, 130, 156, L], 5: [64, 88, 114, 148, L] }
 
 /** Sem `corte`, o relatório é do projeto inteiro e não leva desenho. */
 export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Travessia }) | null, relatorios: Relatorio[], t: Textos, data: Date): FolhasRelatorio {
