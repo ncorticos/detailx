@@ -169,15 +169,15 @@ const cunhal: TipoLigacao = {
 
 const divisoria: TipoLigacao = {
   id: 'divisoria', grupo: 'paredes', pagina: 7, situacoes: 4,
-  eixos: (e) => [['parede', ['exterior', 'interior']], ['divisoria', ['tijolo', 'leve']], ['alvenaria', ['tijolo', BETAO]], ['isolamento', ['40', '60', '80', '100'], e.parede === 'interior' ? '60' : '80']],
-  ficha: (e) => (e.parede === 'interior' ? (e.divisoria === 'leve' ? 414 : 413) : e.divisoria === 'leve' ? 416 : 415),
+  eixos: (e) => e.parede === 'dupla' ? [['parede', ['exterior', 'interior', 'dupla']], ['divisoria', ['tijolo', 'leve']], ['isolamento', ['30', '40', '50', '60'], '40']] : [['parede', ['exterior', 'interior', 'dupla']], ['divisoria', ['tijolo', 'leve']], ['alvenaria', ['tijolo', BETAO]], ['isolamento', ['40', '60', '80', '100'], e.parede === 'interior' ? '60' : '80']],
+  ficha: (e) => (e.parede === 'dupla' ? null : e.parede === 'interior' ? (e.divisoria === 'leve' ? 414 : 413) : e.divisoria === 'leve' ? 416 : 415),
   desenhar: (e, t) => {
     const c = camadasDe(e), W = largura(c), f = faces(c), leve = e.divisoria === 'leve', H = 450, fim = W + 560, vistos = new Set<string>()
     const camadas: [string, number][] = leve ? [['gesso-cartonado', 13], ['la-mineral', 70], ['gesso-cartonado', 13]] : [['reboco', 15], ['tijolo', 110], ['reboco', 15]], h = camadas.reduce((s, q) => s + q[1], 0) / 2
     // A divisória encosta à alvenaria e corta o que estiver por dentro dela. A leve encosta ao reboco.
-    const corte = e.parede === 'interior' ? 2 : leve ? 4 : 3, x = corte < 4 ? f[corte][0] : W, cheias = c.slice(0, corte) as [string, number][], cortadas = c.slice(corte) as [string, number][]
+    const corte = e.parede === 'interior' ? 2 : c.length - (leve ? 0 : 1), x = corte < c.length ? f[corte][0] : W, cheias = trocos(c.slice(0, corte)), cortadas = c.slice(corte) as [string, number][]
     const desenho = montar(t.catalogo.lista.divisoria.nome, 10, [
-      parede('Fachada', 0, -H, H, cheias), ...(cortadas.length ? [parede('Acabamento de cima', x, h, H, cortadas), parede('Acabamento de baixo', x, -H, -h, cortadas)] : []),
+      ...cheias.map((p) => parede('Fachada', p.x, -H, H, p.camadas)), ...(cortadas.length ? [parede('Acabamento de cima', x, h, H, cortadas), parede('Acabamento de baixo', x, -H, -h, cortadas)] : []),
       laje('Divisória', x, fim, h, camadas), rotura([0, H], [W, H]), rotura([0, -H], [W, -H]), rotura([fim, -h], [fim, h]),
       ...cotasFachada(c, H), ...cotasV(fim + 75, fim, [-h, h]),
       texto(t.modelos.textos.exterior, -330, -150), texto(t.modelos.textos.interior, W + 300, 330), texto(t.modelos.textos.interior, W + 300, -330),
@@ -186,7 +186,7 @@ const divisoria: TipoLigacao = {
     ])
     return { desenho, marca: { zona: [[-14, -h - 14], [W + 14, -h - 14], [W + 14, h + 14], [-14, h + 14]], setas: [[[W + 260, 0], [-160, 0]]], corrente: 260, largura: W } }
   },
-  explicar: (e) => (e.parede === 'interior' ? { chave: 'divisoriaCorta', bom: false } : { chave: 'divisoriaPassa', bom: true }),
+  explicar: (e) => (e.parede === 'interior' ? { chave: 'divisoriaCorta', bom: false } : e.parede === 'dupla' ? { chave: 'divisoriaCaixa', bom: true } : { chave: 'divisoriaPassa', bom: true }),
   par: () => null,
 }
 

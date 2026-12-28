@@ -14,7 +14,7 @@ import { projetoDe } from '../projeto'
 import { contaPsi } from '../relatorioPontes'
 import type { Documento, Objeto } from '../tipos'
 import { mover } from '../geometria'
-import { acertar, criarSituacao, ligacaoDe, ligacoes, porParede, posicaoDe, situacoesDe, todasEscolhas, type Escolha } from '.'
+import { acertar, criarSituacao, ligacaoDe, ligacoes, desenhosDe, porParede, posicaoDe, situacoesDe, todasEscolhas, type Escolha } from '.'
 
 const criar = (id: string, e: Escolha = {}) => criarSituacao(ligacaoDe(id)!, e, t), em = (d: Documento, x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
 const area = (p: { x: number; y: number }[]) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a.x * b.y - b.x * a.y }, 0)) / 2
@@ -32,7 +32,7 @@ function caminho(d: Documento, isolantes: string[], cobertura = false): boolean 
   const q = d.objetos.flatMap(pecasDe).filter((p) => p.ret && !isolantes.includes(p.materialId)).map((p) => ({ ...p.ret!, m: p.materialId })), W = cobertura ? d.linhas![0].b.x + 5 : Math.max(...lerSituacao(d, t)!.zona.map((p) => p.x)) - 14
   const toca = (a: typeof q[number], b: typeof q[number]) => { const x = Math.min(a.x + a.l, b.x + b.l) - Math.max(a.x, b.x), y = Math.min(a.y + a.a, b.y + b.a) - Math.max(a.y, b.y); return x > -0.01 && y > -0.01 && Math.max(x, y) > 0.5 }
   // Nas coberturas, parte-se do acabamento de dentro da parede e sai-se pela face de fora ou pela proteção
-  const visto = new Set(q.filter((p) => (cobertura ? p.x < W - 3 && p.x + p.l > W - 3 && p.y < -700 : p.m === 'madeira'))), fila = [...visto], fora = (p: typeof q[number]) => cobertura ? p.x < 0.01 || p.m === 'brita' || (p.m === 'betonilha' && d.ligacao!.escolha.cobertura === 'dentro') : d.ligacao!.id === 'recuado' ? p.m === 'reboco-armado' : d.ligacao!.id === 'varandaInterior' ? p.m === 'ceramico' || (p.x < 0.01 && p.y > 0) : p.x < 0.01 || (p.x > W && p.m === 'reboco-armado' && p.y < 0) || (p.m === 'betao-armado' && p.y < -700)
+  const visto = new Set(q.filter((p) => (cobertura ? p.x < W - 3 && p.x + p.l > W - 3 && p.y < -700 : p.m === 'madeira'))), fila = [...visto], fora = (p: typeof q[number]) => cobertura ? p.x < 0.01 || p.m === 'brita' || (p.m === 'betonilha' && d.ligacao!.escolha.cobertura === 'dentro') : d.ligacao!.id === 'recuado' ? p.m === 'reboco-armado' || (p.m === 'reboco' && p.x < -0.01) : d.ligacao!.id === 'varandaInterior' ? p.m === 'ceramico' || (p.x < 0.01 && p.y > 0) : p.x < 0.01 || (p.x > W && p.m === 'reboco-armado' && p.y < 0) || (p.m === 'betao-armado' && p.y < -700)
   for (const a of fila) for (const b of q) if (!visto.has(b) && toca(a, b)) { visto.add(b); fila.push(b) }
   return fila.some(fora)
 }
@@ -149,7 +149,8 @@ describe('usar e trocar uma situação', () => {
 describe('galeria', () => {
   it('mostra o isolamento por fora, na caixa de ar e por dentro, e conta todos os desenhos', () => {
     const c = ligacoes.flatMap(porParede), n = (p: string) => c.filter((x) => posicaoDe(x.escolha) === p).length
-    expect(['exterior', 'dupla', 'interior'].map(n)).toEqual([16, 13, 16])
-    expect(c.reduce((s, x) => s + x.quantos, 0)).toBe(ligacoes.flatMap(situacoesDe).length)
+    expect(['exterior', 'dupla', 'interior'].map(n)).toEqual([17, 17, 16])
+    expect(c.reduce((s, x) => s + x.quantos, 0)).toBe(ligacoes.flatMap(desenhosDe).length)
+    expect(c.filter((x) => !x.temFicha).map((x) => x.escolha.parede)).toEqual(['dupla', 'dupla', 'exterior', 'dupla', 'dupla'])
   })
 })

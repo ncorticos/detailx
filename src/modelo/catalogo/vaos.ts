@@ -158,10 +158,10 @@ const caixaEstore: TipoLigacao = {
 
 const soleira: TipoLigacao = {
   id: 'soleira', grupo: 'vaos', pagina: 16, situacoes: 3,
-  eixos: (e) => [['parede', ['exterior', 'interior', 'betao']], ...(e.parede === 'betao' ? [] : [isolamentoDe(e)])],
-  ficha: (e) => (e.parede === 'betao' ? 452 : e.parede === 'interior' ? 433 : 449),
+  eixos: (e) => [['parede', ['exterior', 'interior', 'dupla', 'betao']], ...(e.parede === 'betao' ? [] : [isolamentoDe(e)])],
+  ficha: (e) => (e.parede === 'dupla' ? null : e.parede === 'betao' ? 452 : e.parede === 'interior' ? 433 : 449),
   desenhar: (e, t) => {
-    const a = fachada(e), { c, W, x1 } = a, V = -440, fim = W + 620, h = LAJE, base = -600, enu = e.parede === 'betao', chao = chaoVaranda(), dentro = piso(), Y = soma(dentro), xf = x1 + 40, tv = soma(chao)
+    const a = fachada(e), { c, f, W, x1 } = a, V = -440, fim = W + 620, h = LAJE, base = -600, enu = e.parede === 'betao', chao = chaoVaranda(), dentro = piso(), Y = soma(dentro), xf = e.parede === 'dupla' ? f[3][0] - 10 : x1 + 40, tv = soma(chao)
     const cx = caixilho('aluminio', xf, Y, 1, 290), X = (n: number) => V + 35 + n * 75, sobe = -h
     const pecas = [
       ...muro('Parede de baixo', a, () => base, () => sobe), laje('Laje', V, fim, 0, [[BETAO, h]]), laje('Por baixo da varanda', V, 0, -h, [[c[0][0]!, c[0][1]]]), laje('Teto', W, fim, -h, [['reboco', 15]]),
@@ -176,7 +176,7 @@ const soleira: TipoLigacao = {
     ], t)
     return { desenho, marca: { zona: retangulo(-14, -h - 14, W + 14, Y + 66), setas: [[[W + 260, -130], [-260, -130]]], corrente: -480, largura: W } }
   },
-  explicar: (e) => ({ chave: e.parede === 'betao' ? 'soleiraEnu' : e.parede === 'interior' ? 'soleiraDentro' : 'soleiraFora', bom: false }),
+  explicar: (e) => ({ chave: e.parede === 'betao' ? 'soleiraEnu' : e.parede === 'interior' ? 'soleiraDentro' : e.parede === 'dupla' ? 'soleiraDupla' : 'soleiraFora', bom: false }),
   par: () => null,
 }
 

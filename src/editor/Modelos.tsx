@@ -4,7 +4,7 @@ import { useEditor } from '../estado/editor'
 import { construirLegenda } from '../modelo/legenda'
 import { medidasIniciais, modelos, type GrupoPonte, type Medidas, type Modelo } from '../modelo/modelos'
 import { t } from '../textos'
-import { criarSituacao, ligacoes, porParede, posicaoDe, situacoesDe, type Escolha, type Posicao, type TipoLigacao } from '../modelo/catalogo'
+import { criarSituacao, ligacoes, porParede, posicaoDe, desenhosDe, type Escolha, type Posicao, type TipoLigacao } from '../modelo/catalogo'
 import { Descrever } from './Descrever'
 import { EscolherSituacao } from './EscolherSituacao'
 import { ItensLegenda } from './ItensLegenda'
@@ -21,7 +21,7 @@ export function Modelos({ aoUsar }: { aoUsar(): void }) {
   const iniciais = useMemo(() => modelos.filter((m) => !m.ponte).map((m) => ({ m, doc: m.criar({}, t) })), [])
   const [posicao, setPosicao] = useState<Posicao | null>(null)
   // Sem escolher a posição, um desenho por parede; com ela, todos os que há
-  const tipos = useMemo(() => ligacoes.map((l) => ({ l, cartoes: (posicao ? situacoesDe(l).filter((s) => posicaoDe(s.escolha) === posicao).map(({ escolha }) => ({ escolha, nota: resto(l, escolha) })) : porParede(l).map(({ escolha, quantos }) => ({ escolha, nota: quantos === 1 ? c.umDesenho : c.nDesenhos.replace('{n}', String(quantos)) }))).map((k) => ({ ...k, doc: criarSituacao(l, k.escolha, t) })) })).filter(({ cartoes }) => cartoes.length), [posicao])
+  const tipos = useMemo(() => ligacoes.map((l) => ({ l, cartoes: (posicao ? desenhosDe(l).filter((s) => posicaoDe(s.escolha) === posicao).map(({ escolha, ficha }) => ({ escolha, temFicha: ficha !== null, nota: resto(l, escolha) })) : porParede(l).map(({ escolha, quantos, temFicha }) => ({ escolha, temFicha, nota: quantos === 1 ? c.umDesenho : c.nDesenhos.replace('{n}', String(quantos)) }))).map((k) => ({ ...k, doc: criarSituacao(l, k.escolha, t) })) })).filter(({ cartoes }) => cartoes.length), [posicao])
   if (escolhido) return <Medir modelo={escolhido} aoVoltar={() => setEscolhido(null)} aoUsar={aoUsar} />
   if (situacao) return <EscolherSituacao tipo={situacao.tipo} partida={situacao.escolha} aoVoltar={() => setSituacao(null)} aoUsar={aoUsar} />
   if (lista) return <ListaSituacoes aoVer={(tipo, escolha) => setSituacao({ tipo, escolha })} aoVoltar={() => setLista(false)} />
@@ -48,8 +48,8 @@ export function Modelos({ aoUsar }: { aoUsar(): void }) {
         <section key={g} aria-labelledby={`grupo-${g}`}><h3 id={`grupo-${g}`}>{x.grupos[g]}</h3>
           {tipos.filter(({ l }) => l.grupo === g).map(({ l, cartoes }) => (
             <div key={l.id} className="tipo"><h4 id={`tipo-${l.id}`}>{c.lista[l.id].nome}</h4><span className="nota">{l.situacoes === 1 ? c.umaSituacao : c.situacoes.replace('{n}', String(l.situacoes))}</span>
-              <ul aria-labelledby={`tipo-${l.id}`}>{cartoes.map(({ escolha, nota, doc }) => (
-                <li key={JSON.stringify(escolha)}><button onClick={() => setSituacao({ tipo: l, escolha })}><Previsao doc={doc} comPonte />{posicao && posicao !== 'outras' && nota ? <strong className="longo">{nota}</strong> : <><strong>{c.paredes[escolha.parede!] ?? c.opcoes.parede[escolha.parede!]}</strong><span className="nota">{nota}</span></>}</button></li>))}</ul></div>))}</section>
+              <ul aria-labelledby={`tipo-${l.id}`}>{cartoes.map(({ escolha, nota, temFicha, doc }) => (
+                <li key={JSON.stringify(escolha)}><button onClick={() => setSituacao({ tipo: l, escolha })}><Previsao doc={doc} comPonte />{posicao && posicao !== 'outras' && nota ? <strong className="longo">{nota}</strong> : <><strong>{c.paredes[escolha.parede!] ?? c.opcoes.parede[escolha.parede!]}</strong><span className="nota">{nota}</span></>}{!temFicha && <span className="nota sem-ficha">{c.semFichaCurto}</span>}</button></li>))}</ul></div>))}</section>
       ))}
     </section>
   )

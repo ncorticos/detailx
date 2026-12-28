@@ -84,9 +84,15 @@ export function situacoesDe(l: TipoLigacao): { escolha: Escolha; ficha: number }
 export type Posicao = keyof Textos['catalogo']['posicoes']
 export const posicaoDe = (e: Escolha): Posicao => (e.parede === 'exterior' || e.parede === 'dupla' || e.parede === 'interior' ? e.parede : 'outras')
 /** Uma situação por parede, na de partida, e quantos desenhos há de cada. */
-export function porParede(l: TipoLigacao): { escolha: Escolha; quantos: number }[] {
-  const todas = situacoesDe(l), ordem = ['exterior', 'dupla', 'interior'], lugar = (p: string) => (ordem.includes(p) ? ordem.indexOf(p) : ordem.length)
-  return [...new Set(todas.map((s) => s.escolha.parede!))].sort((a, b) => lugar(a) - lugar(b)).map((parede) => ({ escolha: acertar(l, { parede }), quantos: todas.filter((s) => s.escolha.parede === parede).length }))
+export function porParede(l: TipoLigacao): { escolha: Escolha; quantos: number; /** O Itecons tem esta parede nesta ligação. */ temFicha: boolean }[] {
+  const todas = desenhosDe(l), ordem = ['exterior', 'dupla', 'interior'], lugar = (p: string) => (ordem.includes(p) ? ordem.indexOf(p) : ordem.length)
+  return [...new Set(todas.map((s) => s.escolha.parede!))].sort((a, b) => lugar(a) - lugar(b)).map((parede) => ({ escolha: acertar(l, { parede }), quantos: todas.filter((s) => s.escolha.parede === parede).length, temFicha: todas.some((s) => s.escolha.parede === parede && s.ficha !== null) }))
+}
+/** O que se mostra na galeria e na lista: as situações do Itecons e, para as paredes que ele não tem numa ligação, os desenhos da app. */
+export function desenhosDe(l: TipoLigacao): { escolha: Escolha; ficha: number | null }[] {
+  const feitas = situacoesDe(l), com = new Set(feitas.map((s) => s.escolha.parede)), vistas = new Set<string>()
+  const proprias = todasEscolhas(l).filter((e) => { const k = JSON.stringify({ ...e, isolamento: undefined }); return !com.has(e.parede) && !vistas.has(k) && !!vistas.add(k) })
+  return [...feitas, ...proprias.map((escolha) => ({ escolha, ficha: null }))]
 }
 export function criarSituacao(l: TipoLigacao, escolha: Escolha, t: Textos): Documento {
   const e = acertar(l, escolha), { desenho: { lugares, ...doc }, marca: { corrente: y, largura } } = l.desenhar(e, t)

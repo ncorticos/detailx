@@ -193,3 +193,4 @@ button { min-height: 24px; } .simples { padding: 4px 0; } .opcao { min-height: 2
 .descrever .com-escolhas { table-layout: fixed; width: 100%; } .descrever .com-escolhas select { max-width: 100%; } .descrever .com-escolhas th:first-child { width: 26%; } .descrever .com-escolhas th:last-child { width: 28%; }
 .galeria .tipo { margin-bottom: 30px; } .galeria .tipo h4 { font-size: 15px; margin: 0; } .galeria .tipo ul { margin-top: 10px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } .galeria .tipo img { height: 200px; } .galeria .tipo strong { font-size: 14px; } .por-grupo { align-items: center; } .por-grupo:has(+ .por-grupo) { margin-bottom: 8px !important; } .por-grupo + .por-grupo { margin-top: 0 !important; }
 .galeria .tipo strong.longo { font-size: 13px; font-weight: 500; line-height: 1.4; }
+.galeria .sem-ficha { display: block; }

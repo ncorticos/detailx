@@ -74,11 +74,11 @@ export const dobra = (e: Escolha) => e.parede === 'interior' || e.parede === 'ac
 const terreo: TipoLigacao = {
   id: 'terreo', grupo: 'pavimentos', pagina: 14, situacoes: 4,
   eixos: (e) => {
-    const p: Eixo = ['parede', ['exterior', 'interior', 'painel', 'aco']]
+    const p: Eixo = ['parede', ['exterior', 'interior', 'dupla', 'painel', 'aco']]
     if (e.parede === 'painel') return [p, ['painel', ['madeira', 'cortica', 'lamelada', 'poliuretano']]]
-    return [p, ['chao', e.parede === 'aco' ? ['sob', 'sem'] : e.parede === 'interior' ? ['sobre', 'sem'] : ['sem', 'sobre', 'volta']], ...(e.parede === 'aco' ? [] : [isolamentoDe(e)])]
+    return [p, ['chao', e.parede === 'aco' ? ['sob', 'sem'] : e.parede === 'interior' || e.parede === 'dupla' ? ['sobre', 'sem'] : ['sem', 'sobre', 'volta']], ...(e.parede === 'aco' ? [] : [isolamentoDe(e)])]
   },
-  ficha: (e) => (e.parede === 'aco' || e.painel === 'poliuretano' ? 584 : e.parede === 'painel' ? 614 : e.parede === 'interior' ? (e.chao === 'sobre' ? 431 : null) : e.chao === 'sem' ? 446 : null),
+  ficha: (e) => (e.parede === 'aco' || e.painel === 'poliuretano' ? 584 : e.parede === 'painel' ? 614 : e.parede === 'interior' ? (e.chao === 'sobre' ? 431 : null) : e.parede === 'exterior' && e.chao === 'sem' ? 446 : null),
   desenhar: (e, t) => {
     const a = fachada(e), { f, k, n, W, x1, x2, i } = a, fim = W + 620, chao = -120, h = 150, pir = e.painel === 'poliuretano', madeira = e.parede === 'painel' && !pir, aco = e.parede === 'aco'
     const sobre = e.chao === 'sobre' || madeira, sob = pir || e.chao === 'sob', dobrado = dobra(e) && sobre
@@ -102,7 +102,7 @@ const terreo: TipoLigacao = {
     return { desenho, marca: { zona: zonaDe(W, pir ? -h - 74 : -h - 14, 14), setas: [[[W + 110, 260], [-90, -80]]], corrente: 300, largura: W } }
   },
   explicar: (e) => (e.painel === 'poliuretano' ? { chave: 'terreoLaje', bom: true } : e.parede === 'painel' ? { chave: 'terreoMadeira', bom: true } : e.parede === 'aco' ? (e.chao === 'sob' ? { chave: 'terreoVolta', bom: true } : { chave: 'terreoSem', bom: false })
-    : e.chao === 'sem' ? { chave: 'terreoSem', bom: false } : e.parede === 'interior' ? { chave: 'terreoDentro', bom: true } : e.chao === 'volta' ? { chave: 'terreoVolta', bom: true } : { chave: 'terreoCorta', bom: false }),
+    : e.chao === 'sem' ? { chave: 'terreoSem', bom: false } : e.parede === 'interior' ? { chave: 'terreoDentro', bom: true } : e.parede === 'dupla' ? { chave: 'terreoDupla', bom: false } : e.chao === 'volta' ? { chave: 'terreoVolta', bom: true } : { chave: 'terreoCorta', bom: false }),
   par: (e) => (e.parede === 'interior' ? [{ ...e, chao: 'sem' }, { ...e, chao: 'sobre' }] : e.parede === 'exterior' ? [{ ...e, chao: e.chao === 'sobre' ? 'sobre' : 'sem' }, { ...e, chao: 'volta' }] : e.parede === 'aco' ? [{ ...e, chao: 'sem' }, { ...e, chao: 'sob' }] : null),
 }
 
@@ -209,24 +209,26 @@ const intermedio: TipoLigacao = {
 
 const recuado: TipoLigacao = {
   id: 'recuado', grupo: 'pavimentos', pagina: 598, situacoes: 1,
-  eixos: (e) => [['parede', ['aco', 'exterior']], ...(e.parede === 'exterior' ? [['pavimento', ['fora', 'sem']] as Eixo, ISOLAMENTO_FORA] : [])],
+  eixos: (e) => [['parede', ['aco', 'exterior', 'dupla']], ...(e.parede === 'aco' || !e.parede ? [] : [['pavimento', ['fora', 'sem']] as Eixo, isolamentoDe(e)])],
   ficha: (e) => (e.parede === 'aco' ? 599 : null),
   desenhar: (e, t) => {
-    const a = fachada(e), { f, k, W, x1, i } = a, fim = W + 620, aco = e.parede === 'aco', h = LAJE, sem = e.pavimento === 'sem'
-    const fora: Material[] = aco ? [['osb', 12], ['eps', 60], ['reboco-armado', 8]] : sem ? [['reboco-armado', 8]] : [['cortica', i], ['reboco-armado', 8]], dentro: Material[] = aco ? [['gesso-cartonado', 13]] : [['reboco', 15]], n = fora.length
-    const sobe = (j: number) => (sem ? -h - (j ? 0 : 8) : -h - soma(fora.slice(0, n - j)))
+    const a = fachada(e), { f, k, W, x1, i } = a, fim = W + 620, aco = e.parede === 'aco', dupla = e.parede === 'dupla', h = LAJE, sem = e.pavimento === 'sem'
+    const fora: Material[] = aco ? [['osb', 12], ['eps', 60], ['reboco-armado', 8]] : sem ? [dupla ? ['reboco', 15] : ['reboco-armado', 8]] : [['cortica', i], ['reboco-armado', 8]], dentro: Material[] = aco ? [['gesso-cartonado', 13]] : [['reboco', 15]], n = fora.length
+    const sobe = (j: number) => (sem ? -h - (j ? 0 : fora[0][1]) : -h - soma(fora.slice(0, n - j)))
     const pecas = [
       ...muro('Fachada', a, () => BASE, (j) => (j < k ? sobe(j) : -h)), laje('Laje', -500, fim, 0, [[aco ? 'la-mineral' : BETAO, h]]), ...(aco ? [perfil(x1, h)] : []),
-      ...fora.map(([m, esp], s) => laje('Por baixo da laje', -500, f[n - 1 - s][1], -h - soma(fora.slice(0, s)), [[m, esp]])), laje('Teto', W, fim, -h, dentro), rotura([0, BASE], [W, BASE]),
+      ...fora.map(([m, esp], s) => laje('Por baixo da laje', -500, f[Math.min(n - 1 - s, k - 1)][1], -h - soma(fora.slice(0, s)), [[m, esp]])), laje('Teto', W, fim, -h, dentro), rotura([0, BASE], [W, BASE]),
     ]
     const desenho = acabar({
       nome: 'recuado', a, pecas, piso: aco ? [['madeira', 14], ['osb', 22]] : piso(), sob: dentro, estrutura: aco ? 'la-mineral' : BETAO, h, semParede: true,
       cotas: [-h, 0, aco ? 36 : 60], textos: [['interior', W + 100, 330], ['exterior', -400, -h - 420], ['interior', W + 300, -h - 420]],
     }, t)
     if (aco) desenho.objetos.push(etiqueta(x1 + 0.75, -60, x1 + 0.75, 170))
-    return { desenho, marca: { zona: zonaDe(W, -h - (sem ? 8 : soma(fora)) - 14, 14), setas: [[[W + 60, 230], [-220, -h - 260]]], corrente: -650, largura: W } }
+    // Na parede dupla, o que está por baixo da laje não se repete na parede
+    if (dupla && !sem) desenho.objetos.push(...fora.map(([, esp], s) => { const y = -h - soma(fora.slice(0, s)) - esp / 2, x = -330 + s * 75; return etiqueta(x, y, x, -h - soma(fora) - 110) }))
+    return { desenho, marca: { zona: zonaDe(W, -h - soma(fora) - 14, 14), setas: [[[W + 60, 230], [-220, -h - 260]]], corrente: -650, largura: W } }
   },
-  explicar: (e) => (e.pavimento === 'sem' ? { chave: 'recuadoSem', bom: false } : { chave: 'recuadoVolta', bom: true }),
+  explicar: (e) => (e.pavimento === 'sem' ? { chave: 'recuadoSem', bom: false } : e.parede === 'dupla' ? { chave: 'recuadoDupla', bom: false } : { chave: 'recuadoVolta', bom: true }),
   par: (e) => (e.parede === 'exterior' ? [{ ...e, pavimento: 'sem' }, { ...e, pavimento: 'fora' }] : null),
 }
 
