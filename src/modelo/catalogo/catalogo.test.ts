@@ -26,10 +26,22 @@ function continuo(d: Documento, ids: string[]): boolean {
   return visto.size === q.length
 }
 
+const ISOLANTES = ['cortica', 'xps', 'eps', 'la-mineral', 'pir']
+/** Vai do pavimento até à face de fora, ou até ao espaço não útil, só por materiais que não isolam. */
+function caminho(d: Documento, isolantes: string[]): boolean {
+  const q = d.objetos.flatMap(pecasDe).filter((p) => p.ret && !isolantes.includes(p.materialId)).map((p) => ({ ...p.ret!, m: p.materialId })), W = Math.max(...lerSituacao(d, t)!.zona.map((p) => p.x)) - 14
+  const toca = (a: typeof q[number], b: typeof q[number]) => { const x = Math.min(a.x + a.l, b.x + b.l) - Math.max(a.x, b.x), y = Math.min(a.y + a.a, b.y + b.a) - Math.max(a.y, b.y); return x > -0.01 && y > -0.01 && Math.max(x, y) > 0.5 }
+  const visto = new Set(q.filter((p) => p.m === 'madeira')), fila = [...visto], fora = (p: typeof q[number]) => d.ligacao!.id === 'recuado' ? p.m === 'reboco-armado' : p.x < 0.01 || (p.x > W && p.m === 'reboco-armado' && p.y < 0) || (p.m === 'betao-armado' && p.y < -700)
+  for (const a of fila) for (const b of q) if (!visto.has(b) && toca(a, b)) { visto.add(b); fila.push(b) }
+  return fila.some(fora)
+}
+
 describe('situações do Itecons', () => {
-  it('o grupo das paredes está completo: 27 situações, cada uma com a sua ficha', () => {
+  it('os grupos feitos estão completos, cada situação com a sua ficha', () => {
     const f = Object.fromEntries(ligacoes.map((l) => [l.id, [...new Set(situacoesDe(l).map((s) => s.ficha))].sort((a, b) => a - b)]))
-    expect(f).toEqual({ cunhal: [26, 30, 33, 35, 38, 42, 43, 45, 48, 50, 53, 55, 461, 476, 574, 576, 631], divisoria: [413, 414, 415, 416], naoUtil: [399, 400, 401, 404, 405, 409] })
+    expect(f).toEqual({ cunhal: [26, 30, 33, 35, 38, 42, 43, 45, 48, 50, 53, 55, 461, 476, 574, 576, 631], divisoria: [413, 414, 415, 416], naoUtil: [399, 400, 401, 404, 405, 409],
+      terreo: [431, 446, 584, 614], sobreExterior: [89, 91, 94, 96, 99, 101, 594, 625], intermedio: [104, 107, 109, 111, 113, 115, 117, 118, 122, 123, 124, 125, 126, 127, 128, 129, 480, 484, 535, 537, 582, 608], recuado: [599],
+      sobreNaoUtil: [139, 141, 144, 146, 149, 151, 154, 157, 489, 491, 529, 539, 541, 543, 586] })
     for (const l of ligacoes) expect(f[l.id], l.id).toHaveLength(l.situacoes)
   })
   it('uma escolha impossível passa à mais próxima, e a que já serve não muda', () => {
@@ -73,7 +85,14 @@ describe.each(ligacoes.map((l) => [l.id, l] as const))('ligação %s', (_, l) =>
     expect(r.slice(0, 40)).toEqual([])
   })
   it('diz que o isolamento é contínuo só quando o desenho o é', () => {
-    for (const { e, n, d } of todos) if (['exterior', 'interior', 'dupla'].includes(e.parede!) && e.caixa !== 'vazia' && l.id !== 'divisoria') expect(continuo(d, ['cortica', 'xps']), n).toBe(l.explicar(e).bom)
+    for (const { e, n, d } of todos) if (['exterior', 'interior', 'dupla'].includes(e.parede!) && e.caixa !== 'vazia' && ['cunhal', 'naoUtil'].includes(l.id)) expect(continuo(d, ['cortica', 'xps']), n).toBe(l.explicar(e).bom)
+  })
+  it('nos pavimentos, não há caminho do interior ao exterior sem passar por isolamento quando se diz que é contínuo', () => {
+    if (!['sobreExterior', 'intermedio', 'recuado', 'sobreNaoUtil'].includes(l.id)) return
+    const r: string[] = []
+    // Os casos em que se diz bom por outra razão: madeira e bloco conduzem pouco, e o isolamento que desce pela parede só alonga o caminho
+    for (const { e, n, d } of todos) if (!['painel', 'termico'].includes(e.parede!) && e.pavimento !== 'dobra' && !caminho(d, ISOLANTES) !== l.explicar(e).bom) r.push(n)
+    expect(r).toEqual([])
   })
   it('guarda-se e abre igual', () => { for (const { d } of todos.slice(0, 8)) { const projeto = projetoDe(d); expect(lerProjeto(escreverProjeto(projeto))).toEqual({ projeto }) } })
   it('a folha da comparação cabe em A4, sem textos sobrepostos', () => {

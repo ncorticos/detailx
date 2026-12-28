@@ -44,7 +44,7 @@ export function EscolherSituacao({ tipo, partida, aoVoltar, aoUsar }: { tipo: Ti
       <div className="lateral situacao">
         <button className="simples" autoFocus onClick={aoVoltar}>{t.modelos.voltar}</button>
         <h1 id="titulo-modelo">{x.lista[tipo.id].nome}</h1>
-        <p className="nota">{x.situacoes.replace('{n}', String(tipo.situacoes))}</p>
+        <p className="nota">{tipo.situacoes === 1 ? x.umaSituacao : x.situacoes.replace('{n}', String(tipo.situacoes))}</p>
         <Eixos tipo={tipo} escolha={escolha} aoMudar={setEscolha} />
         <label className="visto"><input type="checkbox" checked={marca} onChange={(e) => setMarca(e.target.checked)} />{t.ponte.assinalar}</label>
         <p aria-live="polite">{x.explicacoes[chave].porque}</p>

@@ -6,17 +6,17 @@ import { area, cotasH, cotasV, etiqueta, laje, montar, parede, ret, rotura, text
 import type { Eixo, Escolha, MarcaSituacao, TipoLigacao } from '.'
 
 /** Camada da fachada, de fora para dentro; null é a caixa de ar. */
-type Camada = [materialId: string | null, espessura: number]
-const ESQ = -110, BETAO = 'betao-armado', MADEIRA = 'madeira-lamelada'
+export type Camada = [materialId: string | null, espessura: number]
+export const ESQ = -110, BETAO = 'betao-armado', MADEIRA = 'madeira-lamelada'
 const espessuraAlvenaria = (m: string) => (m === 'tijolo' ? 150 : 200)
 
-function camadasDe(e: Escolha): Camada[] {
+export function camadasDe(e: Escolha): Camada[] {
   const i = Number(e.isolamento), m = e.alvenaria ?? 'tijolo', alvenaria: Camada = [m, espessuraAlvenaria(m)]
   switch (e.parede) {
     case 'exterior': return [['reboco-armado', 8], ['cortica', i], alvenaria, ['reboco', 15]]
     case 'interior': return [['reboco', 15], alvenaria, ['xps', i], ['gesso-cartonado', 13]]
     case 'dupla': return [['reboco', 15], ['tijolo', 150], ...(e.caixa === 'cheia' ? [] : [[null, e.caixa === 'vazia' ? 50 : 30] as Camada]), ...(e.caixa === 'vazia' ? [] : [['xps', i] as Camada]), ['tijolo', 110], ['reboco', 15]]
-    case 'termico': return [['reboco', 15], ['bloco-leve', 250], ['reboco', 15]]
+    case 'termico': return e.capoto === 'com' ? [['reboco-armado', 8], ['cortica', i], ['bloco-leve', 250], ['reboco', 15]] : [['reboco', 15], ['bloco-leve', 250], ['reboco', 15]]
     case 'canhamo': return [['reboco', 15], ['bloco-canhamo', 250], ['reboco', 15]]
     case 'aco': return [['reboco-armado', 8], ['eps', 60], ['osb', 12], ['la-mineral', 140], ['gesso-cartonado', 13]]
     default: return ({
@@ -27,9 +27,9 @@ function camadasDe(e: Escolha): Camada[] {
     } as Record<string, Camada[]>)[e.painel!]
   }
 }
-const largura = (c: Camada[]) => c.reduce((s, q) => s + q[1], 0)
+export const largura = (c: Camada[]) => c.reduce((s, q) => s + q[1], 0)
 /** Faces de cada camada: início e fim. */
-const faces = (c: Camada[]) => c.map((_, i): [number, number] => [largura(c.slice(0, i)), largura(c.slice(0, i + 1))])
+export const faces = (c: Camada[]) => c.map((_, i): [number, number] => [largura(c.slice(0, i)), largura(c.slice(0, i + 1))])
 /** Troços de parede seguidos, entre caixas de ar. A lã fica à parte, porque só começa a seguir ao montante do cunhal. */
 function trocos(c: Camada[]): { x: number; camadas: [string, number][] }[] {
   const f = faces(c), r: { x: number; camadas: [string, number][] }[] = []
@@ -37,7 +37,7 @@ function trocos(c: Camada[]): { x: number; camadas: [string, number][] }[] {
   return r
 }
 /** Uma etiqueta por material: as camadas de fora saem para a esquerda, as de dentro para a direita. */
-function etiquetas(c: Camada[], topo: number, vistos: Set<string>): Objeto[] {
+export function etiquetas(c: Camada[], topo: number, vistos: Set<string>): Objeto[] {
   const f = faces(c), W = largura(c), y = [topo, topo]
   return c.flatMap(([m], i) => {
     if (m === null || vistos.has(m)) return []
@@ -48,7 +48,7 @@ function etiquetas(c: Camada[], topo: number, vistos: Set<string>): Objeto[] {
   })
 }
 /** Cotas da fachada, depois do acabamento exterior. As camadas finas sobem de nível, para o número caber à direita delas. */
-function cotasFachada(c: Camada[], topo: number): Objeto[] {
+export function cotasFachada(c: Camada[], topo: number): Objeto[] {
   const f = faces(c), i = c.length > 1 && c[0][1] < 20 ? 1 : 0
   let nivel = 0
   return f.slice(i).reverse().flatMap(([a, b], k) => cotasH(topo + 60 + (k && b - a < 38 ? 45 * ++nivel : 0), topo, [a, b]))

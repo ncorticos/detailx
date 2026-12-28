@@ -42,7 +42,7 @@ export function Modelos({ aoUsar }: { aoUsar(): void }) {
       {(Object.keys(x.grupos) as GrupoPonte[]).filter((g) => !grupo || g === grupo).map((g) => (
         <section key={g} aria-labelledby={`grupo-${g}`}><h3 id={`grupo-${g}`}>{x.grupos[g]}</h3><ul aria-labelledby={`grupo-${g}`}>
           {tipos.filter(({ l }) => l.grupo === g).map(({ l, doc }) => (
-            <li key={l.id}><button onClick={() => setSituacao({ tipo: l, escolha: {} })}><Previsao doc={doc} comPonte /><strong>{t.catalogo.lista[l.id].nome}</strong><span className="nota">{t.catalogo.situacoes.replace('{n}', String(l.situacoes))}</span></button></li>))}
+            <li key={l.id}><button onClick={() => setSituacao({ tipo: l, escolha: {} })}><Previsao doc={doc} comPonte /><strong>{t.catalogo.lista[l.id].nome}</strong><span className="nota">{l.situacoes === 1 ? t.catalogo.umaSituacao : t.catalogo.situacoes.replace('{n}', String(l.situacoes))}</span></button></li>))}
           {cartoes(g)}</ul></section>
       ))}
     </section>

@@ -5,7 +5,9 @@ import { t } from '../textos'
 
 const x = t.catalogo
 /** O que distingue a situação, sem a parede nem as medidas. */
-const resto = (l: TipoLigacao, e: Escolha) => l.eixos(e).flatMap(([k, o]) => (k !== 'parede' && k !== 'isolamento' && k !== 'alvenaria' && o.length > 1 ? [`${x.eixos[k as NomeEixo]}: ${x.opcoes[k][e[k]!].toLowerCase()}`] : [])).join('. ')
+/** Opções que se percebem sem o nome da pergunta, como «com viga». */
+const CLARAS = ['viga', 'teto', 'capoto']
+const resto = (l: TipoLigacao, e: Escolha) => l.eixos(e).flatMap(([k, o]) => (k !== 'parede' && k !== 'isolamento' && k !== 'alvenaria' && o.length > 1 ? [CLARAS.includes(k) ? x.opcoes[k][e[k]!] : `${x.eixos[k as NomeEixo]}: ${x.opcoes[k][e[k]!].toLowerCase()}`] : [])).join('. ')
 
 export function ListaSituacoes({ aoVer, aoVoltar }: { aoVer(tipo: TipoLigacao, escolha: Escolha): void; aoVoltar(): void }) {
   const [tipo, setTipo] = useState(''), [parede, setParede] = useState('')
