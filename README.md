@@ -15,6 +15,7 @@ App: https://ncorticos.github.io/detalhes-construtivos/
 - `src/modelo/termica.ts`: camadas atravessadas pela linha de cálculo e U-value. Valores genéricos em `materiais.ts`, fontes em `fontes.ts`.
 - `src/modelo/carbono.ts`: carbono incorporado (A1 a A3) por camada. Fatores da ÖKOBAUDAT 2024-III em `registosCarbono.ts`; quase todos são válidos até 2026 e a app avisa quando passam de validade.
 - `src/modelo/som.ts`: estimativa grosseira do isolamento ao som aéreo (RA) pela lei da massa do CTE DB-HR, só com a folha mais pesada. As massas volúmicas genéricas vêm dos mesmos registos da ÖKOBAUDAT.
+- `src/modelo/contas.ts`: contas feitas à mão, comparadas com a app nos testes (`contas.test.ts`) e na página pública `contas/` (`src/contas`). Se mudares um valor ou uma fórmula de propósito, refaz a conta aqui.
 - `src/modelo/folhaRelatorios.ts`: relatórios em A4. A forma comum a todos está em `relatorio.ts`.
 - Licenças das fontes: a ÖKOBAUDAT é gratuita, com a fonte citada. Os valores do LNEC podem ser divulgados.
 - `src/editor`: interface. `src/textos`: textos em PT-PT.
