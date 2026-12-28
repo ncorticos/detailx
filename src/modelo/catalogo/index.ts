@@ -6,7 +6,8 @@ import type { Desenhado } from '../modelos/pecasModelo'
 import { novoId, type Documento, type Objeto } from '../tipos'
 import { coberturas } from './coberturas'
 import { vaos } from './vaos'
-import { espessuraAlvenaria, paredes } from './paredes'
+import { material } from '../materiais'
+import { blocoDe, espessuraAlvenaria, paredes, PRODUTOS } from './paredes'
 import { pavimentos } from './pavimentos'
 import { varandas } from './varandas'
 
@@ -39,23 +40,27 @@ export const enderecoFicha = (id: number) => `https://www.itecons.uc.pt/catalogo
 export const mesmaEscolha = (a: Escolha, b: Escolha) => { const k = Object.keys(a) as NomeEixo[]; return k.length === Object.keys(b).length && k.every((x) => a[x] === b[x]) }
 /** O que se pode ajustar sem mudar de situação: não muda a ficha, mas as espessuras e os materiais deixam de ser os de partida. */
 export function ajustesDe(l: TipoLigacao, e: Escolha): Eixo[] {
-  const simples = e.parede === 'exterior' || e.parede === 'interior', temAlvenaria = l.eixos(e).some(([k]) => k === 'alvenaria'), m = e.alvenaria ?? 'tijolo', de = String(espessuraAlvenaria(m))
+  const simples = e.parede === 'exterior' || e.parede === 'interior', temAlvenaria = l.eixos(e).some(([k]) => k === 'alvenaria'), bloco = e.parede === 'termico' && e.bloco !== 'isolado', [m, partida] = bloco ? blocoDe(e) : [e.alvenaria ?? 'tijolo', espessuraAlvenaria(e.alvenaria ?? 'tijolo')], de = String(partida)
   // Nas coberturas, o isolamento por dentro da parede e o da cobertura são o mesmo material: não se troca um sem o outro
   const isolada = l.eixos(e).some(([k]) => k === 'isolamento') && !(l.grupo === 'coberturas' && e.parede !== 'exterior')
   return [
     ...(simples && !temAlvenaria ? [['alvenaria', ALVENARIAS, 'tijolo'] as Eixo] : []),
-    ...(simples ? [['espessura', [...new Set([de, '150', '200', '220', '240', '250', '300'])].sort((a, b) => +a - +b), de] as Eixo] : []),
+    ...(bloco ? [['alvenaria', ['bloco-leve', ...Object.keys(PRODUTOS)], 'bloco-leve'] as Eixo] : []),
+    ...(simples || bloco ? [['espessura', m in PRODUTOS ? doProduto({ ...e, alvenaria: m })!.map(String) : [...new Set([de, ...(bloco ? [] : ['150']), '200', '220', '240', '250', '300'])].sort((a, b) => +a - +b), de] as Eixo] : []),
     ...(isolada ? [['isolante', ISOLANTES, isolanteDe(e)] as Eixo] : []),
   ]
 }
-const ALVENARIAS = ['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'pedra', 'betao-armado'], ISOLANTES = ['cortica', 'eps', 'xps', 'pir', 'la-mineral', 'fibra-madeira']
+const ALVENARIAS = ['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'pedra', 'betao-armado', ...Object.keys(PRODUTOS)], ISOLANTES = ['cortica', 'eps', 'xps', 'pir', 'la-mineral', 'fibra-madeira']
 /** Isolamento da parede com que cada tipo é desenhado. */
 const isolanteDe = (e: Escolha) => (e.parede === 'interior' || e.parede === 'dupla' ? 'xps' : 'cortica')
-/** Espessuras, em mm, que se podem escrever além das que se oferecem. */
-export const LIMITES = (k: NomeEixo, e: Escolha): [number, number] | null => (k === 'isolamento' ? (e.parede === 'dupla' ? [30, 60] : [40, 160]) : k === 'espessura' ? [150, 300] : null)
+/** Uma parede só de bloco ou tijolo térmico, sem outro isolamento, não se oferece mais fina do que isto. */
+const MINIMA = 190
+const doProduto = (e: Escolha) => (e.alvenaria && e.alvenaria in PRODUTOS ? material(e.alvenaria, []).espessuras!.filter((x) => e.parede !== 'termico' || x >= MINIMA) : null)
+/** Espessuras, em mm, que se podem escrever além das que se oferecem. Um produto só tem as do fabricante. */
+export const LIMITES = (k: NomeEixo, e: Escolha): [number, number] | null => (k === 'isolamento' ? (e.parede === 'dupla' ? [30, 60] : [40, 160]) : k !== 'espessura' ? null : doProduto(e) ? [doProduto(e)![0], doProduto(e)!.at(-1)!] : [e.parede === 'termico' ? MINIMA : 150, 300])
 export function serve(k: NomeEixo, opcoes: string[], v: string | undefined, e: Escolha): v is string {
   const l = LIMITES(k, e)
-  return v !== undefined && (opcoes.includes(v) || (!!l && /^\d{2,3}$/.test(v) && +v >= l[0] && +v <= l[1]))
+  return v !== undefined && (opcoes.includes(v) || (!!l && !(k === 'espessura' && doProduto(e)) && /^\d{2,3}$/.test(v) && +v >= l[0] && +v <= l[1]))
 }
 /** Escolha completa e possível: o que deixou de servir passa ao valor de partida. Os ajustes só ficam se forem diferentes dele. */
 export function acertar(l: TipoLigacao, e: Escolha): Escolha {

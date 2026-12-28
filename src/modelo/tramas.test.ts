@@ -9,8 +9,8 @@ const emL: Ponto[] = [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 100 }, { x:
 const tramas = [...new Set(materiais.map((m) => m.trama))]
 
 describe('biblioteca', () => {
-  it('tem 54 materiais, sem repetidos, todos com arte existente', () => {
-    expect(materiais).toHaveLength(54)
+  it('tem 60 materiais, sem repetidos, todos com arte existente', () => {
+    expect(materiais).toHaveLength(60)
     expect(new Set(materiais.map((m) => m.id)).size).toBe(materiais.length)
     expect(new Set(materiais.map((m) => m.nome)).size).toBe(materiais.length)
     const artes = new Set(artesIniciais().map((a) => a.id)); materiais.forEach((m) => expect(artes.has(m.arte)).toBe(true))

@@ -31,10 +31,10 @@ describe('U-value conferido à mão', () => {
     const r = calcularTermica(doc(laje('L', 0, 500, 0, [['ceramico', 13], ['betonilha', 40], ['xps', 40], ['betao-armado', 200]])), linha(100, -400, 100, 50))!
     expect(r.soma).toBeCloseTo(1.2219, 4); expect(r.fluxo).toBe('descendente'); expect(r.rsi).toBe(0.17)
   })
-  it('cobertura: 0,10 + 0,1/0,037 + 0,004/0,23 + 0,06/1,3 + 0,2/2 + 0,015/1,3 + 0,04 = 3,0178, sem a brita e o geotêxtil', () => {
+  it('cobertura: 0,10 + 0,05/2 + 0,003/0,22 + 0,1/0,037 + 0,004/0,23 + 0,06/1,3 + 0,2/2 + 0,015/1,3 + 0,04 = 3,0564', () => {
     const r = doModelo('cobertura')
     expect(nomes(r.camadas)).toEqual([['brita', 50], ['geotextil', 3], ['xps', 100], ['membrana-betuminosa', 4], ['betonilha', 60], ['betao-armado', 200], ['reboco', 15]])
-    expect(r.fluxo).toBe('ascendente'); expect(r.total).toBeCloseTo(3.0178, 3); expect(r.faltam.map((c) => c.material!.id)).toEqual(['brita', 'geotextil'])
+    expect(r.fluxo).toBe('ascendente'); expect(r.total).toBeCloseTo(3.0564, 3); expect(r.faltam).toEqual([])
   })
 })
 
@@ -67,8 +67,17 @@ describe('camadas atravessadas', () => {
 })
 
 describe('limites da conta', () => {
-  it('tijolo de 220 não tem valor na fonte', () => { const r = doModelo('parede'); expect(r.faltam).toMatchObject([{ espessura: 220, falta: 'outraEspessura' }]); expect(r.U).not.toBeNull() })
-  it('sem nenhum valor não mostra U', () => expect(calcularTermica(doc(ret('pedra', 0, 0, 6, 100)), linha(-5, 50, 9, 50))!.U).toBeNull())
+  it('tijolo de 220 tem valor no ITE 50; o de 180 não existe em nenhuma fonte', () => {
+    const r = doModelo('parede'), d = modelos[0].criar({ alvenaria: 180 }, t), q = calcularTermica(d, d.linhas![0])!
+    expect(r.faltam).toEqual([]); expect(r.U).toBeCloseTo(1 / (0.17 + 0.008 / 1.8 + 0.08 / 0.045 + 0.52 + 0.015 / 1.3), 6); expect(q.faltam).toMatchObject([{ espessura: 180, falta: 'outraEspessura' }]); expect(q.U).not.toBeNull()
+  })
+  it('produtos portugueses: vale o que o fabricante declara, e só nas espessuras dele', () => {
+    const c = (id: string, e: number) => calcularTermica(doc(ret(id, 0, 0, e, 100)), linha(-5, 50, e + 5, 50))!.camadas[0], R = (id: string, e: number) => c(id, e).R
+    expect(R('bloco-termoacustico', 315)).toBe(1.79); expect(R('bloco-termoacustico', 250)).toBeNull(); expect([150, 200, 250, 300].map((e) => R('bloco-termico', e))).toEqual([0.61, 0.84, 0.91, 0.95])
+    expect(R('tijolo-termico', 240)).toBe(1.07); expect(R('bloco-canhamo', 250)).toBeCloseTo(3.62, 2); expect(c('bloco-termoacustico', 315).fonte!.fonte).toContain('U de 0,51')
+    expect(['clt-leve', 'clt', 'clt-denso', 'clt-criptomeria', 'brita', 'areia', 'fibrocimento'].map((id) => material(id, []).propriedades.condutibilidade!.valor)).toEqual([0.13, 0.15, 0.18, 0.12, 2, 2, 0.46])
+  })
+  it('sem nenhum valor não mostra U', () => expect(calcularTermica(doc(ret('banda-resiliente', 0, 0, 6, 100)), linha(-5, 50, 9, 50))!.U).toBeNull())
   it('em contacto com o terreno não mostra U', () => {
     const d = modelos.find((m) => m.id === 'fundacao')!.criar({}, t), r = calcularTermica(d, linha(500, -300, 500, 50))!
     expect(r.terreno).toBe(true); expect(r.U).toBeNull(); expect(r.soma).toBeGreaterThan(2)
@@ -108,7 +117,7 @@ describe('linhas no projeto', () => {
     expect(R('bloco-leve', 200)).toBe(0.49); expect(R('bloco-leve', 90)).toBeCloseTo(0.2, 6); expect(R('tijolo-macico', 240)).toBe(0.17); expect(R('tijolo-macico', 220)).toBeNull()
   })
   it('todos os valores genéricos têm fonte com ligação', () => {
-    const v = materiais.flatMap((m) => [...Object.values(m.propriedades), ...(m.resistencias ?? [])]); expect(v).toHaveLength(135)
-    v.forEach((p) => { expect(ligacaoDe(p.fonte)).toMatch(/^https:/); expect(p.valor).toBeGreaterThan(0) }); expect(ligacaoDe('Ficha técnica')).toBeNull()
+    const v = materiais.flatMap((m) => [...Object.values(m.propriedades), ...(m.resistencias ?? [])]); expect(v).toHaveLength(197)
+    v.forEach((p) => { expect(ligacaoDe(p.fonte)).toMatch(/^https?:/); expect(p.valor).toBeGreaterThan(0) }); expect(ligacaoDe('Ficha técnica')).toBeNull()
   })
 })

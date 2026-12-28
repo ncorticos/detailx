@@ -28,8 +28,8 @@ describe('relatório térmico', () => {
   it('diz o resultado, a conta e o que falta', () => {
     const d = modelos[0].criar({ alvenaria: 150 }, t), r = relatorioTermico(calcularTermica(d, d.linhas![0])!, t)
     expect(r.resultado).toBe('U = 0,42 W/(m²·K)'); expect(r.formula[1]).toBe('U = 1 / (Rsi + ΣR + Rse) = 1 / (0,13 + 2,184 + 0,04) = 0,425'); expect(r.avisos).toEqual([]); expect(r.totais).toEqual(['', '', '2,354'])
-    const s = modelos[0].criar({}, t), q = relatorioTermico(calcularTermica(s, s.linhas![0])!, t)
-    expect(q.nota).toContain('incompleta'); expect(q.avisos).toEqual(['Falta 1 valor: Tijolo cerâmico furado (220 mm). Não entra na conta, por isso o U real é mais baixo.']); expect(q.linhas[3]).toMatchObject({ falta: true, preencher: 'tijolo', fonte: 'A fonte só traz 110 e 150 mm.' })
+    const s = modelos[0].criar({ alvenaria: 180 }, t), q = relatorioTermico(calcularTermica(s, s.linhas![0])!, t)
+    expect(q.nota).toContain('incompleta'); expect(q.avisos).toEqual(['Falta 1 valor: Tijolo cerâmico furado (180 mm). Não entra na conta, por isso o U real é mais baixo.']); expect(q.linhas[3]).toMatchObject({ falta: true, preencher: 'tijolo', fonte: 'A fonte só traz 30, 40, 70, 90, 100, 110, 150, 190, 200, 220, 240 e 250 mm.' })
   })
   it('num vazio não promete um U mais baixo por causa da caixa de ar', () => {
     const d = { ...documentoVazio('x'), objetos: [parede('A', 0, 0, 100, [['tijolo', 150]]), parede('B', 200, 0, 100, [['tijolo', 110]])] }
@@ -51,7 +51,7 @@ describe('relatório térmico', () => {
 })
 
 describe('linhas e materiais no editor', () => {
-  const novo = () => { const e = criarEstado(); return { s: () => e.getState(), d: () => e.getState().projeto.detalhes[0], conta: () => calcularTermica(e.getState().doc, e.getState().projeto.detalhes[0].linhas![0]) } }
+  const novo = () => { const e = criarEstado(); return { s: () => e.getState(), d: () => e.getState().projeto.detalhes.at(-1)!, conta: () => calcularTermica(e.getState().doc, e.getState().projeto.detalhes.at(-1)!.linhas![0]) } }
   it('acrescentar, trocar, apagar e anular', () => {
     const { s, d } = novo(), l = d().linhas![0]
     s().definirLinha(d().id, { ...l, id: 'n' }); expect(d().linhas).toHaveLength(2); s().definirLinha(d().id, { ...l, a: l.b, b: l.a }); expect(s().doc.linhas![0].a).toEqual(l.b)
@@ -63,9 +63,9 @@ describe('linhas e materiais no editor', () => {
     s().selecionar(s().doc.objetos.map((o) => o.id)); s().moverSelecao(1000, 700); expect(conta()!.camadas).toEqual(antes); s().anular(); expect(conta()!.camadas).toEqual(antes)
   })
   it('trocar o material em falta completa a conta e leva a cópia para o projeto', () => {
-    const m = lerMaterial({ ...material('tijolo', []), id: 'meu-t', resistencias: [{ espessura: 220, valor: 0.5, fonte: 'Fictícia', revisao: '2026-01-01' }] }, 'm')
+    const m = lerMaterial({ ...material('tijolo', []), id: 'meu-t', resistencias: [{ espessura: 180, valor: 0.5, fonte: 'Fictícia', revisao: '2026-01-01' }] }, 'm')
     useBiblioteca.setState({ materiais: [m] })
-    const { s, d, conta } = novo(); expect(conta()!.faltam).toHaveLength(1)
+    const { s, d, conta } = novo(); s().novoDetalhe(modelos[0].criar({ alvenaria: 180 }, t)); expect(conta()!.faltam).toHaveLength(1)
     s().trocarMaterial(d().id, 'tijolo', 'meu-t'); expect(conta()!.faltam).toEqual([]); expect(s().projeto.materiais).toEqual([m]); s().anular(); expect(conta()!.faltam).toHaveLength(1)
     useBiblioteca.setState({ materiais: [] })
   })

@@ -8,9 +8,13 @@ import type { Eixo, Escolha, MarcaSituacao, TipoLigacao } from '.'
 /** Camada da fachada, de fora para dentro; null é a caixa de ar. */
 export type Camada = [materialId: string | null, espessura: number]
 export const ESQ = -110, BETAO = 'betao-armado', MADEIRA = 'madeira-lamelada'
-export const espessuraAlvenaria = (m: string) => (m === 'tijolo' ? 150 : m === MADEIRA ? 100 : 200)
+/** Peças de um fabricante, só nas espessuras em que as vende, com a de partida. */
+export const PRODUTOS: Record<string, number> = { 'bloco-termoacustico': 315, 'bloco-termico': 250, 'tijolo-termico': 240 }
+export const espessuraAlvenaria = (m: string) => PRODUTOS[m] ?? (m === 'tijolo' ? 150 : m === MADEIRA ? 100 : 200)
+/** O bloco simples pode ser o genérico ou um dos produtos; o genérico parte de 250 mm. */
+export const blocoDe = (e: Escolha): [material: string, espessura: number] => { const m = e.alvenaria && e.alvenaria in PRODUTOS ? e.alvenaria : 'bloco-leve'; return [m, PRODUTOS[m] ?? 250] }
 /** Bloco térmico simples ou com isolamento incorporado, sem os rebocos. */
-const bloco = (e: Escolha): Camada[] => (e.bloco === 'isolado' ? [['bloco-leve', 90], ['eps', 60], ['bloco-leve', 100]] : [['bloco-leve', 250]])
+const bloco = (e: Escolha): Camada[] => (e.bloco === 'isolado' ? [['bloco-leve', 90], ['eps', 60], ['bloco-leve', 100]] : [[blocoDe(e)[0], Number(e.espessura) || blocoDe(e)[1]]])
 
 export function camadasDe(e: Escolha): Camada[] {
   const i = Number(e.isolamento), m = e.alvenaria ?? 'tijolo', alvenaria: Camada = [m, Number(e.espessura) || espessuraAlvenaria(m)]

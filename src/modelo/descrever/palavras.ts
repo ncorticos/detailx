@@ -31,7 +31,8 @@ export const PALAVRAS: [Palavra, RegExp][] = [
 export const MATERIAIS: [string, RegExp][] = [
   ['cortica', /(aglomerado (negro )?de )?cortica( expandida)?|\bicb\b/g], ['xps', /xps|poliestireno extrudido|roofmate|wallmate/g], ['eps', /eps( (grafitado|(100|150|200)(?!\s*(mm|cm|m\b|milim|centim))))?|poliestireno expandido|esferovite/g],
   ['pir', /pir|poliisocianurato/g], ['la-mineral', /la mineral|la (de )?(rocha|vidro|pedra)|rockwool/g], ['fibra-madeira', /fibras? (de )?madeira/g],
-  ['tijolo-macico', /tijolos?( ceramicos?)? (macicos?|burros?)/g], ['tijolo', /tijolos?( ceramicos?)?( (furados?|vazados?|termicos?))?/g],
+  ['bloco-termoacustico', /blocos? (de betao (leve )?)?termo-?acusticos?( (de |em )?betao( leve)?)?/g], ['tijolo-termico', /tijolos?( ceramicos?)? termicos?/g],
+  ['tijolo-macico', /tijolos?( ceramicos?)? (macicos?|burros?)/g], ['tijolo', /tijolos?( ceramicos?)?( (furados?|vazados?))?/g],
   ['bloco-leve', /blocos? ((de )?betao leves?|leves?|(de )?(leca|argila expandida))|leca|argila expandida/g], ['bloco-betao', /blocos?( (de )?(betao|cimento))?/g], ['pedra-natural', /pedra( natural| calcaria)?|marmore|granito|calcario/g],
   ['betao-leve', /betao (leve|celular)/g], ['clt', /\bclt\b|madeira lamelada cruzada/g], ['madeira-lamelada', /madeira lamelada( colada)?/g],
   ['betao-armado', /betao( armado| a vista)?/g], ['betao-limpeza', /betao de limpeza/g], ['betonilha', /betonilha|betonia|enchimentos?/g], ['brita', /brita|godo|seixo/g], ['geotextil', /geotextil/g],
@@ -40,7 +41,7 @@ export const MATERIAIS: [string, RegExp][] = [
   ['madeira', /madeira|soalho/g], ['osb', /\bosb\b/g], ['contraplacado', /contraplacado/g], ['aluminio', /aluminio/g], ['zinco', /zinco/g], ['aco', /aco|metalic[oa]/g], ['vidro', /vidros?/g],
 ]
 export const ISOLANTES = new Set(['cortica', 'xps', 'eps', 'pir', 'la-mineral', 'fibra-madeira'])
-export const ALVENARIAS = new Set(['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'pedra-natural'])
+export const ALVENARIAS = new Set(['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'bloco-termoacustico', 'tijolo-termico', 'pedra-natural'])
 
 /** Palavras comuns que não pedem nada ao desenho. */
 export const COMUNS = new Set(('quero queria preciso gostava desenha desenhar desenho desenhe faz fazer cria criar mostra pormenor pormenores detalhe detalhes corte construtivo construtiva solucao encontro ligacao remate zona parte '

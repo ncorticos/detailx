@@ -84,7 +84,7 @@ describe('barreira no desenho', () => {
     expect(m.doc.objetos.filter((o) => 'materialId' in o && o.materialId === BARREIRA)).toMatchObject([{ y: 0, altura: 200 }, { y: 300, altura: 200 }])
     expect(porBarreira({ ...d, layers: d.layers.map((l) => ({ ...l, bloqueado: true })) }, linha)).toEqual({ erro: 'bloqueado' }); expect(porBarreira(doc([['tijolo', 150]]), linha)).toBeNull()
   })
-  it('em Bragança, só um desenho do catálogo fica sem diagrama, e a barreira resolve os que condensam', () => {
+  it('em Bragança, todos os desenhos do catálogo têm diagrama, e a barreira resolve os que condensam', () => {
     const semDiagrama: string[] = [], risco: string[] = []; let tortas = 0
     for (const l of ligacoes) for (const { escolha } of desenhosDe(l)) {
       const d = criarSituacao(l, escolha, t), li = { ...d.linhas![0], vapor: { local: 'braganca', uso: 55 as const } }, q = calcularTermica(d, li)!, c = calcularCondensacao(q, li)
@@ -95,7 +95,7 @@ describe('barreira no desenho', () => {
       if (!m) { tortas++; continue }
       expect('doc' in m && 'doc' in m && calcularCondensacao(calcularTermica(m.doc, li)!, li), `${l.id} ${JSON.stringify(escolha)}`).toMatchObject({ risco: [], riscoNoMaximo: false })
     }
-    expect(semDiagrama).toEqual(['bloco-canhamo']); expect(risco).toHaveLength(11); expect(tortas).toBe(2)
+    expect(semDiagrama).toEqual([]); expect(risco).toHaveLength(11); expect(tortas).toBe(2)
     expect([1, 20, 24.65, 50, 51].map((x) => espessuraBarreira(x, []))).toEqual([0.2, 0.2, 0.3, 0.5, null])
   })
   it('serve em todos os desenhos do catálogo com isolamento na linha', () => {

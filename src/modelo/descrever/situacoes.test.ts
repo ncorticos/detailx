@@ -40,6 +40,12 @@ describe('frases livres', () => {
 })
 
 describe('alterar uma situação', () => {
+  it('um produto entra com a espessura do fabricante, e outra medida fica dita', () => {
+    const a = ler('laje intermédia com bloco termoacústico de betão'); expect(a.p.escolha).toMatchObject({ parede: 'termico', alvenaria: 'bloco-termoacustico' }); expect([a.p.faltas, a.i.semUso]).toEqual([[], []])
+    expect(a.p.doc.objetos.flatMap((o) => (o.tipo === 'elemento' ? o.camadas : []))).toContainEqual(expect.objectContaining({ materialId: 'bloco-termoacustico', espessura: 315 }))
+    expect(ler('laje intermédia com bloco termoacústico de 25 cm').p.faltas).not.toEqual([])
+    expect(ler('laje intermédia com capoto de 8 cm e tijolo térmico de 19 cm').p).toMatchObject({ escolha: { parede: 'exterior', alvenaria: 'tijolo-termico', espessura: '190' }, faltas: [] })
+  })
   it.each<[string, Record<string, string>]>([['Passa o isolamento para 12 cm', { isolamento: '120' }], ['mais 2 cm de isolamento', { isolamento: '100' }], ['reduz o isolamento 2 cm', { isolamento: '60' }], ['Troca o tijolo por bloco de betão', { alvenaria: 'bloco-betao' }], ['isolamento em EPS', { isolante: 'eps' }], ['aumenta o tijolo para 22 cm', { espessura: '220' }]])('%s', (f, e) => { const r = alterarSituacao(f, 'soleira', { parede: 'exterior', isolamento: '80' }); expect(Object.fromEntries(Object.entries(r.escolha).map(([k, v]) => [k, v.valor]))).toMatchObject(e); expect(r.faltas).toEqual([]) })
 })
 

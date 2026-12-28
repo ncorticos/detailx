@@ -5,6 +5,8 @@ import { ligacaoRegisto, registoCitado } from './registosCarbono'
 export const REVISAO = '2026-12-27'
 export const REVISAO_CARBONO = '2026-12-28'
 export const GUIA = (pagina: number) => `Guia SCE, Parâmetros de Cálculo, p. ${pagina}, que cita o ITE 50 do LNEC`
+/** Quadros de valores de cálculo do LNEC. A página é a do Anexo I. */
+export const ITE50 = (quadro: string, pagina: string) => `ITE 50 do LNEC (versão atualizada de 2006), quadro ${quadro}, p. ${pagina}`
 export const MANUAL = 'Manual SCE, p. 48 a 50 (EN ISO 6946)'
 export const CTE_HR = 'CTE DB-HR, Espanha, p. HR A-8, expressões A.15 e A.16'
 export const CTE_MATERIAIS = (pagina: number) => `Catálogo de Elementos Constructivos do CTE, Espanha, «Materiales y productos», p. ${pagina}`
@@ -12,12 +14,23 @@ export const CTE_MATERIAIS = (pagina: number) => `Catálogo de Elementos Constru
 export const INTERVALO = (de: number, a: number) => ` (de ${String(de).replace('.', ',')} a ${String(a).replace('.', ',')}: conta o mais alto)`
 export const CTE_CONDENSACOES = 'CTE, DA DB-HE/2, Espanha, p. 3 a 10 (baseado na EN ISO 13788)'
 export const ERA5 = 'ERA5-Land (Copernicus), médias de 2015 a 2024, lidas em open-meteo.com'
+/** Fichas de fabricantes com venda em Portugal. */
+export const PRECERAM = 'Preceram, tijolo Térmico e Acústico, características da gama'
+export const CANHAMOR = 'Cânhamor, ficha técnica dos ECOblocos, maio de 2026'
+export const MOODLAM = 'Itecons, ETA 23/0367, painéis CLT Moodlam'
+export const ARTEBEL = { 'bloco-termoacustico': 'Artebel, declaração de desempenho do Bloco Termoacústico', 'bloco-termico': 'Artebel, declaração de desempenho do Bloco TérmicoproETICS' } as const
+/** O fabricante declara o U da parede: a resistência do bloco é o que sobra sem as duas superfícies. */
+export const DO_U = (u: number) => `, U de ${String(u).replace('.', ',')} W/(m²·K), a que se tiraram as resistências superficiais (0,13 + 0,04)`
 const LIGACOES: [inicio: string, url: string][] = [
   ['Guia SCE, Parâmetros de Cálculo', 'https://www.sce.pt/wp-content/uploads/2020/04/3.0-Guia-SCE-Par%C3%A2metros-de-C%C3%A1lculo_V1.pdf'],
   ['CTE DB-HR', 'https://www.codigotecnico.org/pdf/Documentos/HR/DBHR.pdf'],
   ['Catálogo de Elementos Constructivos do CTE', 'https://www.codigotecnico.org/pdf/Programas/CEC/CAT-EC-v06.3_marzo_10.pdf'],
   ['CTE, DA DB-HE/2', 'https://www.codigotecnico.org/pdf/Documentos/HE/DA-DB-HE-2_-_Condensaciones.pdf'],
   ['ERA5-Land', 'https://open-meteo.com/en/docs/historical-weather-api'],
+  ['ITE 50 do LNEC', 'http://livraria.lnec.pt/fichs/i_ite50_23ed.pdf'],
+  [PRECERAM, 'https://preceram.pt/termico-e-acustico/'],
+  [CANHAMOR, 'https://www.canhamorhemp.com/ficha-tecnica-ecoblocos/'], [MOODLAM, 'https://itecons.uc.pt/attachments/1135'],
+  [ARTEBEL['bloco-termoacustico'], 'https://www.artebel.pt/storage/uploads/base/ficheiros/declaracao_desempenho_bloco_termoacustico.pdf'], [ARTEBEL['bloco-termico'], 'https://www.artebel.pt/storage/uploads/base/ficheiros/declaracao_desempenho_bloco_termoproetics.pdf'],
   ['Manual SCE', 'https://www.sce.pt/wp-content/uploads/2021/07/Manual-SCE.pdf'],
 ]
 /** Endereço de uma fonte conhecida, ou o que o próprio texto trouxer. */

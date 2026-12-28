@@ -31,8 +31,8 @@ describe('ponte térmica', () => {
     for (const v of [0, 30]) {
       const d = criar('estore', { isolamentoCaixa: v }), l = lerPonte(d, t)!.local!; expect(l.faltam).toEqual([]); expect(l.U).toBeCloseTo(1 / (0.17 + 0.015 / 0.2 + v / 1000 / 0.037), 6)
       // Com um material sem λ no lugar do MDF
-      const e = { ...d, objetos: d.objetos.map((o) => ('materialId' in o && o.materialId === 'mdf' ? { ...o, materialId: 'fibrocimento' } : o)) }
-      expect(lerPonte(e, t)!.local).toMatchObject({ U: null, faltam: ['Placa de fibrocimento'] }); expect(dizerZona(lerPonte(e, t)!, t)).toContain('por preencher (Placa de fibrocimento)')
+      const e = { ...d, objetos: d.objetos.map((o) => ('materialId' in o && o.materialId === 'mdf' ? { ...o, materialId: 'banda-resiliente' } : o)) }
+      expect(lerPonte(e, t)!.local).toMatchObject({ U: null, faltam: ['Banda resiliente'] }); expect(dizerZona(lerPonte(e, t)!, t)).toContain('por preencher (Banda resiliente)')
     }
   })
   it('a marca segue o desenho arrastado e o valor intermédio não conta como corrigido', () => {

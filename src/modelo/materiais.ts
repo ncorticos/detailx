@@ -1,6 +1,6 @@
 // Biblioteca genérica: nome, arte, cor, trama e espessura do contorno (mm de papel).
 // Propriedades físicas só entram com fonte citada; até lá mostram-se «por preencher».
-import { CTE_MATERIAIS, INTERVALO, GUIA, REVISAO, REVISAO_CARBONO } from './fontes'
+import { ARTEBEL, CANHAMOR, CTE_MATERIAIS, DO_U, GUIA, INTERVALO, ITE50, MOODLAM, PRECERAM, REVISAO, REVISAO_CARBONO } from './fontes'
 import { fonteRegisto, REGISTOS } from './registosCarbono'
 import type { NomeTrama } from './tramas'
 
@@ -50,7 +50,7 @@ export const artesIniciais = (): Arte[] => [
 const CONDUTIBILIDADES: Record<string, [valor: number, pagina: number]> = {
   cortica: [0.045, 17], 'reboco-armado': [1.8, 17], ceramico: [1.3, 17], reboco: [1.3, 21], argamassa: [1.3, 21], 'betao-armado': [2, 21], xps: [0.037, 21], betonilha: [1.3, 25],
 }
-/** W/(m·K) e página do catálogo espanhol, para o que o Guia SCE não traz. A brita e a areia ficam de fora: lá só há o valor do solo compacto. Com intervalo, conta o valor mais alto, que isola menos; o terceiro número é o mais baixo. */
+/** W/(m·K) e página do catálogo espanhol, para o que o Guia SCE não traz. Com intervalo, conta o valor mais alto, que isola menos; o terceiro número é o mais baixo. */
 const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number, desde?: number]> = {
   'betao-limpeza': [2, 5, 1.65], 'betao-leve': [1.35, 5, 1.15], 'aco-estrutural': [50, 3], 'madeira-lamelada': [0.15, 4], 'bloco-betao': [1.18, 7], 'bloco-leve': [0.45, 7],
   eps: [0.039, 9, 0.029], pir: [0.03, 9, 0.027], 'la-mineral': [0.05, 9, 0.031], 'fibra-madeira': [0.07, 4],
@@ -58,10 +58,17 @@ const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number, desde
   madeira: [0.15, 4], contraplacado: [0.15, 4], osb: [0.13, 4], mdf: [0.2, 4, 0.18],
   aco: [50, 3], aluminio: [230, 3], zinco: [110, 3], 'aco-inox': [17, 3], poliamida: [0.3, 10], pvc: [0.17, 10], epdm: [0.25, 11], vidro: [1, 13], silicone: [0.5, 11],
 }
+/** W/(m·K), página do ITE 50 (quadro I.2) e o que lá está escrito, para o que nenhuma das outras traz. */
+const CONDUTIBILIDADES_ITE: Record<string, [valor: number, pagina: string, nota: string]> = {
+  brita: [2, 'I.9', 'areia, gravilha, seixo, brita'], areia: [2, 'I.9', 'areia, gravilha, seixo, brita'], fibrocimento: [0.46, 'I.7', 'fibras celulósicas, 1400 a 1800 kg/m³'],
+  'clt-leve': [0.13, 'I.7', 'resinosas leves, até 435 kg/m³'], clt: [0.15, 'I.7', 'resinosas semidensas, 435 a 520 kg/m³'], 'clt-denso': [0.18, 'I.7', 'resinosas densas, 520 a 610 kg/m³'],
+  geotextil: [0.22, 'I.8', 'polipropileno compacto, à falta do valor do geotêxtil'],
+  pedra: [3.5, 'I.4', 'gneisse ou mármore, os que isolam menos; o granito tem 2,8 e o calcário 0,85 a 2,3'], 'pedra-natural': [3.5, 'I.4', 'gneisse ou mármore, os que isolam menos; o granito tem 2,8 e o calcário 0,85 a 2,3'],
+}
 /** μ, página do catálogo espanhol e, quando há intervalo, o valor mais alto. */
 const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number]> = {
-  brita: [50, 2], areia: [50, 2], 'betao-armado': [80, 5], 'betao-limpeza': [70, 5, 80], 'betao-leve': [60, 5], 'aco-estrutural': [Infinity, 3], 'madeira-lamelada': [20, 4], clt: [20, 4, 110],
-  tijolo: [10, 14], 'tijolo-macico': [10, 14], 'bloco-betao': [10, 16], 'bloco-leve': [6, 16], argamassa: [10, 7],
+  brita: [50, 2], areia: [50, 2], 'betao-armado': [80, 5], 'betao-limpeza': [70, 5, 80], 'betao-leve': [60, 5], 'aco-estrutural': [Infinity, 3], 'madeira-lamelada': [20, 4], clt: [20, 4, 110], 'clt-leve': [20, 4, 110], 'clt-denso': [20, 4, 110],
+  tijolo: [10, 14], 'tijolo-termico': [10, 14], 'tijolo-macico': [10, 14], 'bloco-betao': [10, 16], 'bloco-leve': [6, 16], 'bloco-termoacustico': [6, 16], 'bloco-termico': [6, 16], argamassa: [10, 7],
   cortica: [5, 5], xps: [100, 9, 220], eps: [20, 9, 100], pir: [60, 9, 150], 'la-mineral': [1, 9], 'fibra-madeira': [2, 4, 6],
   'membrana-betuminosa': [50000, 11], 'membrana-pvc': [50000, 10], 'barreira-vapor': [100000, 10],
   'reboco-armado': [10, 7], reboco: [10, 7], 'gesso-cartonado': [4, 8], betonilha: [10, 7], ceramico: [30, 12], telha: [30, 12],
@@ -69,9 +76,9 @@ const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number]> = {
   aco: [Infinity, 3], aluminio: [Infinity, 3], zinco: [Infinity, 3], 'aco-inox': [Infinity, 3], poliamida: [50000, 10], pvc: [50000, 10], epdm: [6000, 11], vidro: [Infinity, 13], silicone: [5000, 11],
 }
 const comPagina = (id: string): Pick<Material['propriedades'], 'condutibilidade' | 'difusao'> => {
-  const l = CONDUTIBILIDADES[id], c = CONDUTIBILIDADES_CTE[id], d = DIFUSAO[id]
+  const l = CONDUTIBILIDADES[id], c = CONDUTIBILIDADES_CTE[id], i = CONDUTIBILIDADES_ITE[id], d = DIFUSAO[id]
   return {
-    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]) + (c[2] ? INTERVALO(c[2], c[0]) : ''), revisao: REVISAO_CARBONO } } : {}),
+    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]) + (c[2] ? INTERVALO(c[2], c[0]) : ''), revisao: REVISAO_CARBONO } } : i ? { condutibilidade: { valor: i[0], fonte: `${ITE50('I.2', i[1])} (${i[2]})`, revisao: REVISAO_CARBONO } } : {}),
     ...(d ? { difusao: { valor: d[0], fonte: CTE_MATERIAIS(d[1]), revisao: REVISAO_CARBONO, ...(d[2] ? { ate: d[2] } : {}) } } : {}),
   }
 }
@@ -79,6 +86,31 @@ const comPagina = (id: string): Pick<Material['propriedades'], 'condutibilidade'
 const MACICO: [espessura: number, valor: number][] = [[115, 0.12], [130, 0.12], [240, 0.17], [280, 0.17]]
 /** mm, m²·K/W e página do Guia SCE. */
 const RESISTENCIAS: Record<string, [espessura: number, valor: number, pagina: number][]> = { tijolo: [[110, 0.27, 22], [150, 0.39, 21]], 'bloco-leve': [[200, 0.49, 17]] }
+
+/** Panos de alvenaria sem reboco nem superfícies: mm e m²·K/W (ITE 50, quadro I.5). Acrescenta as espessuras que o Guia SCE e o catálogo espanhol não têm. */
+const doITE = (larguras: number[][], valores: number[]): [number, number][] => larguras.flatMap((l, i) => l.map((e): [number, number] => [e, valores[i]]))
+const RESISTENCIAS_ITE: Record<string, [espessura: number, valor: number][]> = {
+  tijolo: doITE([[30], [40], [70], [90], [100, 110], [150], [190, 200, 220], [240, 250]], [0.07, 0.1, 0.19, 0.23, 0.27, 0.39, 0.52, 0.56]), 'tijolo-macico': doITE([[70], [100, 110]], [0.08, 0.13]),
+  'bloco-betao': doITE([[100, 110], [150], [190, 200, 220], [240, 250], [300]], [0.16, 0.2, 0.3, 0.33, 0.37]), 'bloco-leve': doITE([[100, 110], [150], [190, 200, 220], [240, 250], [300]], [0.27, 0.31, 0.49, 0.54, 0.59]),
+}
+const resistenciasDe = (id: string): Resistencia[] => {
+  const l: Resistencia[] = [...(RESISTENCIAS[id] ?? []).map(([espessura, valor, p]) => ({ espessura, valor, fonte: GUIA(p), revisao: REVISAO })), ...(id === 'tijolo-macico' ? MACICO.map(([espessura, valor]) => ({ espessura, valor, fonte: CTE_MATERIAIS(14), revisao: REVISAO_CARBONO })) : [])]
+  return [...l, ...(RESISTENCIAS_ITE[id] ?? []).filter(([e]) => !l.some((r) => r.espessura === e)).map(([espessura, valor]) => ({ espessura, valor, fonte: ITE50('I.5', 'I.12'), revisao: REVISAO_CARBONO }))].sort((a, b) => a.espessura - b.espessura)
+}
+/** Produtos à venda em Portugal, com os valores que o fabricante publica. */
+const daFicha = (valor: number, fonte: string): Propriedade => ({ valor, fonte, revisao: REVISAO_CARBONO })
+const semSuperficies = (u: number) => Math.round((1 / u - 0.17) * 100) / 100
+const artebel = (id: keyof typeof ARTEBEL, referencia: string, massa: [espessura: number, valor: number], us: [espessura: number, u: number][]): Partial<Material> => ({
+  fabricante: 'Artebel', referencia, espessuras: us.map(([e]) => e), resistencias: us.map(([espessura, u]) => ({ espessura, ...daFicha(semSuperficies(u), ARTEBEL[id] + DO_U(u)) })), propriedades: { massaVolumica: daFicha(massa[1], `${ARTEBEL[id]}, bloco de ${massa[0]} mm, massa volúmica aparente`) },
+})
+const PRODUTOS: Record<string, Partial<Material>> = {
+  'tijolo-termico': { fabricante: 'Preceram', referencia: 'Térmico e Acústico', espessuras: [140, 190, 240, 290], resistencias: ([[140, 0.79], [190, 0.9], [240, 1.07], [290, 1.4]] as const).map(([espessura, valor]) => ({ espessura, ...daFicha(valor, PRECERAM) })),
+    propriedades: { massaVolumica: daFicha(757, `${PRECERAM}, tijolo de 240 mm`) } },
+  'bloco-termoacustico': artebel('bloco-termoacustico', 'BTA.4031', [315, 888], [[315, 0.51]]),
+  'bloco-termico': artebel('bloco-termico', 'BTE', [250, 562], [[150, 1.28], [200, 0.99], [250, 0.93], [300, 0.89]]),
+  'bloco-canhamo': { fabricante: 'Cânhamor', referencia: 'ECObloco', espessuras: [70, 110, 150, 200, 250, 285, 320], propriedades: { condutibilidade: daFicha(0.069, `${CANHAMOR}, valor a seco`), difusao: daFicha(6.51, CANHAMOR), massaVolumica: daFicha(318, CANHAMOR) } },
+  'clt-criptomeria': { fabricante: 'Moodlam', referencia: 'ETA 23/0367', propriedades: { condutibilidade: daFicha(0.12, MOODLAM), difusao: { ...daFicha(20, MOODLAM), ate: 50 }, massaVolumica: daFicha(450, MOODLAM) } },
+}
 
 const doRegisto = (id: string): { massaVolumica?: Propriedade; carbono?: Carbono } => {
   const r = REGISTOS[id]
@@ -92,9 +124,8 @@ type Linha = [id: string, nome: string, cor: string, trama: NomeTrama, contorno?
 const grupo = (arte: string, linhas: Linha[]): Material[] =>
   linhas.map(([id, nome, cor, trama, contorno = 0.2]) => ({
     id, nome, arte, cor, trama, contorno,
-    propriedades: { ...comPagina(id), ...doRegisto(id) },
-    ...(RESISTENCIAS[id] ? { resistencias: RESISTENCIAS[id].map(([espessura, valor, p]) => ({ espessura, valor, fonte: GUIA(p), revisao: REVISAO })) } : {}),
-    ...(id === 'tijolo-macico' ? { resistencias: MACICO.map(([espessura, valor]) => ({ espessura, valor, fonte: CTE_MATERIAIS(14), revisao: REVISAO_CARBONO })) } : {}),
+    ...(resistenciasDe(id).length ? { resistencias: resistenciasDe(id) } : {}), ...PRODUTOS[id],
+    propriedades: { ...comPagina(id), ...doRegisto(id), ...PRODUTOS[id]?.propriedades },
   }))
 
 export const materiais: Material[] = [
@@ -107,10 +138,12 @@ export const materiais: Material[] = [
     ['betao-armado', 'Betão armado', '#c3c9c8', 'betao-armado', 0.4], ['betao-limpeza', 'Betão de limpeza', '#d5d8d4', 'brita'],
     ['betao-leve', 'Betão leve', '#dcdfdb', 'pontos-grossos'], ['aco-estrutural', 'Aço estrutural', '#8fa3b0', 'metal', 0.4],
     ['madeira-lamelada', 'Madeira lamelada colada', '#d8b07a', 'fibras', 0.4], ['clt', 'Madeira lamelada cruzada (CLT)', '#e0be8e', 'fibras', 0.4],
+    ['clt-leve', 'CLT leve, até 435 kg/m³', '#e8cda3', 'fibras', 0.4], ['clt-denso', 'CLT denso, 520 a 610 kg/m³', '#cfa56c', 'fibras', 0.4], ['clt-criptomeria', 'CLT de criptoméria', '#d9b08c', 'fibras', 0.4],
   ]),
   ...grupo('alvenarias', [
     ['tijolo', 'Tijolo cerâmico furado', '#e6b8a4', 'diagonal', 0.4], ['tijolo-macico', 'Tijolo cerâmico maciço', '#d99a80', 'diagonal-densa', 0.4],
     ['bloco-betao', 'Bloco de betão', '#cfd3d2', 'diagonal', 0.4], ['bloco-leve', 'Bloco de betão leve', '#dfe0d8', 'diagonal-larga', 0.4],
+    ['tijolo-termico', 'Tijolo térmico', '#dba288', 'diagonal-larga', 0.4], ['bloco-termoacustico', 'Bloco termoacústico de betão leve', '#d3d6c9', 'diagonal-larga', 0.4], ['bloco-termico', 'Bloco térmico de betão leve', '#e6e4d6', 'diagonal-larga', 0.4],
     ['bloco-canhamo', 'Bloco de cânhamo', '#d3cda6', 'pontos-grossos', 0.4],
     ['pedra', 'Alvenaria de pedra', '#c9c1b2', 'pedra', 0.4], ['argamassa', 'Argamassa de assentamento', '#dedacf', 'pontos-finos'],
   ]),

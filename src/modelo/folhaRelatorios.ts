@@ -112,7 +112,8 @@ export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Tr
 
   const desenhar = (corte: Corte & { travessia: Travessia }) => {
     // Desenho sem números nem cotas, para o relatório ter uma só numeração: a da tabela
-    const H = 62, meio = 88
+    // Com muitas camadas, o desenho encolhe para o relatório caber numa folha
+    const H = corte.camadas.length > 6 ? 48 : 62, meio = 88
     reservar(H + 10); y -= 5
     const formas = [...formasDesenho({ ...doc, objetos: doc.objetos.filter((o) => o.tipo !== 'etiqueta' && o.tipo !== 'cota').map((o) => (o.tipo === 'elemento' ? { ...o, cotas: false } : o)) }, TINTA)]
     const semTextos = formas.filter((f) => f.t !== 'texto'), caixa = caixaFormas([...semTextos, ...formasLinha(corte.travessia, doc.escala)])

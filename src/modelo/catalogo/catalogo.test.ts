@@ -124,7 +124,8 @@ describe('usar e trocar uma situação', () => {
     const U = (id: string, e: Escolha) => lerSituacao(criar(id, e), t)!.corrente
     expect(U('cunhal', {}).U).toBeCloseTo(1 / (0.17 + 0.008 / 1.8 + 0.08 / 0.045 + 0.39 + 0.015 / 1.3), 6)
     expect(U('cunhal', { parede: 'dupla', caixa: 'cheia' }).U).toBeCloseTo(1 / (0.17 + 0.03 / 1.3 + 0.39 + 0.04 / 0.037 + 0.27), 6)
-    expect(U('cunhal', { parede: 'dupla' })).toMatchObject({ vazio: true, faltam: [], isolamento: 40 }); expect(U('cunhal', { parede: 'dupla' }).U).toBeCloseTo(1 / (0.17 + 0.03 / 1.3 + 0.39 + 0.18 + 0.04 / 0.037 + 0.27), 6); expect(U('cunhal', { parede: 'canhamo' })).toMatchObject({ U: null, faltam: ['Bloco de cânhamo'] })
+    expect(U('cunhal', { parede: 'dupla' })).toMatchObject({ vazio: true, faltam: [], isolamento: 40 }); expect(U('cunhal', { parede: 'dupla' }).U).toBeCloseTo(1 / (0.17 + 0.03 / 1.3 + 0.39 + 0.18 + 0.04 / 0.037 + 0.27), 6); expect(U('cunhal', { parede: 'canhamo' })).toMatchObject({ faltam: [] }); expect(U('cunhal', { parede: 'canhamo' }).U).toBeCloseTo(1 / (0.17 + 0.03 / 1.3 + 0.25 / 0.069), 6)
+    expect(U('intermedio', { parede: 'termico', alvenaria: 'bloco-termoacustico' }).U).toBeCloseTo(1 / (0.17 + 0.03 / 1.3 + 1.79), 6); expect(U('intermedio', { parede: 'exterior', alvenaria: 'tijolo-termico' }).U).toBeCloseTo(1 / (0.17 + 0.008 / 1.8 + 0.08 / 0.045 + 1.07 + 0.015 / 1.3), 6)
   })
   it('trocar é um só passo, segue o desenho arrastado e avisa se havia peças mexidas', () => {
     const e = criarEstado(), s = () => e.getState(); s().novoDetalhe(criar('cunhal')); const n = s().passado.length, antes = lerSituacao(s().doc, t)!
