@@ -3,7 +3,7 @@
 import type { Textos } from '../../textos/pt'
 import type { Objeto } from '../tipos'
 import { area, cotasV, etiqueta, laje, montar, parede, ret, rotura, texto } from '../modelos/pecasModelo'
-import { BETAO, ESQ, MADEIRA, camadasDe, cotasFachada, etiquetas, faces, largura } from './paredes'
+import { BETAO, BLOCO, ESQ, MADEIRA, camadasDe, cotasFachada, etiquetas, faces, largura } from './paredes'
 import type { Eixo, Escolha, MarcaSituacao, NomeLigacao, TipoLigacao } from '.'
 
 export type Material = [materialId: string, espessura: number]
@@ -17,7 +17,7 @@ const isolamentoDe = (e: Escolha) => (e.parede === 'dupla' ? ISOLAMENTO_CAIXA : 
 export function fachada(e: Escolha) {
   const c = camadasDe({ caixa: 'parcial', ...e, isolamento: e.isolamento ?? '60' }), f = faces(c), n = c.length - 1
   const k = c.findIndex(([m]) => ['tijolo', 'bloco-leve', BETAO, 'la-mineral', 'pir', MADEIRA].includes(m!) || (e.parede === 'painel' && m === 'cortica'))
-  return { c, f, n, k, W: largura(c), x1: f[k][0], x2: e.parede === 'dupla' ? f[n - 1][1] : f[k][1], i: Number(e.isolamento ?? 60) }
+  return { c, f, n, k, W: largura(c), x1: f[k][0], x2: e.parede === 'dupla' || e.bloco === 'isolado' ? f[n - 1][1] : f[k][1], i: Number(e.isolamento ?? 60) }
 }
 export type Fachada = ReturnType<typeof fachada>
 /** Camadas da fachada, cada uma entre as suas alturas; as que têm as mesmas ficam no mesmo elemento. */
@@ -151,7 +151,7 @@ const intermedio: TipoLigacao = {
     switch (e.parede) {
       case 'painel': return [p, ['painel', ['madeira', 'cortica', 'lamelada', 'poliuretano']]]
       case 'aco': return [p]
-      case 'termico': return [p, viga, ['capoto', ['sem', 'com']], ...(e.capoto === 'com' ? [ISOLAMENTO] : [])]
+      case 'termico': return [p, viga, BLOCO, ['capoto', ['sem', 'com']], ...(e.capoto === 'com' ? [ISOLAMENTO] : [])]
       case 'interior': return [p, viga, teto, ISOLAMENTO]
       case 'dupla': return [p, viga, ['topo', e.viga === 'com' ? ['fora', 'dentro', 'sem'] : ['sem', 'fora']], teto, ISOLAMENTO_CAIXA]
       default: return [p, viga, ['topo', ['continuo', 'sem']], teto, ISOLAMENTO_FORA]
@@ -162,7 +162,7 @@ const intermedio: TipoLigacao = {
     switch (e.parede) {
       case 'painel': return e.painel === 'poliuretano' ? 582 : 608
       case 'aco': return 582
-      case 'termico': return e.viga === 'com' ? (e.capoto === 'com' ? 537 : 484) : e.capoto === 'com' ? 535 : 480
+      case 'termico': return e.capoto === 'com' ? (e.bloco === 'isolado' ? (e.viga === 'com' ? 537 : 535) : null) : e.viga === 'com' ? 484 : 480
       case 'interior': return [104, 115, 109, 113][n]
       case 'dupla': return e.viga === 'com' ? (e.topo === 'fora' ? [125, 129] : e.topo === 'dentro' ? [124, 128] : [null, null])[n - 2] : (e.topo === 'fora' ? [123, 127] : [122, 126])[n]
       default: return e.topo === 'sem' ? null : [107, 117, 111, 118][n]
@@ -238,7 +238,7 @@ const sobreNaoUtil: TipoLigacao = {
     const p: Eixo = ['parede', ['exterior', 'interior', 'dupla', 'termico', 'aco']], laje_: Eixo = ['pavimento', ['fora', 'dentro']]
     switch (e.parede) {
       case 'aco': return [p]
-      case 'termico': return [p, ['pavimento', ['fora', 'dentro', 'sem']], ['capoto', ['sem', 'com']], ...(e.pavimento === 'sem' && e.capoto === 'sem' ? [] : [ISOLAMENTO])]
+      case 'termico': return [p, ['pavimento', ['fora', 'dentro', 'sem']], BLOCO, ['capoto', ['sem', 'com']], ...(e.pavimento === 'sem' && e.capoto === 'sem' ? [] : [ISOLAMENTO])]
       case 'interior': return [p, ['pavimento', ['dentro', 'fora']], ISOLAMENTO]
       case 'dupla': return [p, laje_, ['baixo', ['betao', 'forra']], ISOLAMENTO_CAIXA]
       default: return [p, ['descida', ['continuo', 'para']], e.descida === 'para' ? laje_ : ['pavimento', ['fora', 'dentro', 'dobra']], ISOLAMENTO_FORA]
@@ -248,7 +248,7 @@ const sobreNaoUtil: TipoLigacao = {
     const q = (o: Record<string, number>) => o[e.pavimento!] ?? null
     switch (e.parede) {
       case 'aco': return 586
-      case 'termico': return q(e.capoto === 'com' ? { fora: 539, dentro: 541, sem: 543 } : { fora: 489, dentro: 491, sem: 529 })
+      case 'termico': return e.capoto === 'com' && e.bloco !== 'isolado' ? null : q(e.capoto === 'com' ? { fora: 539, dentro: 541, sem: 543 } : { fora: 489, dentro: 491, sem: 529 })
       case 'interior': return q({ fora: 141, dentro: 139 })
       case 'dupla': return q({ fora: 157, dentro: 154 })
       default: return q(e.descida === 'para' ? { fora: 146, dentro: 144 } : { fora: 151, dentro: 149 })

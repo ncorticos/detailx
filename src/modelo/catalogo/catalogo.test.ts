@@ -102,8 +102,8 @@ describe.each(ligacoes.map((l) => [l.id, l] as const))('ligação %s', (_, l) =>
   it('nas coberturas também, sem contar os 4 mm da membrana', () => {
     if (l.grupo !== 'coberturas') return
     const r: string[] = []
-    // Os painéis e a estrutura inclinada não entram: a madeira conduz pouco e as peças não são retângulos
-    for (const { e, n, d } of todos) if (!['painel', 'termico'].includes(e.parede!) && !(l.id === 'cobertura' && e.parede === 'aco') && !caminho(d, [...ISOLANTES, 'membrana-betuminosa'], true) !== l.explicar(e).bom) r.push(n)
+    // Os painéis e o aço leve não entram: a madeira conduz pouco, e os perfis e as peças inclinadas não são retângulos
+    for (const { e, n, d } of todos) if (!['painel', 'termico'].includes(e.parede!) && !(l.grupo === 'coberturas' && e.parede === 'aco') && !caminho(d, [...ISOLANTES, 'membrana-betuminosa'], true) !== l.explicar(e).bom) r.push(n)
     expect(r).toEqual([])
   })
   it('guarda-se e abre igual', () => { for (const { d } of todos.slice(0, 8)) { const projeto = projetoDe(d); expect(lerProjeto(escreverProjeto(projeto))).toEqual({ projeto }) } })
@@ -133,6 +133,12 @@ describe('usar e trocar uma situação', () => {
     s().alterarDesenho({ ...s().doc, objetos: s().doc.objetos.slice(1) }); s().trocarSituacao(antes.escolha); expect(s().aviso).toBe(t.catalogo.refeito)
     s().anular(); expect(lerSituacao(s().doc, t)!.escolha.pilar).toBe('face')
     s().alterarLayer('cotas', { bloqueado: true }); const d = s().doc; s().trocarSituacao(antes.escolha); expect(s().doc).toBe(d); expect(s().aviso).toBe(t.selecao.modelo.bloqueado)
+  })
+  it('um ficheiro anterior às escolhas novas abre com o desenho que tinha', () => {
+    for (const [id, e, falta] of [['cunhal', { parede: 'termico', pilar: 'face' }, ['bloco', 'pilar']], ['vao', {}, ['sitio']], ['cobertura', { parede: 'painel', revestimento: 'chapa' }, ['revestimento']], ['cobertura', { parede: 'aco' }, ['desvao']], ['coberturaPlatibanda', { parede: 'aco' }, ['platibanda']], ['intermedio', { parede: 'termico' }, ['bloco']], ['caixaEstore', { parede: 'termico', bloco: 'simples' }, ['bloco']]] as [string, Escolha, string[]][]) {
+      const projeto = projetoDe(criar(id, e)), antigo = JSON.parse(escreverProjeto(projeto), (k, v) => (k === 'escolha' ? Object.fromEntries(Object.entries(v).filter(([x]) => !falta.includes(x))) : v))
+      expect(lerProjeto(JSON.stringify(antigo)), id).toEqual({ projeto })
+    }
   })
   it('entra no relatório de pontes térmicas, e um ficheiro com uma escolha inventada não abre', () => {
     const p = projetoDe(criar('naoUtil')); expect(contaPsi(p.detalhes[0])).toBe(true)

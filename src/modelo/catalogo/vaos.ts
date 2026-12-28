@@ -36,15 +36,36 @@ function juntar(nome: NomeLigacao, escala: Escala, pecas: Objeto[], camadas: Ret
 }
 const retangulo = (x1: number, y1: number, x2: number, y2: number): Ponto[] => [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]
 
-// Caixilho no peitoril. A ficha do Itecons serve também para a padieira e a ombreira
+// Caixilho no peitoril, em corte, ou na ombreira, em planta. A ficha do Itecons serve também para a padieira
+
+/** Ombreira em planta: o vão fica para cima e y = 0 é o fim da alvenaria. */
+function desenharOmbreira(e: Escolha, t: Textos): ReturnType<TipoLigacao['desenhar']> {
+  const a = fachada(e), { c, f, k, n, W, x1, x2 } = a, painel = e.parede === 'painel', aco = e.parede === 'aco', dupla = e.parede === 'dupla', dentro = e.parede === 'interior', toca = e.caixilho === 'contacto', base = -260
+  const Y = painel ? 45 : aco ? 12 : 15, xf = painel ? Math.round((W - ARO) / 2) : aco ? f[2][0] : dupla ? f[3][0] - 10 : x1 + (dentro ? 40 : 30), q = xf + ARO, cx = caixilho(painel ? 'madeira' : aco ? 'pvc' : 'aluminio', xf, Y, 1, painel ? 230 : 285), fino = c[0][1], alto = painel ? 215 : 270
+  // Até onde sobe cada camada, e o que forra a ombreira por fora, por baixo do aro e por dentro
+  let sobe: (j: number) => number, forro: Objeto[], fora: number
+  if (painel) { sobe = () => 0; forro = [ret(MADEIRA, 0, 0, W, Y)]; fora = Y }
+  else if (aco) { fora = 48; sobe = (j) => [48, 40, 0, -2, 25][j]; forro = [ret('reboco-armado', f[1][0], 40, xf, 48), ret('aco', f[3][0], -2, f[3][1], 0), ret('osb', f[2][0], 0, f[n][0], 12), ret('gesso-cartonado', q, 12, f[n][0], 25)] }
+  else if (dupla) { fora = 15; sobe = (j) => (j === 0 || j === n || (toca && j === 3) ? 15 : 0); forro = toca ? [ret('argamassa', x1, 0, f[3][0], 15), ret('argamassa', f[3][1], 0, x2, 15)] : [ret('argamassa', x1, 0, x2, 15)] }
+  else if (dentro) { const s = toca ? 30 : 0; fora = 15; sobe = (j) => (j === 0 ? 15 : j === n ? s + 13 : j === n - 1 ? s : 0); forro = [ret('reboco', x1, 0, xf, 15), ret(toca ? 'xps' : 'argamassa', xf, 0, q, 15), ...(toca ? [ret('xps', q, 0, f[n - 1][0], s)] : []), ret('gesso-cartonado', q, s, f[n][0], s + 13)] }
+  else { const s = toca ? 35 : 0; fora = s + fino; sobe = (j) => (j === 0 ? fora : j < k ? s : j === n ? 15 : 0); forro = [...(toca ? [ret('xps', x1, 0, xf, s)] : []), ret('reboco-armado', f[1][0], s, xf, fora), ret(toca ? 'xps' : 'argamassa', xf, 0, q, 15), ret('reboco', q, 0, f[n][0], 15)] }
+  const L = -135, R = W + 130, junta = fora < Y ? Y - 7 : fora, desenho = juntar('vao', 5, [
+    ...muro('Fachada', a, () => base, sobe), ...forro, ...cx.pecas, ret('silicone', xf - 6, junta, xf, junta + 6), rotura([0, base], [W, base]), ...cotasFachada(c, base, -1), texto(t.modelos.textos.exterior, painel ? -240 : -190, alto), texto(t.modelos.textos.interior, Math.max(W + 30, cx.vidro[0] + 130), alto),
+  ], c, -50, [
+    ...cx.pontos.slice().reverse().map(([m, x, y], i): Etiqueta => [m, x, y, L, Y + 175 - i * 42]), ['silicone', xf - 3, junta + 3, L, Y + 45], ['vidro', cx.vidro[0], cx.vidro[1], cx.vidro[0] + 110, cx.vidro[1]],
+    ...(painel ? [[MADEIRA, W - 25, 22, R, 22] as Etiqueta] : aco ? [['aco', f[3][0] + 100, -1, R, 0] as Etiqueta] : []), ...(!painel && !aco && (dupla || !toca) ? [['argamassa', dupla ? x2 - 20 : xf + 60, 7.5, R, 7.5] as Etiqueta] : []), ...(toca && !dentro && !dupla && !aco && !painel ? [['xps', xf + 55, 7.5, R, 7.5] as Etiqueta] : []),
+  ], t)
+  const { bom } = vao.explicar(e)
+  return { desenho, marca: { zona: retangulo(-14, -20, W + 14, Y + 62), setas: bom ? [[[W + 85, -20], [-75, Y + 25]]] : [[[W + 85, -25], [q - 10, 6]], [[xf + 10, 6], [-90, 6]]], corrente: -200, largura: W } }
+}
 
 const vao: TipoLigacao = {
   id: 'vao', grupo: 'vaos', pagina: 15, situacoes: 8,
   eixos: (e) => {
-    const p: Eixo = ['parede', ['exterior', 'interior', 'dupla', 'painel', 'aco']]
-    if (e.parede === 'aco') return [p]
-    if (e.parede === 'painel') return [p, ['painel', ['madeira', 'cortica', 'lamelada']]]
-    return [p, ['caixilho', ['afastado', 'contacto']], isolamentoDe(e)]
+    const p: Eixo = ['parede', ['exterior', 'interior', 'dupla', 'painel', 'aco']], s: Eixo = ['sitio', ['peitoril', 'ombreira']]
+    if (e.parede === 'aco') return [p, s]
+    if (e.parede === 'painel') return [p, ['painel', ['madeira', 'cortica', 'lamelada']], s]
+    return [p, s, ['caixilho', ['afastado', 'contacto']], isolamentoDe(e)]
   },
   ficha: (e) => {
     const n = e.caixilho === 'contacto' ? 1 : 0
@@ -57,6 +78,7 @@ const vao: TipoLigacao = {
     }
   },
   desenhar: (e, t) => {
+    if (e.sitio === 'ombreira') return desenharOmbreira(e, t)
     const a = fachada(e), { c, f, k, n, W, x1, x2 } = a, painel = e.parede === 'painel', aco = e.parede === 'aco', leve = painel || aco, base = -260, toca = e.caixilho === 'contacto', dentro = e.parede === 'interior', dupla = e.parede === 'dupla'
     // Altura do aro e do peitoril interior, e onde começa o caixilho
     const Y = leve ? 45 : 70, B = 45, xf = painel ? Math.round((W - ARO) / 2) : aco ? f[1][0] + 20 : dupla ? f[3][0] - 10 : x1 + (dentro ? 40 : 30), q = xf + ARO, ate = dentro ? x2 : f[n][0]
@@ -97,9 +119,9 @@ const caixaEstore: TipoLigacao = {
   id: 'caixaEstore', grupo: 'vaos', pagina: 17, situacoes: 6,
   eixos: (e) => {
     const p: Eixo = ['parede', ['exterior', 'interior', 'termico', 'aco']]
-    return e.parede === 'termico' || e.parede === 'aco' ? [p] : [p, ['estore', ['lado', 'volta']], isolamentoDe(e)]
+    return e.parede === 'termico' ? [p, ['bloco', ['isolado', 'simples']]] : e.parede === 'aco' ? [p] : [p, ['estore', ['lado', 'volta']], isolamentoDe(e)]
   },
-  ficha: (e) => (e.parede === 'termico' ? 533 : e.parede === 'aco' ? 590 : e.parede === 'interior' ? (e.estore === 'volta' ? 428 : 426) : e.estore === 'volta' ? 470 : 468),
+  ficha: (e) => (e.parede === 'termico' ? (e.bloco === 'isolado' ? 533 : null) : e.parede === 'aco' ? 590 : e.parede === 'interior' ? (e.estore === 'volta' ? 428 : 426) : e.estore === 'volta' ? 470 : 468),
   desenhar: (e, t) => {
     const a = fachada(e), { c, f, k, n, W, x1, x2 } = a, topo = 400, H = -270, fora = e.parede === 'exterior', dentro = e.parede === 'interior', aco = e.parede === 'aco', volta = e.estore === 'volta', FORRO = 60
     // Casca da caixa: material, espessura, faces e topo

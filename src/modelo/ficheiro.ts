@@ -1,7 +1,7 @@
 // Ficheiro do projeto: JSON aberto, com formato e versão. Ao abrir, tudo é validado e só entram campos conhecidos.
 import { lerMateriais } from './biblioteca'
 import { escreverFundo, lerFundo } from './fundo'
-import { acertar, ligacaoDe, type Escolha } from './catalogo'
+import { ANTES, acertar, ligacaoDe, type Escolha, type NomeEixo } from './catalogo'
 import type { Arte } from './materiais'
 import { modelos, type Medidas, type Trocas } from './modelos'
 import { projetoDe } from './projeto'
@@ -79,9 +79,9 @@ function lerModelo(v: unknown, onde: string): DeModelo {
 
 function lerLigacao(v: unknown, onde: string): DeLigacao {
   const d = objeto(v, onde), l = ligacaoDe(texto(d.id, `${onde}.id`)) ?? falhar(`${onde}.id`), de = objeto(d.escolha, `${onde}.escolha`)
-  const escolha = acertar(l, de as Escolha)
-  // Só entram combinações que existem
-  for (const [k, x] of Object.entries(escolha)) if (de[k] !== x) falhar(`${onde}.escolha.${k}`)
+  // Só entram combinações que existem. Um ficheiro antigo pode não ter as escolhas que vieram depois
+  const antes = Object.fromEntries(Object.entries(ANTES).filter(([k]) => !(k in de))), escolha = acertar(l, { ...antes, ...de } as Escolha)
+  for (const [k, x] of Object.entries(escolha)) if ((de[k] ?? ANTES[k as NomeEixo]) !== x) falhar(`${onde}.escolha.${k}`)
   const pecas = lista(d.pecas, `${onde}.pecas`).map((x, i) => id(x, `${onde}.pecas[${i}]`))
   semRepetir(pecas, `${onde}.pecas`)
   return { id: l.id, escolha, pecas }

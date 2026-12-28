@@ -8,7 +8,9 @@ import type { Eixo, Escolha, MarcaSituacao, TipoLigacao } from '.'
 /** Camada da fachada, de fora para dentro; null é a caixa de ar. */
 export type Camada = [materialId: string | null, espessura: number]
 export const ESQ = -110, BETAO = 'betao-armado', MADEIRA = 'madeira-lamelada'
-const espessuraAlvenaria = (m: string) => (m === 'tijolo' ? 150 : 200)
+const espessuraAlvenaria = (m: string) => (m === 'tijolo' ? 150 : m === MADEIRA ? 100 : 200)
+/** Bloco térmico simples ou com isolamento incorporado, sem os rebocos. */
+const bloco = (e: Escolha): Camada[] => (e.bloco === 'isolado' ? [['bloco-leve', 90], ['eps', 60], ['bloco-leve', 100]] : [['bloco-leve', 250]])
 
 export function camadasDe(e: Escolha): Camada[] {
   const i = Number(e.isolamento), m = e.alvenaria ?? 'tijolo', alvenaria: Camada = [m, espessuraAlvenaria(m)]
@@ -16,7 +18,7 @@ export function camadasDe(e: Escolha): Camada[] {
     case 'exterior': return [['reboco-armado', 8], ['cortica', i], alvenaria, ['reboco', 15]]
     case 'interior': return [['reboco', 15], alvenaria, ['xps', i], ['gesso-cartonado', 13]]
     case 'dupla': return [['reboco', 15], ['tijolo', 150], ...(e.caixa === 'cheia' ? [] : [[null, e.caixa === 'vazia' ? 50 : 30] as Camada]), ...(e.caixa === 'vazia' ? [] : [['xps', i] as Camada]), ['tijolo', 110], ['reboco', 15]]
-    case 'termico': return e.capoto === 'com' ? [['reboco-armado', 8], ['cortica', i], ['bloco-leve', 250], ['reboco', 15]] : [['reboco', 15], ['bloco-leve', 250], ['reboco', 15]]
+    case 'termico': return e.capoto === 'com' ? [['reboco-armado', 8], ['cortica', i], ...bloco(e), ['reboco', 15]] : [['reboco', 15], ...bloco(e), ['reboco', 15]]
     case 'betao': return [['reboco', 15], [BETAO, 200], ['reboco', 15]]
     case 'canhamo': return [['reboco', 15], ['bloco-canhamo', 250], ['reboco', 15]]
     case 'aco': return [['reboco-armado', 8], ['eps', 60], ['osb', 12], ['la-mineral', 140], ['gesso-cartonado', 13]]
@@ -55,6 +57,8 @@ export function cotasFachada(c: Camada[], topo: number, sentido: 1 | -1 = 1): Ob
   return f.slice(i).reverse().flatMap(([a, b], k) => cotasH(topo + sentido * (60 + (k && b - a < 38 ? 45 * ++nivel : 0)), topo, [a, b]))
 }
 
+export const BLOCO: Eixo = ['bloco', ['simples', 'isolado']]
+
 // Cunhal
 
 function eixosCunhal(e: Escolha): Eixo[] {
@@ -63,8 +67,9 @@ function eixosCunhal(e: Escolha): Eixo[] {
     case 'dupla': return [parede, ['caixa', ['parcial', 'cheia', 'vazia']],
       ['pilar', e.caixa === 'vazia' ? ['face'] : e.caixa === 'cheia' ? ['face', 'continuo', 'fora', 'sem'] : ['face', 'faixa', 'dentro', 'continuo']], ...(e.caixa === 'vazia' ? [] : [['isolamento', ['30', '40', '50', '60'], '40'] as Eixo])]
     case 'painel': return [parede, ['painel', ['madeira', 'cortica', 'lamelada', 'poliuretano']]]
-    case 'termico': case 'canhamo': case 'aco': return [parede]
-    default: return [parede, ['pilar', e.parede === 'interior' ? ['com', 'sem'] : ['com', 'sem', 'face']], ['alvenaria', ['tijolo', 'bloco-leve', 'bloco-betao', ...(e.pilar === 'sem' ? [BETAO] : [])]], ['isolamento', ['40', '60', '80', '100'], e.parede === 'interior' ? '60' : '80']]
+    case 'termico': return [parede, BLOCO, ...(e.bloco === 'isolado' ? [] : [['pilar', ['faixa', 'face']] as Eixo])]
+    case 'canhamo': case 'aco': return [parede]
+    default: return [parede, ['pilar', e.parede === 'interior' ? ['com', 'sem'] : ['com', 'sem', 'face']], ['alvenaria', ['tijolo', 'bloco-leve', 'bloco-betao', ...(e.pilar === 'sem' ? [BETAO, MADEIRA] : [])]], ['isolamento', ['40', '60', '80', '100'], e.parede === 'interior' ? '60' : '80']]
   }
 }
 function fichaCunhal(e: Escolha): number | null {
@@ -72,7 +77,7 @@ function fichaCunhal(e: Escolha): number | null {
     case 'exterior': return e.pilar === 'sem' ? 30 : e.pilar === 'com' && e.alvenaria !== 'bloco-leve' ? 35 : null
     case 'interior': return e.pilar === 'sem' ? 26 : 33
     case 'dupla': return e.caixa === 'vazia' ? 38 : e.caixa === 'cheia' ? { face: 43, continuo: 55, fora: 461, sem: 42 }[e.pilar!]! : { face: 45, faixa: 48, dentro: 50, continuo: 53 }[e.pilar!]!
-    case 'termico': return 476
+    case 'termico': return e.pilar === 'face' ? null : 476
     case 'canhamo': return 631
     case 'aco': return 574
     default: return 576
@@ -96,6 +101,16 @@ function cantoDe(e: Escolha, c: Camada[]): { K: number; pecas: Quadro[]; poste?:
     return { K, pecas: todas([0, 1, 2, 4], L), la: [a, b], soltas: [C((u, v) => [v - b + a, u - a + b]), C((u, v) => [u, v - b + a])] }
   }
   if (e.parede === 'painel') { const k = c.findIndex(([m]) => m === 'la-mineral' || m === 'cortica' || m === 'pir'); return { K, pecas: [...todas(c.map((_, j) => j).filter((j) => j !== k), L), ...(e.painel === 'madeira' ? [] : braco(k, f[k][1]))], poste: [MADEIRA, ...f[k]], ...(e.painel === 'madeira' ? { la: [f[k][1], f[k][1]] as [number, number] } : {}) } }
+  if (e.bloco === 'isolado') {
+    // O pilar fica do lado de fora, atrás de uma forra de bloco, e o isolamento do bloco passa por dentro dele
+    const [m, iso] = [c[1][0]!, c[2][0]!], b1 = f[1][1], b2 = f[2][1], dentro = f[3][1], p1 = 45, p2 = dentro - 40, q = (x: string, x1: number, y1: number, x2: number, y2: number): Quadro[] => { const r: Quadro = [x, x1, y1, x2, y2]; return [r, esp(r)] }
+    return { K, pecas: [...L(0), ...L(n), [m, 15, 15, p1, p2], [m, p1, 15, p2, p1], ...q(m, 15, p2, b1, K), [iso, b1, p2, dentro, dentro], [iso, p2, b1, dentro, p2], ...q(iso, b1, dentro, b2, K), ...q(m, b2, dentro, dentro, K)], poste: [BETAO, p1, p2] }
+  }
+  if (e.parede === 'termico' && e.pilar === 'faixa') {
+    // O isolamento do pilar fica atrás de uma forra de bloco
+    const [a, b] = f[1], m = c[1][0]!, r = a + 30, s = r + 40
+    return { K, pecas: [...L(0), ...L(n), ...braco(1, b), [m, a, a, r, b], [m, r, a, b, r], ['xps', r, r, s, b], ['xps', s, r, b, s]], poste: [BETAO, s, b] }
+  }
   if (e.parede === 'termico' || e.parede === 'canhamo') return { K, pecas: [...L(0), ...braco(1, f[1][1]), ...L(2)], poste: [e.parede === 'termico' ? BETAO : MADEIRA, ...f[1]] }
   if (e.pilar === 'sem') return { K, pecas: todas(c.map((_, k) => k), L) }
   if (e.parede !== 'dupla') {
@@ -131,6 +146,7 @@ function desenharCunhal(e: Escolha, t: Textos): ReturnType<TipoLigacao['desenhar
     texto(t.modelos.textos.exterior, -330, 40), texto(t.modelos.textos.interior, W + 250, W + 230),
     ...etiquetas(c, fim - 25, vistos),
     ...(poste && !vistos.has(poste[0]) ? [etiqueta(poste[1] + 25, poste[2] - 25, ESQ, poste[2] - 25)] : []),
+    ...(e.parede === 'termico' && e.pilar === 'faixa' ? [etiqueta(65, 160, ESQ, 160)] : []),
     ...(soltas.length ? [etiqueta(150, W - 12.25, ESQ, W - 12.25)] : []),
   ])
   return { desenho, marca: { zona: [[-14, -14], [K + 14, -14], [K + 14, W + 14], ...(K > W ? [[W + 14, W + 14], [W + 14, K + 14]] as [number, number][] : []), [-14, K + 14]], setas: [[[W + 210, W + 210], [-85, -85]]], corrente: 780, largura: W } }
@@ -138,7 +154,7 @@ function desenharCunhal(e: Escolha, t: Textos): ReturnType<TipoLigacao['desenhar
 const cunhal: TipoLigacao = {
   id: 'cunhal', grupo: 'paredes', pagina: 5, situacoes: 17, eixos: eixosCunhal, ficha: fichaCunhal, desenhar: desenharCunhal,
   explicar: (e) => {
-    if (e.parede === 'termico') return { chave: 'pilarTermico', bom: false }
+    if (e.parede === 'termico') return e.bloco === 'isolado' ? { chave: 'pilarPorDentro', bom: true } : e.pilar === 'faixa' ? { chave: 'pilarForrado', bom: true } : { chave: 'pilarTermico', bom: false }
     if (e.parede === 'canhamo') return { chave: 'pilarMadeira', bom: true }
     if (e.parede === 'painel') return { chave: e.painel === 'lamelada' ? 'cunhalLamelada' : 'cunhalPainel', bom: true }
     if (e.parede === 'aco') return { chave: 'cunhalAco', bom: true }
@@ -146,7 +162,7 @@ const cunhal: TipoLigacao = {
     if (e.pilar === 'faixa') return { chave: 'pilarFaixa', bom: false }
     return e.pilar === 'sem' ? { chave: 'cunhalSemPilar', bom: true } : { chave: e.parede === 'interior' || e.pilar === 'dentro' || e.pilar === 'fora' ? 'pilarPorDentro' : 'pilarContinuo', bom: true }
   },
-  par: (e) => (e.parede === 'exterior' ? [{ ...e, pilar: 'face' }, { ...e, pilar: 'com' }] : e.parede === 'dupla' && e.caixa !== 'vazia' ? [{ ...e, pilar: e.pilar === 'faixa' ? 'faixa' : 'face' }, { ...e, pilar: ['dentro', 'fora'].includes(e.pilar!) ? e.pilar : 'continuo' }] : null),
+  par: (e) => (e.parede === 'termico' && e.bloco !== 'isolado' ? [{ ...e, pilar: 'face' }, { ...e, pilar: 'faixa' }] : e.parede === 'exterior' ? [{ ...e, pilar: 'face' }, { ...e, pilar: 'com' }] : e.parede === 'dupla' && e.caixa !== 'vazia' ? [{ ...e, pilar: e.pilar === 'faixa' ? 'faixa' : 'face' }, { ...e, pilar: ['dentro', 'fora'].includes(e.pilar!) ? e.pilar : 'continuo' }] : null),
 }
 
 // Fachada com parede divisória

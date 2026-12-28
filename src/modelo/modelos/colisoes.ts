@@ -33,8 +33,10 @@ export function colisoes(d: Documento): string[] {
     if (corta({ ...c, x1: c.x1 + margem, x2: c.x2 - margem, y1: c.y1 + margem, y2: c.y2 - margem }, s) && !d.objetos.some((o) => o.tipo === 'etiqueta' && o.a.x === s[0] && o.a.y === s[1] && Math.abs(o.b.x - (c.x1 + c.x2) / 2) < 1e-6 && Math.abs(o.b.y - (c.y1 + c.y2) / 2) < 1e-6)) r.push(`${c.nome} / linha ${s}`)
   }
   for (const c of textos) for (const q of d.objetos.flatMap(pecasDe)) {
-    const xs = q.poligono.map((v) => v.x), ys = q.poligono.map((v) => v.y)
-    if (tocam(c, { x1: Math.min(...xs), x2: Math.max(...xs), y1: Math.min(...ys), y2: Math.max(...ys), nome: '' })) r.push(`${c.nome} / ${q.materialId}`)
+    const p = q.poligono, meio = { x: (c.x1 + c.x2) / 2, y: (c.y1 + c.y2) / 2 }, lados = p.map((a, i): Segmento => { const b = p[(i + 1) % p.length]; return [a.x, a.y, b.x, b.y] })
+    // Toca se um lado corta o texto ou se o texto está todo por dentro
+    const dentro = lados.filter(([x1, y1, x2, y2]) => y1 > meio.y !== y2 > meio.y && meio.x < x1 + ((meio.y - y1) * (x2 - x1)) / (y2 - y1)).length % 2 === 1
+    if (dentro || lados.some((s) => corta(c, s))) r.push(`${c.nome} / ${q.materialId}`)
   }
   return r
 }

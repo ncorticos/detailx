@@ -62,34 +62,61 @@ function inclinada(camadas: Material[], y: (x: number) => number, m: number, xs:
   const base = (n: number) => (x: number) => y(x) + (faces[n + 1] ?? 0), topo = (n: number) => (x: number) => y(x) + faces[n]
   return { base, topo, meio: (n: number, x: number) => (base(n)(x) + topo(n)(x)) / 2, pecas: camadas.map(([id], n) => { const [a, b] = xs(n); return area(id, [[a, base(n)(a)], [b, base(n)(b)], [b, topo(n)(b)], [a, topo(n)(a)]]) }) }
 }
+/** Telha sobre ripas e contra-ripa. `topo` é a face de cima da estrutura; as alturas são na perpendicular. */
+const TELHADO = 95
+function telhado(topo: (x: number) => number, m: number, B: number, fim: number) {
+  const k = Math.hypot(1, m), p = (x: number, z: number): Ponto => [x, topo(x) + z * k], inicio = B - 40, passo = 340, comprida = 400, sob = (a: number, x: number) => 60 + 20 * (1 - (x - a) / comprida), pecas: Objeto[] = [area('madeira', [p(B, 0), p(fim, 0), p(fim, 30), p(B, 30)])]
+  for (let a = inicio; a < fim; a += passo) {
+    const b = Math.min(a + comprida, fim), r = a + comprida - 20
+    if (r + 40 <= fim) pecas.push(area('madeira', [p(r, 30), p(r + 40, 30), p(r + 40, 60), p(r, 60)]))
+    pecas.push(area('telha', [p(a, sob(a, a)), p(b, sob(a, b)), p(b, sob(a, b) + 15), p(a, sob(a, a) + 15)]))
+  }
+  return { pecas, telha: (x: number) => p(x, sob(inicio + Math.floor((x - inicio) / passo) * passo, x) + 7.5)[1], ripa: (x: number) => p(x, 15)[1], cima: (x: number) => p(x, TELHADO)[1] }
+}
+/** Estrutura leve de aço com o teto isolado e um desvão por cima, debaixo da telha. */
+function desenharDesvao(e: Escolha, t: Textos) {
+  const a = fachada(e), { c, f, k: kr, W, x1 } = a, fim = W + 620, m = 0.3, B = -300, y = (x: number) => 60 + m * (x - x1), cob = inclinada([['eps', 60], ['osb', 12]], y, m, () => [B, fim]), telhas = telhado(cob.topo(0), m, B, fim)
+  const vistos = new Set<string>(), daParede = etiquetas(c, -480, vistos), T = telhas.cima(fim) + 60, X = (n: number) => W + 340 + n * 75
+  const desenho = montar(t.catalogo.lista.cobertura.nome, 10, [
+    ...c.slice(0, kr).map(([id], j) => area(id!, [[f[j][0], BASE], [f[j][1], BASE], [f[j][1], y(f[j][1])], [f[j][0], y(f[j][0])]])), ...muro('Fachada', a, () => BASE, (j) => (j < kr ? BASE : -h)),
+    laje('Teto', x1, fim, 0, [['la-mineral', h]]), perfil(x1, h), laje('Forro do desvão', x1, fim, 22, [['osb', 22]]), laje('Teto', W, fim, -h, [['gesso-cartonado', 13]]),
+    ...cob.pecas, ...telhas.pecas, area('madeira', [[B - 20, y(B - 20)], [B, y(B)], [B, cob.topo(0)(B)], [B - 20, cob.topo(0)(B - 20)]]),
+    rotura([0, BASE], [W, BASE]), rotura([fim, -h - 13], [fim, telhas.cima(fim) - 15]), ...cotasFachada(c, BASE, -1), ...cotasV(fim + 75, fim, [-h, 0]),
+    texto(t.modelos.textos.exterior, -400, -560), texto(t.modelos.textos.exterior, W + 20, T), texto(t.modelos.textos.naoUtil, W + 330, 70), texto(t.modelos.textos.interior, W + 330, -560),
+    ...daParede, etiqueta(x1 + 0.75, -140, ESQ, -140), etiqueta(X(0), telhas.telha(X(0)), X(0), T + 20), etiqueta(X(1), telhas.ripa(X(1)), X(1), T + 20),
+  ])
+  return { desenho, marca: { zona: zonaDe(W, -h - 27, telhas.cima(W) + 10), setas: [[[W + 200, -h - 200], [-190, -30]]] as Seta[], corrente: -640, largura: W } }
+}
 /** Cobertura inclinada de painéis de madeira, com beirado, ou de estrutura leve de aço, sem beirado. */
 function desenharInclinada(e: Escolha, t: Textos) {
-  const a = fachada(e), { c, f, W } = a, fim = W + 620, m = 0.2, aco = e.parede === 'aco', y = (x: number) => -h + m * (x - W), B = -280
-  const camadas: Material[] = aco ? [['membrana-betuminosa', 4], ['eps', 60], ['osb', 12], ['la-mineral', 140], ['gesso-cartonado', 13]]
+  const a = fachada(e), { c, f, W } = a, fim = W + 620, m = 0.2, aco = e.parede === 'aco', y = (x: number) => -h + m * (x - W), B = -280, telha = e.revestimento === 'telha'
+  const comChapa: Material[] = aco ? [['membrana-betuminosa', 4], ['eps', 60], ['osb', 12], ['la-mineral', 140], ['gesso-cartonado', 13]]
     : e.painel === 'cortica' ? [['zinco', 3], ['madeira', 22], ['cortica', 160], ['madeira', 40]] : e.painel === 'lamelada' ? [['zinco', 3], ['osb', 12], ['la-mineral', 160], [MADEIRA, 100]] : [['zinco', 3], ['osb', 12], ['la-mineral', 200], ['osb', 12], ['madeira', 20]]
+  const camadas = telha ? comChapa.slice(1) : comChapa, debaixo = telha ? 0 : 1
   // No aço leve, cada camada da parede encontra a mesma camada da cobertura
   const cob = inclinada(camadas, y, m, (n) => [aco ? (n === 0 ? 0 : n === 4 ? W : f[n][0]) : B, fim]), chapa = 2
   const ate = (j: number) => (aco ? cob.base(j === 0 ? 0 : j) : y), q = (j: number) => (x: number) => ate(j)(x) - (aco && j === 3 ? chapa : 0)
   const pecas = [
     ...c.map(([id], j) => area(id!, [[f[j][0], BASE], [f[j][1], BASE], [f[j][1], q(j)(f[j][1])], [f[j][0], q(j)(f[j][0])]])), ...cob.pecas,
-    ...(aco ? [area('aco', [[f[3][0], q(3)(f[3][0])], [f[3][1], q(3)(f[3][1])], [f[3][1], ate(3)(f[3][1])], [f[3][0], ate(3)(f[3][0])]])] : [area(e.painel === 'lamelada' ? MADEIRA : 'madeira', [[B - 20, y(B - 20)], [B, y(B)], [B, cob.topo(1)(B)], [B - 20, cob.topo(1)(B - 20)]])]),
-  ]
-  const vistos = new Set<string>(), novo = (id: string) => !vistos.has(id) && !!vistos.add(id), T = cob.topo(0)(fim) + 60
-  const daParede = etiquetas(c, -480, vistos), novas = camadas.map(([id], n): [string, number] => [id, n]).filter(([id]) => novo(id))
+    ...(aco ? [area('aco', [[f[3][0], q(3)(f[3][0])], [f[3][1], q(3)(f[3][1])], [f[3][1], ate(3)(f[3][1])], [f[3][0], ate(3)(f[3][0])]])] : [area(e.painel === 'lamelada' ? MADEIRA : 'madeira', [[B - 20, y(B - 20)], [B, y(B)], [B, cob.topo(debaixo)(B)], [B - 20, cob.topo(debaixo)(B - 20)]])]),
+  ], telhas = telha ? telhado(cob.topo(0), m, B, fim) : null, cume = telhas?.cima ?? cob.topo(0)
+  pecas.push(...(telhas?.pecas ?? []))
+  const vistos = new Set<string>(), novo = (id: string) => !vistos.has(id) && !!vistos.add(id), T = cume(fim) + 60, X = (n: number) => W + 340 + n * 75
+  const daParede = etiquetas(c, -480, vistos), novas = [...camadas.map(([id], n): [string, (x: number) => number] => [id, (x) => cob.meio(n, x)]), ...(telhas ? [['telha', telhas.telha], ['madeira', telhas.ripa]] as [string, (x: number) => number][] : [])].filter(([id]) => novo(id))
   const desenho = montar(t.catalogo.lista.cobertura.nome, 10, [
-    ...pecas, rotura([0, BASE], [W, BASE]), rotura([fim, y(fim)], [fim, cob.topo(0)(fim)]), ...cotasFachada(c, BASE, -1),
+    ...pecas, rotura([0, BASE], [W, BASE]), rotura([fim, y(fim)], [fim, cume(fim)]), ...cotasFachada(c, BASE, -1),
     texto(t.modelos.textos.exterior, -400, -560), texto(t.modelos.textos.exterior, W + 20, T), texto(t.modelos.textos.interior, W + 330, -560),
-    ...daParede, ...novas.map(([, n], k) => etiqueta(W + 340 + k * 75, cob.meio(n, W + 340 + k * 75), W + 340 + k * 75, T + 20)), ...(aco ? [etiqueta((f[3][0] + f[3][1]) / 2, ate(3)((f[3][0] + f[3][1]) / 2) - 1, ESQ, -400)] : []),
+    ...daParede, ...novas.map(([, em], k) => etiqueta(X(k), em(X(k)), X(k), T + 20)), ...(aco ? [etiqueta((f[3][0] + f[3][1]) / 2, ate(3)((f[3][0] + f[3][1]) / 2) - 1, ESQ, -400)] : []),
   ])
-  return { desenho, marca: { zona: zonaDe(W, y(0) - 50, cob.topo(0)(W) + 20), setas: [[[W + 200, -h - 200], [-130, cob.topo(0)(-130) + 90]]] as Seta[], corrente: -640, largura: W } }
+  return { desenho, marca: { zona: zonaDe(W, y(0) - 50, cume(W) + 20), setas: [[[W + 200, -h - 200], [-130, cume(-130) + 90]]] as Seta[], corrente: -640, largura: W } }
 }
 
 const cobertura: TipoLigacao = {
   id: 'cobertura', grupo: 'coberturas', pagina: 18, situacoes: 19,
   eixos: (e) => {
     const p: Eixo = ['parede', ['exterior', 'interior', 'dupla', 'termico', 'painel', 'aco']]
-    if (e.parede === 'aco') return [p]
-    if (e.parede === 'painel') return [p, ['painel', ['madeira', 'cortica', 'lamelada']]]
+    if (e.parede === 'aco') return [p, ['desvao', ['sem', 'com']]]
+    if (e.parede === 'painel') return [p, ['painel', ['madeira', 'cortica', 'lamelada']], ['revestimento', ['telha', 'chapa']]]
     if (e.parede === 'termico') return [p, COBERTURA(e)]
     return [p, COBERTURA(e), VIGAS, ...(e.parede !== 'dupla' ? [] : e.viga === 'com' ? [['faixa', ['fora', 'dentro']] as Eixo] : e.cobertura === 'fora' ? [['topo', ['sem', 'fora']] as Eixo] : []), isolamentoDe(e)]
   },
@@ -105,6 +132,7 @@ const cobertura: TipoLigacao = {
     }
   },
   desenhar: (e, t) => {
+    if (e.desvao === 'com') return desenharDesvao(e, t)
     if (e.parede === 'painel' || e.parede === 'aco') return desenharInclinada(e, t)
     const a = fachada(e), { f, k, W, x1, i } = a, fim = W + 620, fora = e.cobertura === 'fora', bloco = e.parede === 'termico', com = bloco || e.viga === 'com', cima = porCima(fora), { R } = cima, sob = porBaixo(!fora), x0 = f[0][1]
     const porFora = bloco || (com ? e.faixa === 'fora' : e.topo === 'fora'), ei = bloco ? FAIXA_BLOCO : i, b = porFora ? x1 + ei : x1, sobe = fora ? cima.i : cima.b, escolha = { ...e, viga: com ? 'com' : 'sem' }
@@ -120,7 +148,7 @@ const cobertura: TipoLigacao = {
   explicar: (e) => {
     const fora = e.cobertura === 'fora'
     switch (e.parede) {
-      case 'aco': return { chave: 'cobAco', bom: true }
+      case 'aco': return { chave: e.desvao === 'com' ? 'cobDesvao' : 'cobAco', bom: true }
       case 'painel': return { chave: 'cobMadeira', bom: true }
       case 'termico': return fora ? { chave: 'cobBloco', bom: true } : { chave: 'cobTrocada', bom: false }
       case 'interior': return fora ? { chave: 'cobCorta', bom: false } : { chave: 'cobDentro', bom: true }
@@ -180,7 +208,7 @@ const coberturaPlatibanda: TipoLigacao = {
   id: 'coberturaPlatibanda', grupo: 'coberturas', pagina: 254, situacoes: 18,
   eixos: (e) => {
     const p: Eixo = ['parede', ['exterior', 'interior', 'dupla', 'termico', 'painel', 'aco']], fora = e.cobertura === 'fora'
-    if (e.parede === 'aco') return [p]
+    if (e.parede === 'aco') return [p, ['platibanda', ['volta', 'fora']]]
     if (e.parede === 'painel') return [p, ['painel', ['poliuretano']]]
     if (e.parede === 'termico') return [p, COBERTURA(e)]
     return [p, COBERTURA(e), ...(e.parede === 'interior' || !fora ? [] : [['platibanda', e.parede === 'dupla' ? ['sem', 'fora', 'dentro', 'volta'] : ['fora', 'volta']] as Eixo]), ...(e.parede === 'dupla' ? [] : [VIGAS]), isolamentoDe(e)]
@@ -197,7 +225,7 @@ const coberturaPlatibanda: TipoLigacao = {
   },
   desenhar: (e, t) => {
     const a = fachada(e), { f, k, W, x1, i } = a, fim = W + 620, painel = e.parede === 'painel', aco = e.parede === 'aco', bloco = e.parede === 'termico', leve = painel || aco, fora = leve || e.cobertura === 'fora', com = e.viga === 'com'
-    const modo = aco ? 'volta' : leve ? 'sem' : bloco ? 'fora' : e.parede === 'interior' ? (fora ? 'dentro' : 'sem') : (e.platibanda ?? 'sem'), volta = modo === 'volta', g = volta || modo === 'dentro' ? 60 : 0, iso = aco ? 'eps' : 'xps'
+    const modo = aco ? e.platibanda! : leve ? 'sem' : bloco ? 'fora' : e.parede === 'interior' ? (fora ? 'dentro' : 'sem') : (e.platibanda ?? 'sem'), volta = modo === 'volta', g = volta || modo === 'dentro' ? 60 : 0, iso = aco ? 'eps' : 'xps'
     const faixa = bloco || (e.parede === 'dupla' && (volta || modo === 'fora')), ei = bloco ? FAIXA_BLOCO : i, b = painel ? f[2][1] : faixa ? x1 + ei : x1, x2 = painel ? f[2][1] : a.x2 + (aco ? 12 : 0)
     // Face de dentro da platibanda depois do isolamento, e topo dela
     const xi = x2 + g, H = P + (volta ? g : 0), cima = porCima(fora, aco ? ['osb', 22] : undefined), { R } = cima, sob: Material[] = aco ? [['gesso-cartonado', 13]] : porBaixo(!fora), chao = aco ? 22 : 0
@@ -220,7 +248,7 @@ const coberturaPlatibanda: TipoLigacao = {
   explicar: (e) => {
     const fora = e.cobertura === 'fora'
     switch (e.parede) {
-      case 'aco': return { chave: 'platAco', bom: true }
+      case 'aco': return e.platibanda === 'fora' ? { chave: 'platAcoFora', bom: false } : { chave: 'platAco', bom: true }
       case 'painel': return { chave: 'platPainel', bom: true }
       case 'termico': return { chave: fora ? 'platFora' : 'platTrocada', bom: false }
       case 'interior': return fora ? { chave: 'platCorta', bom: false } : { chave: 'platDentro', bom: true }
@@ -228,7 +256,7 @@ const coberturaPlatibanda: TipoLigacao = {
       default: return !fora ? { chave: 'platTrocada', bom: false } : e.platibanda === 'volta' ? { chave: 'platVolta', bom: true } : { chave: 'platFora', bom: false }
     }
   },
-  par: (e) => (e.parede === 'interior' ? [{ ...e, cobertura: 'fora' }, { ...e, cobertura: 'dentro' }] : e.parede === 'exterior' ? [e.cobertura === 'dentro' ? e : { ...e, platibanda: 'fora' }, { ...e, cobertura: 'fora', platibanda: 'volta' }] : null),
+  par: (e) => (e.parede === 'aco' ? [{ ...e, platibanda: 'fora' }, { ...e, platibanda: 'volta' }] : e.parede === 'interior' ? [{ ...e, cobertura: 'fora' }, { ...e, cobertura: 'dentro' }] : e.parede === 'exterior' ? [e.cobertura === 'dentro' ? e : { ...e, platibanda: 'fora' }, { ...e, cobertura: 'fora', platibanda: 'volta' }] : null),
 }
 
 export const coberturas: TipoLigacao[] = [cobertura, coberturaContinua, coberturaPlatibanda]

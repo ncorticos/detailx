@@ -48,11 +48,13 @@ export function todasEscolhas(l: TipoLigacao): Escolha[] {
   for (let i = 0; i < r.length; i++) for (const [k, o] of l.eixos(r[i])) for (const v of o) { const e = acertar(l, { ...r[i], [k]: v }); if (!r.some((x) => mesmaEscolha(x, e))) r.push(e) }
   return r
 }
-/** As situações que o catálogo do Itecons tem, uma vez cada, com as medidas de partida. */
+/** Escolhas acrescentadas depois da primeira versão, com o valor que os ficheiros antigos desenhavam. */
+export const ANTES: Escolha = { bloco: 'simples', pilar: 'face', sitio: 'peitoril', revestimento: 'chapa', desvao: 'sem', platibanda: 'volta' }
+/** As construções de cada ficha do catálogo do Itecons, com as medidas de partida. */
 export function situacoesDe(l: TipoLigacao): { escolha: Escolha; ficha: number }[] {
   const r = new Map<string, { escolha: Escolha; ficha: number }>()
   for (const escolha of todasEscolhas(l)) {
-    const ficha = l.ficha(escolha), k = `${ficha} ${escolha.parede} ${escolha.painel}`
+    const ficha = l.ficha(escolha), k = JSON.stringify({ ficha, ...escolha, isolamento: undefined })
     if (ficha !== null && !r.has(k)) r.set(k, { ficha, escolha })
   }
   return [...r.values()]
