@@ -7,7 +7,7 @@ const MEMBRANA = 8, DRENO = 20, FILTRO = 3, FAIXA = 300
 
 export function modeloCoberturaAjardinada(v: { terra: number; isolamentoCobertura: number; isolamento: number; platibanda: number; balanco: number }, t: Textos['modelos']) {
   const e = -v.isolamento, f = e - 8, L = 920, LAJE = 200, base = -LAJE - 280, I = 212, M = 60 + MEMBRANA
-  const xps = M + v.isolamentoCobertura, dreno = xps + DRENO, geo = dreno + FILTRO, topo = geo + v.terra
+  const xps = M + v.isolamentoCobertura, dreno = xps + FILTRO + DRENO, geo = dreno + FILTRO, topo = geo + v.terra
   /** Fim da faixa de brita; topo da alvenaria da platibanda e base da pedra. */
   const F = I + FAIXA, H = topo + v.platibanda, P = H + MEMBRANA + 20, x1 = f - v.balanco, x2 = I + v.balanco
   const plantas = [548, 640, 725, 815, 880].flatMap((x, i) => [[-14, 34], [0, 48], [13, 30]].map(([dx, h]) => traco([x, topo], [x + dx / 3, topo + (h + i % 2 * 6) / 2], [x + dx, topo + h + i % 2 * 6])))
@@ -16,7 +16,7 @@ export function modeloCoberturaAjardinada(v: { terra: number; isolamentoCobertur
     parede('Isolamento da platibanda', f, -LAJE, H, [['reboco-armado', 8], ['cortica', v.isolamento]]),
     laje('Laje', 0, L, 0, [['betao-armado', LAJE]]), laje('Teto', 235, L, -LAJE, [['reboco', 15]]),
     ret('tijolo', 0, 0, 150, H),
-    laje('Cobertura', I, L, geo, [['geotextil', FILTRO], ['membrana-drenante', DRENO], ['xps', v.isolamentoCobertura], ['membrana-betuminosa', MEMBRANA], ['betonilha', 60]]),
+    laje('Cobertura', I, L, geo, [['geotextil', FILTRO], ['membrana-drenante', DRENO], ['geotextil', FILTRO], ['xps', v.isolamentoCobertura], ['membrana-betuminosa', MEMBRANA], ['betonilha', 60]]),
     laje('Terra', F + FILTRO, L, topo, [['terra-vegetal', v.terra]]), ret('brita', I, geo, F - 3, topo),
     // Perfil perfurado que segura a terra, com o filtro a subir por dentro
     ret('aluminio', F - 3, geo, F, topo + 15), ret('geotextil', F, geo, F + FILTRO, topo),

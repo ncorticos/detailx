@@ -13,6 +13,8 @@ export const sdMinimo = (sd: number) => decimal(Math.ceil(sd * 10 - 1e-6) / 10, 
 const escreverSd = (sd: number) => (sd === Infinity ? '∞' : sd >= 100 ? decimal(sd, 0) : decimal(sd, 2))
 
 export function relatorioCondensacao(c: Condensacao, t: Textos): Relatorio {
+  // Com muitas camadas, o diagrama encolhe para o relatório caber numa folha
+  const altura = c.camadas.length > 5 ? 62 : ALTURA_GLASER
   const x = t.relatorios, v = x.condensacao, feito = c.estado === 'feito', avisos: string[] = [], numeros = (l: number[]) => enumerar(l.map((i) => String(c.primeira + i + 1)), x.e)
   const nome = (k: CamadaVapor) => k.material?.nome ?? v.caixa
   if (!feito) avisos.push(v.estados[c.estado as Exclude<Condensacao['estado'], 'feito'>])
@@ -39,7 +41,7 @@ export function relatorioCondensacao(c: Condensacao, t: Textos): Relatorio {
   return {
     titulo: v.titulo, resultado: !feito ? v.porFazer : c.risco.length ? v.haRisco : c.riscoNoMaximo ? v.talvez : v.semRisco, nota: c.risco.length ? `${c.risco.length > 1 ? v.nasCamadas : v.naCamada} ${numeros(c.risco)}` : '',
     complemento: clima && feito ? v.condicoes.replace('{local}', clima.nome || v.outroLocal).replace('{t}', decimal(clima.temperatura, 1)).replace('{h}', formatarValor(clima.humidade)).replace('{u}', v.usos[c.uso].toLowerCase()).replace('{fonte}', clima.fonte) : undefined,
-    avisos, ...(feito ? { diagrama: { formas: formasGlaser(c, LARGURA_GLASER, 'real', t), altura: ALTURA_GLASER } } : {}),
+    avisos, ...(feito ? { diagrama: { formas: formasGlaser(c, LARGURA_GLASER, 'real', t, altura), altura } } : {}),
     formula: [v.formulaSd, ...(clima && feito ? [
       v.formulaPressao.replace('{h}', decimal(c.uso / 100, 2)).replace('{s}', Pa(saturacao(INTERIOR))).replace('{p}', Pa(c.pressaoDentro)).replace('{h2}', decimal(clima.humidade / 100, 2)).replace('{s2}', Pa(saturacao(clima.temperatura))).replace('{p2}', Pa(c.pressaoFora)),
       `${v.formulaBolor} ${decimal(c.fator, 2)}. ${v.minimoBolor} ${decimal(c.fatorMinimo, 2)}: ${c.fator >= c.fatorMinimo ? v.cumpre : v.naoCumpre}`] : [])],

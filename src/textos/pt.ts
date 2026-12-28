@@ -217,7 +217,7 @@ export const pt = {
     },
     lista: {
       parede: { nome: 'Parede exterior e laje', nota: 'O isolamento passa à frente do topo da laje, sem interrupção.' },
-      coberturaAjardinada: { nome: 'Cobertura ajardinada e platibanda', nota: 'Uma faixa de brita de 300 mm afasta a terra da platibanda. Entre as duas, um perfil perfurado e o filtro. A membrana, em duas camadas, tem de resistir às raízes. O peso da terra com água é do projeto de estruturas. A espessura da terra depende das plantas. A pendente da cobertura, de pelo menos 2%, não está desenhada.' },
+      coberturaAjardinada: { nome: 'Cobertura ajardinada e platibanda', nota: 'Uma faixa de brita de 300 mm afasta a terra da platibanda. Entre as duas, um perfil perfurado e o filtro. Outro geotêxtil separa a drenagem do XPS. A membrana, em duas camadas, tem de resistir às raízes. O peso da terra com água é do projeto de estruturas. A espessura da terra depende das plantas. A pendente da cobertura, de pelo menos 2%, não está desenhada.' },
       cobertura: { nome: 'Cobertura invertida e platibanda', nota: 'O isolamento sobe pela platibanda. O capeamento tem pingadeira de 10 × 10 mm, a 20 mm da extremidade, nos dois lados. A pendente da cobertura não está desenhada.' },
       caixilho: { nome: 'Caixilharia: peitoril', nota: 'O caixilho encosta ao isolamento da parede. O peitoril tem pingadeira de 10 × 10 mm, a 20 mm da extremidade. O perfil é esquemático.' },
       fundacao: { nome: 'Fundação e pavimento térreo', nota: 'O isolamento da parede desce até à sapata. As medidas da sapata são só de desenho: o cálculo é do projeto de estruturas.' },

@@ -1,3 +1,4 @@
+import { calcularCondensacao } from '../condensacao'
 import { calcularTermica } from '../termica'
 import { describe, expect, it } from 'vitest'
 import { t } from '../../textos'
@@ -59,17 +60,19 @@ describe('regras de construção', () => {
   })
   it('cobertura ajardinada: faixa de brita de 300 mm, membrana contínua e terra só do lado de dentro do perfil', () => {
     for (const terra of [80, 200]) {
-      const d = criar('coberturaAjardinada', { terra }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, geo = 191, topo = geo + terra
+      const d = criar('coberturaAjardinada', { terra }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, geo = 194, topo = geo + terra
       for (let x = 215; x < 505; x += 10) expect(em(x, topo - 5), `${x}`).toBe('brita')
       for (let x = 520; x < 915; x += 10) expect(em(x, topo - 5), `${x}`).toBe('terra-vegetal')
       for (let x = 155; x < 915; x += 10) expect(em(x, 64), `${x}`).toBe('membrana-betuminosa')
       for (let y = 65; y < topo + 250; y += 10) expect(em(154, y), `${y}`).toBe('membrana-betuminosa')
     }
   })
-  it('cobertura ajardinada: sem valor com fonte, a terra e a drenagem ficam fora do U e o relatório diz quais', () => {
+  it('cobertura ajardinada: a terra e a drenagem entram no U e no diagrama, que não dá risco nem com a placa sem furos', () => {
     const d = criar('coberturaAjardinada'), r = calcularTermica(d, d.linhas![0])!
-    expect(r.camadas.map((c) => c.material?.id)).toEqual(['terra-vegetal', 'geotextil', 'membrana-drenante', 'xps', 'membrana-betuminosa', 'betonilha', 'betao-armado', 'reboco'])
-    expect(r.faltam.map((c) => c.material?.id)).toEqual(['terra-vegetal', 'membrana-drenante']); expect(r.U).toBeGreaterThan(0.3); expect(r.U).toBeLessThan(0.35)
+    expect(r.camadas.map((c) => c.material?.id)).toEqual(['terra-vegetal', 'geotextil', 'membrana-drenante', 'geotextil', 'xps', 'membrana-betuminosa', 'betonilha', 'betao-armado', 'reboco'])
+    // À mão: 0,04 + 0,1/0,52 + 2 × 0,003/0,22 + 0,02/0,5 + 0,1/0,037 + 0,008/0,23 + 0,06/1,3 + 0,2/2 + 0,015/1,3 + 0,1
+    expect(r.faltam).toEqual([]); expect(r.total).toBeCloseTo(3.294, 2); expect(r.U).toBeCloseTo(0.304, 3)
+    for (const local of ['lisboa', 'guarda', 'braganca'] as const) { const g = calcularCondensacao(r, { vapor: { local, uso: 55 } }); expect(g.estado).toBe('feito'); expect(g.risco, local).toEqual([]); expect(g.riscoNoMaximo, local).toBe(false) }
   })
   it('guarda: 1100 mm acima do pavimento, vão por baixo do vidro até 90 mm e membrana furada só no modelo sobre a laje', () => {
     for (const id of ['guardaFrente', 'guardaTopo']) for (const betonilha of [50, 80]) {

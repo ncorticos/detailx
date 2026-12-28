@@ -51,7 +51,10 @@ const CONDUTIBILIDADES: Record<string, [valor: number, pagina: number]> = {
   cortica: [0.045, 17], 'reboco-armado': [1.8, 17], ceramico: [1.3, 17], reboco: [1.3, 21], argamassa: [1.3, 21], 'betao-armado': [2, 21], xps: [0.037, 21], betonilha: [1.3, 25],
 }
 /** W/(m·K) e página do catálogo espanhol: só o que nem o Guia SCE nem o ITE 50 dão. Os blocos têm no ITE 50 a resistência por espessura; isto serve às outras espessuras. */
-const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number]> = { 'bloco-betao': [1.18, 7], 'bloco-leve': [0.45, 7], telha: [1, 12] }
+const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number, nota?: string]> = {
+  'bloco-betao': [1.18, 7], 'bloco-leve': [0.45, 7], telha: [1, 12], 'terra-vegetal': [0.52, 2],
+  'membrana-drenante': [0.5, 10, 'polietileno de alta densidade maciço; o ar entre os pitões isola mais'],
+}
 /** W/(m·K), página do ITE 50 e o que lá está escrito. Com intervalo, conta o valor mais alto, que isola menos. */
 const CONDUTIBILIDADES_ITE: Record<string, [valor: number, pagina: string, nota: string]> = {
   eps: [0.042, 'I.3', '13 a 15 kg/m³; de 0,055 a 0,037 conforme a densidade'], pir: [0.04, 'I.3', 'em placas'], 'la-mineral': [0.045, 'I.3', 'lã de rocha ou de vidro, de 0,040 a 0,045: conta o mais alto'],
@@ -65,8 +68,13 @@ const CONDUTIBILIDADES_ITE: Record<string, [valor: number, pagina: string, nota:
   geotextil: [0.22, 'I.8', 'polipropileno compacto, à falta do valor do geotêxtil'],
   pedra: [3.5, 'I.4', 'gneisse ou mármore, os que isolam menos; o granito tem 2,8 e o calcário 0,85 a 2,3'], 'pedra-natural': [3.5, 'I.4', 'gneisse ou mármore, os que isolam menos; o granito tem 2,8 e o calcário 0,85 a 2,3'],
 }
-/** μ, página do catálogo espanhol e, quando há intervalo, o valor mais alto. */
-const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number]> = {
+/** μ, página do catálogo espanhol, o valor mais alto quando há intervalo e, se o valor não estiver lá tal e qual, de onde vem. */
+const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number, nota?: string]> = {
+  'terra-vegetal': [50, 2, undefined, 'argila, limo, areia e gravilha, à falta do valor da terra vegetal'],
+  // 500 g/m² a 910 kg/m³ são 0,55 mm de polipropileno com μ 10 000: Sd de 5,5 m, repartido por 3 mm
+  geotextil: [1800, 10, undefined, 'contas da app: polipropileno com 500 g/m² em 3 mm, como se não tivesse vazios, a pior hipótese'],
+  // 1200 g/m² a 980 kg/m³ são 1,22 mm de plástico com μ 100 000: Sd de 122 m, repartido por 20 mm
+  'membrana-drenante': [6100, 10, undefined, 'contas da app: placa de polietileno de alta densidade com 1200 g/m² e 20 mm de altura, sem furos, a pior hipótese'],
   brita: [50, 2], areia: [50, 2], 'betao-armado': [80, 5], 'betao-limpeza': [70, 5, 80], 'betao-leve': [60, 5], 'aco-estrutural': [Infinity, 3], 'madeira-lamelada': [20, 4], clt: [20, 4, 110], 'clt-leve': [20, 4, 110], 'clt-denso': [20, 4, 110],
   tijolo: [10, 14], 'tijolo-termico': [10, 14], 'tijolo-macico': [10, 14], 'bloco-betao': [10, 16], 'bloco-leve': [6, 16], 'bloco-termoacustico': [6, 16], 'bloco-termico': [6, 16], argamassa: [10, 7],
   cortica: [5, 5], xps: [100, 9, 220], eps: [20, 9, 100], pir: [60, 9, 150], 'la-mineral': [1, 9], 'fibra-madeira': [2, 4, 6],
@@ -78,8 +86,8 @@ const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number]> = {
 const comPagina = (id: string): Pick<Material['propriedades'], 'condutibilidade' | 'difusao'> => {
   const l = CONDUTIBILIDADES[id], c = CONDUTIBILIDADES_CTE[id], i = CONDUTIBILIDADES_ITE[id], d = DIFUSAO[id]
   return {
-    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]), revisao: REVISAO_CARBONO } } : i ? { condutibilidade: { valor: i[0], fonte: `${ITE50(i[1] === 'I.3' ? 'I.1' : 'I.2', i[1])} (${i[2]})`, revisao: REVISAO_CARBONO } } : {}),
-    ...(d ? { difusao: { valor: d[0], fonte: CTE_MATERIAIS(d[1]), revisao: REVISAO_CARBONO, ...(d[2] ? { ate: d[2] } : {}) } } : {}),
+    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]) + (c[2] ? ` (${c[2]})` : ''), revisao: REVISAO_CARBONO } } : i ? { condutibilidade: { valor: i[0], fonte: `${ITE50(i[1] === 'I.3' ? 'I.1' : 'I.2', i[1])} (${i[2]})`, revisao: REVISAO_CARBONO } } : {}),
+    ...(d ? { difusao: { valor: d[0], fonte: CTE_MATERIAIS(d[1]) + (d[3] ? ` (${d[3]})` : ''), revisao: REVISAO_CARBONO, ...(d[2] ? { ate: d[2] } : {}) } } : {}),
   }
 }
 /** Paredes inteiras de tijolo maciço, com as juntas: mm e m²·K/W (catálogo espanhol, p. 14). */

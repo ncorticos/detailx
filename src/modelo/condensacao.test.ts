@@ -114,7 +114,7 @@ describe('barreira no desenho', () => {
 
 it('o diagrama cabe no quadro nos dois eixos, também com muitas camadas finas e abaixo de zero', () => {
   const muitas = doc([...Array.from({ length: 12 }, () => ['reboco', 3] as [string, number]), ['cortica', 400], ['reboco', 5]]), frio: Vapor = { local: 'outro', uso: 70, outro: { temperatura: -12, humidade: 90, fonte: 'x' } }
-  for (const c of [calc(doc(DENTRO)), calc(muitas, frio)]) for (const eixo of ['real', 'sd'] as const) { const f = formasGlaser(c, 182, eixo, t), q = caixaFormas(f)!; expect(q.x1).toBeGreaterThanOrEqual(0); expect(q.x2).toBeLessThanOrEqual(182); expect(q.y2).toBeLessThanOrEqual(0.5); expect(q.y1).toBeGreaterThanOrEqual(-ALTURA_GLASER); expect(JSON.stringify(f).replace(/"layer":null/g, '')).not.toContain('null') }
+  for (const c of [calc(doc(DENTRO)), calc(muitas, frio)]) for (const altura of [ALTURA_GLASER, 62]) for (const eixo of ['real', 'sd'] as const) { const f = formasGlaser(c, 182, eixo, t, altura), q = caixaFormas(f)!; expect(q.x1).toBeGreaterThanOrEqual(0); expect(q.x2).toBeLessThanOrEqual(182); expect(q.y2).toBeLessThanOrEqual(0.5); expect(q.y1).toBeGreaterThanOrEqual(-altura); expect(JSON.stringify(f).replace(/"layer":null/g, '')).not.toContain('null') }
 })
 
 describe('guardar', () => {

@@ -26,11 +26,11 @@ function tracejar(p: Ponto[], traco: number, falha: number): Segmento[] {
   return r
 }
 
-/** Cabe em `l` × ALTURA_GLASER a partir do canto superior esquerdo (0, 0). */
-export function formasGlaser(c: Condensacao, l: number, eixo: Eixo, t: Textos): Forma[] {
+/** Cabe em `l` × `altura` a partir do canto superior esquerdo (0, 0). */
+export function formasGlaser(c: Condensacao, l: number, eixo: Eixo, t: Textos, altura = ALTURA_GLASER): Forma[] {
   const x = t.relatorios.condensacao, E = 13, D = l - 1, formas: Forma[] = [], ultimo = c.pontos[c.pontos.length - 1], total = eixo === 'real' ? ultimo.x : ultimo.z
   const X = (q: PontoGlaser) => E + ((eixo === 'real' ? q.x : q.z) / total) * (D - E)
-  const T: [number, number] = [-11, -29], P: [number, number] = [-39, -77]
+  const menos = ALTURA_GLASER - altura, T: [number, number] = [-11, -29 + menos * 0.3], P: [number, number] = [-39 + menos * 0.3, -77 + menos]
   const escrever = (px: number, y: number, texto: string, extra: { cor?: string; ancora?: 'inicio' | 'meio'; negrito?: boolean } = {}): Forma => ({ ...base, cor: SUAVE, ancora: 'inicio', ...extra, t: 'texto', x: px, y, texto, tamanho: 2.6 })
   const direita = (px: number, y: number, s: string) => escrever(px - larguraHelvetica(s, 2.6), y, s)
   const tMin = Math.min(0, Math.floor(Math.min(...c.pontos.map((q) => q.temperatura), c.clima!.temperatura) / 10) * 10), pMax = Math.ceil(Math.max(...c.pontos.map((q) => Math.max(q.saturacao, q.pressao))) / 500) * 500
