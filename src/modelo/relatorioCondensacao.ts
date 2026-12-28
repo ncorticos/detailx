@@ -13,7 +13,7 @@ export const sdMinimo = (sd: number) => decimal(Math.ceil(sd * 10 - 1e-6) / 10, 
 const escreverSd = (sd: number) => (sd === Infinity ? '∞' : sd >= 100 ? decimal(sd, 0) : decimal(sd, 2))
 
 export function relatorioCondensacao(c: Condensacao, t: Textos): Relatorio {
-  const x = t.relatorios, v = x.condensacao, feito = c.estado === 'feito', avisos: string[] = [], numeros = (l: number[]) => enumerar(l.map((i) => String(i + 1)), x.e)
+  const x = t.relatorios, v = x.condensacao, feito = c.estado === 'feito', avisos: string[] = [], numeros = (l: number[]) => enumerar(l.map((i) => String(c.primeira + i + 1)), x.e)
   const nome = (k: CamadaVapor) => k.material?.nome ?? v.caixa
   if (!feito) avisos.push(v.estados[c.estado as Exclude<Condensacao['estado'], 'feito'>])
   if (c.risco.length) {
@@ -24,7 +24,8 @@ export function relatorioCondensacao(c: Condensacao, t: Textos): Relatorio {
   }
   if (c.riscoNoMaximo) avisos.push(v.noMaximo.replace('{x}', enumerar([...new Set(c.camadas.flatMap((k) => (k.difusao?.ate ? [`${nome(k)}, ${formatarValor(k.difusao.ate)}`] : [])))], x.e)) + (c.barreiraMinima !== null && !c.temBarreira ? ` ${v.minima.replace('{sd}', sdMinimo(c.barreiraMinima))}` : ''))
   if (feito && !c.risco.length && c.temBarreira) avisos.push(v.comBarreira)
-  if (feito && c.camadas.some((k) => !k.material)) avisos.push(v.caixaAviso)
+  if (feito && c.primeira) avisos.push(v.caixaForte)
+  else if (feito && c.camadas.some((k) => !k.material)) avisos.push(v.caixaAviso)
   if (feito && c.fator < c.fatorMinimo) avisos.push(v.bolor)
 
   const dentroDe = (i: number) => { const q = c.pontos.filter((p) => p.camada === i); return q.length ? decimal(q[q.length - 1].temperatura, 1) : '' }
@@ -32,7 +33,7 @@ export function relatorioCondensacao(c: Condensacao, t: Textos): Relatorio {
     const falta = k.mu === null || k.R === null, d = k.difusao, risco = c.risco.includes(i)
     const intervalo = d?.ate ? ` ${v.intervalo.replace('{a}', formatarValor(d.valor)).replace('{b}', formatarValor(d.ate))}` : ''
     const fonte = [k.material ? (d ? `${d.fonte}.${intervalo}` : v.semMu) : v.ar, k.R === null ? v.semR : '', risco ? v.comRisco : ''].filter(Boolean).join(' ')
-    return { numero: i + 1, nome: nome(k), falta: falta || risco, fonte, ligacao: d ? ligacaoDe(d.fonte) : null, valores: [formatarMm(k.espessura), k.mu === null ? t.materiais.porPreencher : formatarValor(k.mu), k.sd === null ? '' : escreverSd(k.sd), dentroDe(i)], preencher: falta ? k.material?.id ?? null : null }
+    return { numero: c.primeira + i + 1, nome: nome(k), falta: falta || risco, fonte, ligacao: d ? ligacaoDe(d.fonte) : null, valores: [formatarMm(k.espessura), k.mu === null ? t.materiais.porPreencher : formatarValor(k.mu), k.sd === null ? '' : escreverSd(k.sd), dentroDe(i)], preencher: falta ? k.material?.id ?? null : null }
   }
   const { clima } = c, Pa = (n: number) => decimal(n, 0)
   return {

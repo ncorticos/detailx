@@ -35,7 +35,7 @@ describe('relatório térmico', () => {
   })
   it('num vazio não promete um U mais baixo por causa da caixa de ar', () => {
     const d = { ...documentoVazio('x'), objetos: [parede('A', 0, 0, 100, [['tijolo', 150]]), parede('B', 200, 0, 100, [['tijolo', 110]])] }
-    expect(relatorioTermico(calcularTermica(d, { id: 'l', a: { x: -5, y: 50 }, b: { x: 400, y: 50 } })!, t).avisos).toEqual(['A linha atravessa uma caixa de ar de 50 mm. Conta como não ventilada. Se for ventilada, o que está para fora dela deixa de contar e o U sobe.'])
+    expect(relatorioTermico(calcularTermica(d, { id: 'l', a: { x: -5, y: 50 }, b: { x: 400, y: 50 } })!, t).avisos).toEqual(['A linha atravessa uma caixa de ar de 50 mm. Conta como não ventilada. Se tiver aberturas para o exterior, escolhe a ventilação: o U sobe.'])
   })
   it.each(['parede', 'cobertura', 'caixilho', 'fundacao'])('%s cabe em cinco folhas A4, uma por relatório, sem sair das margens nem perder letras', (id) => {
     const f = folha(id), c = caixaFormas(f.paginas.flat())!

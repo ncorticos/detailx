@@ -21,7 +21,7 @@ import { calcularSom } from '../modelo/som'
 import { formasPonte, lerMarca } from '../modelo/ponteTermica'
 import { ligacoesDe, relatorioPontes } from '../modelo/relatorioPontes'
 import { atravessar, calcularTermica } from '../modelo/termica'
-import { novoId, type Documento, type LinhaCalculo, type Ponto } from '../modelo/tipos'
+import { novoId, VENTILACOES, type Documento, type LinhaCalculo, type Ponto, type Ventilacao } from '../modelo/tipos'
 import { t } from '../textos'
 import { RelatorioPontes } from './RelatorioPontes'
 import { Separadores } from './Separadores'
@@ -153,6 +153,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           {rel.complemento && <p className="nota">{rel.complemento}</p>}
           {rel.avisos.map((a) => <p key={a} className="diferente">{a}</p>)}
           {aba === 'termica' && <label className="opcao"><input type="checkbox" checked={conta.entreEspacos} onChange={(e) => { const { entreEspacos: _, ...l } = guardada; definirLinha(d.id, e.target.checked ? { ...l, entreEspacos: true } : l) }} />{x.entre}</label>}
+          {aba === 'termica' && conta.caixa && <><div className="campo ventilacao"><label htmlFor="rel-ventilacao">{x.ventilacao}</label><select id="rel-ventilacao" value={conta.caixa.ventilacao ?? 'nao'} onChange={(e) => { const { ventilacao: _, ...l } = guardada; definirLinha(d.id, e.target.value === 'nao' ? l : { ...l, ventilacao: e.target.value as Ventilacao }) }}>{(['nao', ...VENTILACOES] as const).map((k) => <option key={k} value={k}>{x.ventilacoes[k]}</option>)}</select></div><p className="nota">{x.ventilacaoNota}</p></>}
           <h2>{x.formula}</h2>
           <div className="formula">{rel.formula.map((f) => <div key={f}>{f}</div>)}{rel.fonteFormula && <div><Fonte texto={rel.fonteFormula.texto} url={rel.fonteFormula.ligacao} /></div>}<div><a href="../contas/" target="_blank" rel="noopener noreferrer">{t.contas.ver}</a></div></div>
           <h2>{rel.dados}</h2>

@@ -31,7 +31,7 @@ export function formasBalanco(meses: MesBalanco[], l: number, t: Textos): Forma[
 
 export function relatorioBalanco(b: BalancoAnual, largura: number, t: Textos): Relatorio {
   const x = t.relatorios, v = x.balanco, { balanco: q, conta } = b, avisos: string[] = [], comAgua = !!q && q.estado !== 'livre'
-  const nome = (i: number) => `${conta.camadas[i].material?.nome ?? x.condensacao.caixa} (${i + 1})`
+  const nome = (i: number) => `${conta.camadas[i].material?.nome ?? x.condensacao.caixa} (${conta.primeira + i + 1})`
   if (b.motivo) avisos.push(v.motivos[b.motivo])
   if (q) {
     for (const m of q.molhados) avisos.push((m.camadas[0] === m.camadas[1] ? v.dentroDe : v.entre).replace('{a}', nome(m.camadas[0])).replace('{b}', nome(m.camadas[1])).replace('{g}', gramas(m.maximo)).replace('{mes}', v.meses[m.mesMaximo]) + (q.estado === 'acumula' ? ` ${v.fica.replace('{g}', gramas(m.resto))}` : ''))
@@ -39,7 +39,8 @@ export function relatorioBalanco(b: BalancoAnual, largura: number, t: Textos): R
     if (q.estado === 'acumula') avisos.push(v.naoServe)
     if (comAgua && !conta.risco.length && conta.estado === 'feito') avisos.push(v.maisFrio)
     if (b.noMaximo) avisos.push(b.noMaximo.estado === 'acumula' ? v.maximoAcumula : v.maximoCondensa)
-    if (conta.camadas.some((c) => !c.material)) avisos.push(x.condensacao.caixaAviso)
+    if (conta.primeira) avisos.push(x.condensacao.caixaForte)
+    else if (conta.camadas.some((c) => !c.material)) avisos.push(x.condensacao.caixaAviso)
   }
   return {
     titulo: v.titulo, resultado: !q ? v.porFazer : q.estado === 'livre' ? v.livre : q.estado === 'seca' ? v.seca.replace('{mes}', v.meses[q.secaEm!]) : v.acumula, nota: '', avisos,

@@ -6,7 +6,7 @@ import type { Arte } from './materiais'
 import { modelos, type Medidas, type Trocas } from './modelos'
 import { projetoDe } from './projeto'
 import { CLIMAS } from './clima'
-import { USOS } from './tipos'
+import { USOS, VENTILACOES } from './tipos'
 import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, LinhaCalculo, Objeto, Projeto, Psi, Vapor, Versao } from './tipos'
 import { cor, data, falhar, id, Invalido, lista, medida, numero, objeto, ponto, semRepetir, sim, texto, um, type Dados } from './validar'
 
@@ -101,7 +101,7 @@ function lerLinhas(v: unknown, onde: string): LinhaCalculo[] {
     const em = `${onde}[${i}]`, l = objeto(x, em), a = ponto(l.a, `${em}.a`), b = ponto(l.b, `${em}.b`)
     // Só horizontal ou vertical, e com comprimento
     if ((a.x === b.x) === (a.y === b.y)) falhar(`${em}.b`)
-    return { id: id(l.id, `${em}.id`), a, b, ...(l.entreEspacos === undefined ? {} : { entreEspacos: sim(l.entreEspacos, `${em}.entreEspacos`) }), ...(l.vapor === undefined ? {} : { vapor: lerVapor(l.vapor, `${em}.vapor`) }) }
+    return { id: id(l.id, `${em}.id`), a, b, ...(l.entreEspacos === undefined ? {} : { entreEspacos: sim(l.entreEspacos, `${em}.entreEspacos`) }), ...(l.ventilacao === undefined ? {} : { ventilacao: um(l.ventilacao, VENTILACOES, `${em}.ventilacao`) }), ...(l.vapor === undefined ? {} : { vapor: lerVapor(l.vapor, `${em}.vapor`) }) }
   })
   semRepetir(linhas.map((l) => l.id), onde)
   return linhas

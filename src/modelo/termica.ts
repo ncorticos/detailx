@@ -3,8 +3,8 @@ import { objetosVisiveis } from './legenda'
 import { material, type Material, type Propriedade } from './materiais'
 import { pecaEm, pecasDe } from './pecas'
 import { dentro as contem } from './tramas'
-import { MANUAL, REVISAO } from './fontes'
-import type { Documento, LinhaCalculo, Ponto } from './tipos'
+import { MANUAL, MANUAL_VENTILADA, REVISAO } from './fontes'
+import type { Documento, LinhaCalculo, Ponto, Ventilacao } from './tipos'
 
 /** Resistências superficiais, em m²·K/W: Manual SCE, tabela 23, p. 50. */
 export const RSI = { horizontal: 0.13, ascendente: 0.1, descendente: 0.17 } as const
@@ -88,6 +88,8 @@ export interface CamadaTermica {
   R: number | null
   /** De onde vem `R`: da condutibilidade ou de um valor para a espessura inteira. */
   condutibilidade?: number; fonte?: Propriedade; falta?: Falta
+  /** Fica na caixa de ar muito ventilada ou para fora dela: não conta e `R` é null. */
+  fora?: true
 }
 export interface Termica {
   camadas: CamadaTermica[]; fluxo: Fluxo; entreEspacos: boolean; rsi: number; rse: number
@@ -96,7 +98,13 @@ export interface Termica {
   /** W/(m²·K). Null se nenhuma camada tiver valor ou se o elemento tocar no terreno. */
   U: number | null
   terreno: boolean; faltam: CamadaTermica[]; travessia: Travessia
+  /** Null se não houver caixa de ar que possa ventilar para o exterior. */
+  caixa: { ventilacao: Ventilacao | null } | null
+  /** Índice da primeira camada que conta. */
+  primeira: number
 }
+/** Com pouca ventilação, a caixa vale isto se o que está para fora dela resistir mais; senão vale metade da tabela 24. Em m²·K/W. */
+const POUCO_VENTILADA = 0.15
 
 function resistencia(m: Material, espessura: number): Omit<CamadaTermica, 'material' | 'espessura'> {
   // O valor da peça inteira é medido com os furos: vale mais do que a condutibilidade
@@ -123,7 +131,10 @@ export function calcularTermica(doc: Documento, linha: LinhaCalculo): Termica | 
     const m = material(materialId, doc.materiais)
     return { material: m, espessura, ...resistencia(m, espessura) }
   })
-  const entreEspacos = !!linha.entreEspacos, rsi = RSI[fluxo], rse = entreEspacos ? rsi : RSE
+  const entreEspacos = !!linha.entreEspacos, rsi = RSI[fluxo], vazio = entreEspacos ? -1 : camadas.findIndex((c) => !c.material), ventilacao = (vazio >= 0 && linha.ventilacao) || null
+  const primeira = ventilacao === 'forte' ? vazio + 1 : 0, rse = entreEspacos || primeira ? rsi : RSE
+  for (let i = 0; i < primeira; i++) camadas[i] = { material: camadas[i].material, espessura: camadas[i].espessura, R: null, fora: true }
+  if (ventilacao === 'fraca' && camadas[vazio].R !== null) { const c = camadas[vazio], antes = camadas.slice(0, vazio).reduce((s, k) => s + (k.R ?? 0), 0), R = antes > POUCO_VENTILADA ? POUCO_VENTILADA : c.R! / 2; camadas[vazio] = { ...c, R, fonte: { valor: R, fonte: MANUAL_VENTILADA, revisao: REVISAO } } }
   const soma = camadas.reduce((s, c) => s + (c.R ?? 0), 0), total = rsi + soma + rse, terreno = travessia.trocos.some((x) => TERRENO.has(x.materialId ?? ''))
-  return { camadas, fluxo, entreEspacos, rsi, rse, soma, total, U: terreno || !soma ? null : 1 / total, terreno, faltam: camadas.filter((c) => c.R === null), travessia }
+  return { camadas, fluxo, entreEspacos, rsi, rse, soma, total, U: terreno || !soma ? null : 1 / total, terreno, faltam: camadas.filter((c) => c.R === null && !c.fora), travessia, caixa: vazio < 0 ? null : { ventilacao }, primeira }
 }

@@ -73,7 +73,12 @@ describe('regras', () => {
     expect(lerDescricao('algo com 12 cm de cortiça')).toEqual({ qual: [] }); expect(lerDescricao('janela junto à platibanda')).toEqual({ qual: ['cobertura', 'caixilho'] }); expect(lerDescricao('')).toEqual({ qual: [] })
     expect(lerDescricao('algo com 12 cm de cortiça', 'parede')).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'escolha' } }, medidas: { isolamento: { valor: 120 } } } })
   })
-  it.each([['parede dupla de tijolo 15 com caixa de ar', 'parede dupla'], ['parede com isolamento pelo interior de 6 cm', 'isolamento pelo interior'], ['cobertura ajardinada', 'cobertura ajardinada'], ['fachada ventilada', 'fachada ventilada']])('não desenha outra coisa em vez de «%s»', (f, fora) => { expect(lerDescricao(f)).toEqual({ fora }) })
+  it.each([['parede dupla de tijolo 15 com caixa de ar', 'parede dupla'], ['parede com isolamento pelo interior de 6 cm', 'isolamento pelo interior'], ['cobertura ajardinada', 'cobertura ajardinada'], ['parede cortina', 'parede cortina']])('não desenha outra coisa em vez de «%s»', (f, fora) => { expect(lerDescricao(f)).toEqual({ fora }) })
+  it('lê a fachada ventilada e a sua caixa de ar', () => {
+    const i = ler('fachada ventilada com placas de pedra, caixa de ar de 5 cm, 10 cm de lã de rocha e tijolo de 20'); expect(i.modelo.valor).toBe('ventilada')
+    expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor]))).toEqual({ caixaAr: 50, isolamento: 100, alvenaria: 200 }); expect(i.faltas).toEqual([])
+    expect(ler('parede exterior ventilada').modelo.valor).toBe('ventilada'); expect(ler('fachada ventilada com 10 cm de PIR').materiais.isolamento?.valor).toBe('pir')
+  })
   it('não perde números colados a letras', () => { expect(ler('parede exterior EPS100 tijolo 22').semUso).toEqual(['EPS100']) })
   it('corrige uma letra errada, mas mostra o que foi escrito', () => {
     expect(ler('paerde exterior com 8 cm de cotriça').materiais.isolamento).toEqual({ valor: 'cortica', origem: { tipo: 'frase', trecho: 'cotriça' } })

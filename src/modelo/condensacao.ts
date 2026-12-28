@@ -30,6 +30,8 @@ export interface Condensacao {
   /** Sd mínimo de uma barreira do lado quente do isolamento para não haver risco, em m. Null se não houver isolamento ou se nenhuma chegar. */
   barreiraMinima: number | null
   isolamento: number | null; temBarreira: boolean
+  /** Número, na tabela, da primeira camada das contas, menos um. */
+  primeira: number
   sd: number; pressaoFora: number; pressaoDentro: number
   /** Fator de temperatura da superfície e o mínimo para não haver bolor. */
   fator: number; fatorMinimo: number
@@ -69,13 +71,14 @@ export const ultimoIsolamento = (materiais: (Material | null)[]) => { const i = 
 
 export function calcularCondensacao(t: Termica, linha: Pick<LinhaCalculo, 'vapor'>): Condensacao {
   const v = linha.vapor ?? VAPOR_INICIAL, clima = climaDe(v)
-  const camadas = t.camadas.map((c): CamadaVapor => {
+  // O que está para fora de uma caixa de ar muito ventilada não entra (EN ISO 13788, 6.2)
+  const camadas = t.camadas.slice(t.primeira).map((c): CamadaVapor => {
     // O ar parado é a referência: μ = 1
     const difusao = c.material?.propriedades.difusao, mu = c.material ? difusao?.valor ?? null : 1
     return { ...c, mu, sd: mu === null ? null : (c.espessura / 1000) * mu, ...(difusao ? { difusao } : {}) }
   })
   const r: Condensacao = {
-    estado: 'feito', camadas, clima, uso: v.uso, pontos: [], risco: [], riscoNoMaximo: false, barreiraMinima: null, isolamento: ultimoIsolamento(camadas.map((c) => c.material)), temBarreira: camadas.some((c) => c.material?.id === BARREIRA),
+    estado: 'feito', primeira: t.primeira, camadas, clima, uso: v.uso, pontos: [], risco: [], riscoNoMaximo: false, barreiraMinima: null, isolamento: ultimoIsolamento(camadas.map((c) => c.material)), temBarreira: camadas.some((c) => c.material?.id === BARREIRA),
     sd: camadas.reduce((s, c) => s + (c.sd ?? 0), 0), pressaoFora: 0, pressaoDentro: (v.uso / 100) * saturacao(INTERIOR), fator: 0, fatorMinimo: 0,
   }
   const semDiagrama = t.terreno ? 'terreno' : t.entreEspacos ? 'entreEspacos' : camadas.some((c) => c.R === null || c.mu === null) ? 'faltam' : !clima ? 'semClima' : camadas.filter((c) => c.mu === Infinity).length > 1 ? 'impermeaveis' : null

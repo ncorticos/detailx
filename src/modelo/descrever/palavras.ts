@@ -6,19 +6,21 @@ export const PONTES: [NomeModelo, RegExp][] = [
   ['pilar', /pilar(es)?/g], ['viga', /vigas?/g], ['varanda', /varandas?/g], ['estore', /(caixas? de )?estores?/g],
   ['pavimento', /espacos? nao (util|uteis)|sobre (a |uma )?(garage(m|ns)|caves?)/g], ['platibanda', /platibandas? (em|de) betao( armado)?/g],
 ]
+export const VENTILADA = /(fachadas?|paredes?)( (exterior(es)?|em|de|com))*( (pedra|granito|marmore|calcario|tijolo))? ventiladas?|(fachadas?|paredes?) (com |de )?(uma )?caixa de ar (muito )?ventilada|revestimento ventilado/g
 /** Palavras que identificam o pormenor. «parede» só decide quando não há outra mais específica. */
 export const MODELOS: [NomeModelo, RegExp][] = [
   ['banho', /casas? de banho|duches?|poliban|chuveiros?|base de chuveiro|instalacao sanitaria/g],
   ['fundacao', /sapatas?|fundac(ao|oes)|pavimento terreo|massame|arranque d[ae]s? paredes?|(no|ao|com o|sobre o) (terreno|solo)|chao terreo|pavimento do res[ -]do[ -]chao/g],
   ['cobertura', /coberturas?|topo do edificio|remate superior|terracos?|platibandas?|acroterio/g],
   ['caixilho', /peitori(l|s)|parapeito da janela|(do|no) vao|caixilh(o|os|aria)|janelas?/g],
+  ['ventilada', VENTILADA],
   ['parede', /paredes?|fachadas?|capoto|etics|topo da laje/g],
   ...PONTES,
 ]
 /** O que ainda não há modelo para desenhar. */
-export const FORA = /corrima(o|os)|rampas?|floreiras?|poco de luz|estores?|palas?|guardas? (de|da)|juntas? de dilatacao|port(ao|oes)|pergulas?|isolamentos?( termicos?)? (pelo |por |no |do lado )?(interior|dentro)|divisorias?|paredes? (interior(es)?|divisorias?|duplas?|entre|que separa)|caixas? de ar|coberturas? (ajardinadas?|com jardim|verdes?|inclinadas?)|varandas?|escadas?|(?<!sem )degraus?|telhados?|claraboias?|chamines?|lareiras?|piscinas?|muros?|caves?|portas?|soleiras?|elevador(es)?|paredes? cortina|fachadas? (ventiladas?|cortina)|caleiras?|algeroz(es)?|vigas?|pilar(es)?|tetos? falsos?/
+export const FORA = /corrima(o|os)|rampas?|floreiras?|poco de luz|estores?|palas?|guardas? (de|da)|juntas? de dilatacao|port(ao|oes)|pergulas?|isolamentos?( termicos?)? (pelo |por |no |do lado )?(interior|dentro)|divisorias?|paredes? (interior(es)?|divisorias?|duplas?|entre|que separa)|caixas? de ar|coberturas? (ajardinadas?|com jardim|verdes?|inclinadas?)|varandas?|escadas?|(?<!sem )degraus?|telhados?|claraboias?|chamines?|lareiras?|piscinas?|muros?|caves?|portas?|soleiras?|elevador(es)?|paredes? cortina|fachadas? cortina|caleiras?|algeroz(es)?|vigas?|pilar(es)?|tetos? falsos?/
 
-export type Palavra = 'isolamentoParede' | 'isolamentoCobertura' | 'isolamentoPavimento' | 'isolamento' | 'alvenaria' | 'parede' | 'laje' | 'sapata' | 'platibanda' | 'largura' | 'altura' | 'balanco' | 'pavimento' | 'cobertura' | 'corteTermico'
+export type Palavra = 'isolamentoParede' | 'isolamentoCobertura' | 'isolamentoPavimento' | 'isolamento' | 'alvenaria' | 'parede' | 'laje' | 'sapata' | 'platibanda' | 'largura' | 'altura' | 'balanco' | 'pavimento' | 'cobertura' | 'corteTermico' | 'caixaAr'
 const ISOL = 'isolamentos?( termicos?)?( exterior| pelo exterior)?'
 export const PALAVRAS: [Palavra, RegExp][] = [
   ['isolamentoParede', new RegExp(`(${ISOL}|isolantes?) (d[ae] |na |das |nas |por fora da )?(paredes?|fachadas?|platibanda)|(paredes?|fachadas?) (exterior )?((com|tem|leva|de) )?(o |um )?(isolad[oa]s?|${ISOL})|capoto|etics`, 'g')],
@@ -26,7 +28,7 @@ export const PALAVRAS: [Palavra, RegExp][] = [
   ['isolamentoPavimento', new RegExp(`(${ISOL}|isolantes?) (d[oe] |no )?(pavimento|chao|massame)( terreo)?|(pavimento|chao)( terreo)? isolado|(${ISOL}|isolantes?) (sob|por baixo|debaixo) (d?[ao] )?(chao|pavimento|massame|laje|betonilha)( terre[oa])?`, 'g')],
   ['isolamento', new RegExp(`${ISOL}|isolantes?|isolad[oa]s?`, 'g')],
   ['alvenaria', /((parede|pano) de )?alvenarias?/g], ['parede', /paredes?|fachadas?/g], ['laje', /lajes?( de piso| macica| intermedia)?/g], ['sapata', /sapatas?/g], ['platibanda', /platibandas?|(altura ((da )?platibanda )?)?acima (da )?brita|altura (da )?platibanda/g],
-  ['largura', /largura( da sapata)?|largo/g], ['altura', /altura( da sapata)?|alto/g], ['balanco', /balanco( (d[ae] )?(pedra|peitoril|capeamento))?|saliencia( da pedra)?|(pedra|peitoril|capeamento) (salientes?|a sair|sai)/g], ['pavimento', /pavimento( terreo)?|chao( terreo)?|piso/g], ['cobertura', /cobertura/g], ['corteTermico', /cortes? termicos?/g],
+  ['largura', /largura( da sapata)?|largo/g], ['altura', /altura( da sapata)?|alto/g], ['balanco', /balanco( (d[ae] )?(pedra|peitoril|capeamento))?|saliencia( da pedra)?|(pedra|peitoril|capeamento) (salientes?|a sair|sai)/g], ['pavimento', /pavimento( terreo)?|chao( terreo)?|piso/g], ['cobertura', /cobertura/g], ['corteTermico', /cortes? termicos?/g], ['caixaAr', /(caixas?|laminas?|camaras?) de ar( (muito )?ventiladas?)?/g],
 ]
 export const MATERIAIS: [string, RegExp][] = [
   ['cortica', /(aglomerado (negro )?de )?cortica( expandida)?|\bicb\b/g], ['xps', /xps|poliestireno extrudido|roofmate|wallmate/g], ['eps', /eps( (grafitado|(100|150|200)(?!\s*(mm|cm|m\b|milim|centim))))?|poliestireno expandido|esferovite/g],

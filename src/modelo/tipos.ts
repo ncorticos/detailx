@@ -39,7 +39,11 @@ export type Objeto = Rotura | Linha | Polilinha | Retangulo | Circulo | Texto | 
 export interface LinhaCalculo { id: string; a: Ponto; b: Ponto
   /** O lado de fora também é um espaço interior. */
   entreEspacos?: boolean
+  /** Da caixa de ar mais próxima do exterior. Sem isto conta como não ventilada. */
+  ventilacao?: Ventilacao
   vapor?: Vapor }
+export const VENTILACOES = ['fraca', 'forte'] as const
+export type Ventilacao = (typeof VENTILACOES)[number]
 /** Condições da verificação das condensações. */
 export interface Vapor {
   /** Id de um local de `clima.ts`, ou «outro» para usar os valores de `outro`. */

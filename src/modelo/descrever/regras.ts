@@ -2,7 +2,7 @@
 import { simplificar } from '../materiais'
 import type { NomeModelo, NomeParametro, NomeParte } from '../modelos'
 import { limitesDe as limitesDoModelo, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
-import { ALVENARIAS, COMUNS, DITADO, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, semErro, type Palavra } from './palavras'
+import { ALVENARIAS, COMUNS, DITADO, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, semErro, VENTILADA, type Palavra } from './palavras'
 
 /** Texto sem acentos, com o mesmo comprimento do original. */
 export const simples = (s: string) => s.split('').map((c) => simplificar(c).charAt(0) || ' ').join('')
@@ -35,7 +35,7 @@ export function medidasDe(frase: string): Medida[] {
 const mencoesEm = (s: string) => semSobrepor<Mencao>([...PALAVRAS.flatMap(([palavra, re]) => achar(s, re).map((x) => ({ ...x, palavra }))), ...MATERIAIS.flatMap(([material, re]) => achar(s, re).map((x) => ({ ...x, material })))])
 export const mencoesDe = (frase: string) => mencoesEm(corrigida(frase.normalize('NFC')).s)
 /** O que a frase pede e nenhum modelo sabe desenhar. */
-const semModelo = (s: string, pontes = PONTES): Trecho | undefined => { const l = pontes.flatMap(([, re]) => achar(s, re)); return achar(s, FORA).find((x) => !l.some((p) => x.de >= p.de && x.ate <= p.ate)) }
+const semModelo = (s: string, pontes = PONTES): Trecho | undefined => { const ventilada = achar(s, VENTILADA).length > 0, l = pontes.flatMap(([, re]) => achar(s, re)); return achar(s, FORA).find((x) => !(ventilada && /^caixa/.test(s.slice(x.de, x.ate))) && !l.some((p) => x.de >= p.de && x.ate <= p.ate)) }
 /** `id` é o pormenor em que se está: o nome dele não fica de fora. */
 export function foraDe(frase: string, id?: NomeModelo): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = semModelo(s, PONTES.filter(([p]) => p === id)); return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
 
@@ -78,7 +78,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   const { id } = qual
   const i: Interpretacao = { modelo: { valor: id, origem: qual.t ? { tipo: 'frase', trecho: trecho(qual.t) } : { tipo: 'escolha' } }, medidas: {}, materiais: {}, perguntas: [], faltas: [], porVerificar: [], semUso: [] }
 
-  const mencoes = mencoesEm(s).filter((m) => m.palavra !== 'corteTermico' || id === 'varanda')
+  const mencoes = mencoesEm(s).filter((m) => (m.palavra !== 'corteTermico' || id === 'varanda') && (m.palavra !== 'caixaAr' || id === 'ventilada'))
   // «laje de betão», «isolamento em lã mineral»: a palavra e o material são uma coisa só
   let grupos: Mencao[] = []
   for (const m of mencoes) {
@@ -121,7 +121,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   const daParede = (g: Mencao): NomeParametro => (g.palavra === 'isolamentoParede' || g.palavra === 'parede' ? 'isolamento' : g.palavra === 'pavimento' && id === 'fundacao' ? 'isolamentoPavimento' : dito('isolamentoPavimento') || (!g.material && dito('isolamentoCobertura')) ? 'isolamento' : id === 'cobertura' ? (g.material && g.material !== 'xps' ? 'isolamento' : 'isolamentoCobertura') : id === 'fundacao' && g.material === 'xps' ? 'isolamentoPavimento' : 'isolamento')
   /** Medida do modelo a que o grupo se refere. */
   const alvo = (g: Mencao): NomeParametro | null => {
-    if (g.palavra === 'corteTermico') return g.palavra
+    if (g.palavra === 'corteTermico' || g.palavra === 'caixaAr') return g.palavra
     // Nestes, o XPS é a faixa à frente do betão
     if ((id === 'pilar' || id === 'viga') && g.material === 'xps') return 'isolamentoBetao'
     if (g.palavra === 'isolamentoCobertura' || g.palavra === 'isolamentoPavimento') return g.palavra

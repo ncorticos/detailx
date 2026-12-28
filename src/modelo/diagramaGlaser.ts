@@ -52,7 +52,7 @@ export function formasGlaser(c: Condensacao, l: number, eixo: Eixo, t: Textos): 
   grelha.push(...marcasT.map((v): Segmento => [E, Yt(v), D, Yt(v)]), ...marcasP.map((v): Segmento => [E, Yp(v), D, Yp(v)]))
   formas.push({ ...base, cor: GRELHA, t: 'tracos', espessura: 0.13, segmentos: grelha })
   formas.push(...marcasT.map((v) => direita(E - 1.5, Yt(v) - 0.9, String(v))), ...marcasP.map((v) => direita(E - 1.5, Yp(v) - 0.9, String(v))))
-  formas.push({ ...base, cor: NUMERO, t: 'tracos', espessura: 0.13, segmentos: lugar.map((n, i): Segmento => [n, T[0] + 2, centro[i], T[0]]) }, ...lugar.map((n, i) => escrever(n, T[0] + 2.6, String(i + 1), { cor: NUMERO, ancora: 'meio', negrito: true })))
+  formas.push({ ...base, cor: NUMERO, t: 'tracos', espessura: 0.13, segmentos: lugar.map((n, i): Segmento => [n, T[0] + 2, centro[i], T[0]]) }, ...lugar.map((n, i) => escrever(n, T[0] + 2.6, String(c.primeira + i + 1), { cor: NUMERO, ancora: 'meio', negrito: true })))
 
   // Zona onde o vapor passa da saturação, por troços seguidos
   const zonas: PontoGlaser[][] = []

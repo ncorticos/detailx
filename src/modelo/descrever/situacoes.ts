@@ -28,7 +28,7 @@ const TIPOS: [NomeLigacao, RegExp][] = [
 /** Só o catálogo tem desenhos com isto. */
 const SO_NO_CATALOGO = /\blsf\b|aco leve|estrutura (leve )?(de |em )?aco|steel fram[a-z]*|paine(l|is)|\bclt\b|madeira lamelada|estrutura (de |em )?madeira|canhamo|bloco termico|blocos? (de betao (leve )?)?termo-?acusticos?|(paredes?|panos?) dupl[oa]s?|caixas? de ar|intersticial|intercalar|intercalad[oa]|interposto|entre (os )?(dois )?panos|tetos? falsos?|vigas? invertidas?|ombreiras?|telhas?|telhados?|beira(l|is)|palas?|divisorias?|soleiras?/
 /** Ainda não há desenho: faz-se o mais parecido e diz-se. */
-const SEM_DESENHO = /escadas?(?! comu)|corrimaos?|corrimoes|guarda-?corpos?|guardas?( (d[ae]|em|metalicas?)( (vidro|ferro|aco|inox|aluminio|madeira|betao|varanda))?)|rampas?|floreiras?|(fachadas?|paredes?) (ventiladas?|cortina)|fachadas?-cortina|coberturas? (ajardinadas?|verdes?|com jardim)|claraboias?|chamines?|lareiras?|piscinas?|elevador(es)?|caleiras?|algeroz(es)?|port(ao|oes)|pergulas?|muros?|pocos? de luz|juntas? de dilatacao|brise-?soleil|lanternins?/
+const SEM_DESENHO = /escadas?(?! comu)|corrimaos?|corrimoes|guarda-?corpos?|guardas?( (d[ae]|em|metalicas?)( (vidro|ferro|aco|inox|aluminio|madeira|betao|varanda))?)|rampas?|floreiras?|(fachadas?|paredes?) cortina|fachadas?-cortina|coberturas? (ajardinadas?|verdes?|com jardim)|claraboias?|chamines?|lareiras?|piscinas?|elevador(es)?|caleiras?|algeroz(es)?|port(ao|oes)|pergulas?|muros?|pocos? de luz|juntas? de dilatacao|brise-?soleil|lanternins?/
 
 /** «isolamento … por dentro», sem outra coisa pelo meio. */
 const isolado = (onde: string) => `isola[a-z]*((?! e | mas | fora| exterior| dentro| interior| reboco)[^.;,]){0,34} (pelo|por|do lado de|do lado|do) (lado )?(${onde})|isolamento (${onde})`
@@ -144,6 +144,7 @@ export type LeituraGeral = { situacao: LeituraSituacao } | Leitura
 export function lerFrase(frase: string, t: Textos): LeituraGeral {
   const r = lerDescricao(frase), { s, trecho } = preparar(frase), limpo = semNegados(s), tipo = tipoDe(frase), so = procurar(limpo, SO_NO_CATALOGO), isolada = EIXOS.parede!.find(([v]) => v === 'interior')![1]
   const sem = procurar(limpo, SEM_DESENHO)
+  if ('interpretacao' in r && r.interpretacao.modelo.valor === 'ventilada' && !sem) return r
   // «escada em consola»: tirando o que não sei desenhar, não sobra nenhuma ligação
   const resto = sem ? tipoDe(limpo.slice(0, sem.de) + espacos(limpo.slice(sem.de, sem.ate)) + limpo.slice(sem.ate)) ?? (/cobertura/.test(limpo.slice(sem.de, sem.ate)) ? tipo : null) : tipo
   const situacao = resto && tipo ? lerSituacaoDescrita(frase, ligacaoDe(resto.id)!, { tipo: 'frase', trecho: resto.id === tipo.id ? tipo.trecho : resto.trecho }) : null
