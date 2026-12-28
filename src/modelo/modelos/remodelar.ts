@@ -29,7 +29,7 @@ function comNumeros(o: Objeto, v: number[]): Objeto {
   }
 }
 /** As peças do modelo pela ordem dele, com null no lugar das que as medidas não pedem. */
-const porLugar = (d: Documento): (Objeto | null)[] => { const m = new Map(d.objetos.map((o) => [o.id, o])); return d.modelo!.pecas.map((id) => m.get(id) ?? null) }
+export const porLugar = (d: Documento): (Objeto | null)[] => { const m = new Map(d.objetos.map((o) => [o.id, o])); return d.modelo!.pecas.map((id) => m.get(id) ?? null) }
 const ePeca = (o: Objeto) => o.tipo === 'elemento' || 'materialId' in o
 const materiaisDe = (o: Objeto): (string | undefined)[] => (o.tipo === 'elemento' ? o.camadas.map((c) => c.materialId) : 'materialId' in o ? [o.materialId] : [])
 const comMateriais = (o: Objeto, m: (string | undefined)[]): Objeto => (o.tipo === 'elemento' ? { ...o, camadas: o.camadas.map((c, i) => ({ ...c, materialId: m[i] ?? c.materialId })) } : { ...o, materialId: m[0] } as Objeto)
@@ -60,6 +60,18 @@ export function lerAtual(doc: Documento, t: Textos): Atual | null {
   return { id: m.id, medidas: { ...p.medidas }, materiais, tem: [...new Set(doc.objetos.flatMap(materiaisDe).filter((x): x is string => !!x))] }
 }
 
+/** Quanto se arrastou o desenho inteiro: conta a deslocação mais comum das peças do modelo. */
+export function deslocacao(doc: Documento, antes: (Objeto | null)[]): [number, number] {
+  const indice = new Map(doc.modelo!.pecas.map((id, i) => [id, i])), votos = new Map<string, { n: number; d: [number, number] }>()
+  for (const o of doc.objetos) {
+    const i = indice.get(o.id), base = i === undefined ? null : antes[i]
+    if (!base || !ePeca(o) || !comparavel(o, base)) continue
+    const a = numeros(o).v, b = numeros(base).v, d: [number, number] = [a[0] - b[0], a[1] - b[1]], k = d.map((x) => x.toFixed(2)).join('|')
+    votos.set(k, { n: (votos.get(k)?.n ?? 0) + 1, d })
+  }
+  return [...votos.values()].sort((a, b) => b.n - a.n)[0]?.d ?? [0, 0]
+}
+
 export interface Remodelado {
   doc: Documento
   /** Peças que deviam mudar, mas foram mexidas à mão: ficam como estavam. */
@@ -75,15 +87,7 @@ export function remodelar(doc: Documento, medidas: Medidas, materiais: Trocas, t
   const m = modelos.find((x) => x.id === atual.id)!, novas = { ...atual.medidas, ...medidas }, novos = { ...atual.materiais, ...materiais }
   const antes = porLugar(m.criar(atual.medidas, t, atual.materiais)), novo = m.criar(novas, t, novos), depois = porLugar(novo)
   const indice = new Map(p.pecas.map((id, i) => [id, i]))
-  // O desenho inteiro pode ter sido arrastado: conta a deslocação mais comum
-  const votos = new Map<string, { n: number; d: [number, number] }>()
-  for (const o of doc.objetos) {
-    const i = indice.get(o.id), base = i === undefined ? null : antes[i]
-    if (!base || !ePeca(o) || !comparavel(o, base)) continue
-    const a = numeros(o).v, b = numeros(base).v, d: [number, number] = [a[0] - b[0], a[1] - b[1]], k = d.map((x) => x.toFixed(2)).join('|')
-    votos.set(k, { n: (votos.get(k)?.n ?? 0) + 1, d })
-  }
-  const d = [...votos.values()].sort((a, b) => b.n - a.n)[0]?.d ?? [0, 0]
+  const d = deslocacao(doc, antes)
   const presos = new Set(doc.layers.filter((l) => l.bloqueado).map((l) => l.id))
   let mexidas = 0, bloqueado = false, moveu = false
   const objetos = doc.objetos.flatMap((o): Objeto[] => {

@@ -32,7 +32,7 @@ footer .ajuda { flex: 1; overflow: hidden; text-overflow: ellipsis; } footer .av
 footer .zoom { min-width: 38px; text-align: center; font-variant-numeric: tabular-nums; }
 aside { grid-area: 2 / 3; border-left: 1px solid var(--linha); display: flex; flex-direction: column; min-height: 0; }
 .separadores { display: flex; border-bottom: 1px solid var(--linha); }
-.separadores button { flex: 1; border: 0; border-radius: 0; padding: 11px 0; border-bottom: 2px solid transparent; }
+.separadores button { flex: 1 1 auto; border: 0; border-radius: 0; padding: 11px 2px; border-bottom: 2px solid transparent; }
 .separadores [aria-selected=true] { border-color: var(--azul); color: var(--azul-escuro); font-weight: 600; }
 .painel { padding: 14px; overflow: auto; flex: 1; }
 .nota, .vazio p { color: var(--suave); margin: 0 0 8px; }
@@ -160,7 +160,7 @@ dialog.larga td:first-child { white-space: nowrap; }
 .revisao li:not(.versao) { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; } .revisao li.apontado { background: var(--azul-claro); } .revisao .versao .simples { margin: 0; }
 .letra { min-width: 24px; height: 24px; padding: 0 5px; border: 1px solid #a85a00; background: #a85a00 !important; color: #fff; font-weight: 600; } .resolvido .letra { background: #fff !important; color: #4c585c; border-color: #4c585c; } .revisao .resolvido p { color: var(--suave); }
 .acao-comentario [aria-pressed=true] { background: var(--azul-claro); color: var(--azul-escuro); border-color: var(--azul); } .guardar-versao { margin: 8px 0 6px; } .revisao label { display: block; margin-bottom: 4px; }
-dialog.comparar { width: min(1180px, calc(100vw - 40px)); } .comparar .cabeca { align-items: center; margin-bottom: 8px; } .comparar .rolar { max-height: 30vh; max-width: 760px; } .comparar .repor { margin: 12px 0 0; }
+dialog.comparar { width: min(1180px, calc(100vw - 40px)); } .comparar .cabeca { align-items: center; gap: 8px; margin-bottom: 8px; } .comparar .rolar { max-height: 30vh; max-width: 760px; } .comparar .repor { margin: 12px 0 0; }
 .lados { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .lados figure { margin: 0; min-width: 0; } .lados img { width: 100%; height: 44vh; object-fit: contain; display: block; } .lados figcaption { margin-bottom: 6px; }
 /* Partilhar */
 .partilha { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 28px; margin-top: 12px; } .partilha .qr { text-align: center; } .partilha img { width: 220px; height: 220px; display: block; margin-bottom: 6px; }
@@ -177,3 +177,6 @@ button { min-height: 24px; } .simples { padding: 4px 0; } .opcao { min-height: 2
 .vista-folha { width: 100%; height: 100%; min-height: 0; }
 #estreito { display: none; margin: 0; padding: 12px 14px; background: #fdf4e3; font-size: 16px; } #estreito a { color: var(--azul-escuro); }
 @media (max-width: 860px) and (pointer: coarse) { #estreito { display: block; } }
+.ponte .segmentos { display: flex; margin: 6px 0; } .ponte .segmentos button { flex: 1; border-radius: 0; margin-left: -1px; } .ponte .segmentos button:first-child { border-radius: 5px 0 0 5px; margin: 0; } .ponte .segmentos button:last-child { border-radius: 0 5px 5px 0; } .ponte .segmentos [aria-pressed=true] { background: var(--azul-claro); border-color: var(--azul); color: var(--azul-escuro); font-weight: 600; position: relative; }
+.ponte h2 { font-size: 15px; margin: 0; } .ponte h3 { font-size: 13px; margin: 16px 0 3px; } .ponte p { margin: 0 0 8px; } .ponte .visto { display: flex; gap: 8px; align-items: center; min-height: 28px; } .ponte dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; margin: 14px 0 8px; } .ponte dt { color: var(--suave); } .ponte dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } .ponte a { color: var(--azul-escuro); }
+.comparar .cabeca .espaco { flex: 1; } .comparar figure h3 { font-size: 15px; margin: 0 0 6px; } .comparar figure p { margin: 8px 0 0; max-width: 60ch; }

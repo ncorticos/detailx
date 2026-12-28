@@ -5,7 +5,7 @@ import { mesmaFicha } from '../modelo/fichaMaterial'
 import { material, type Material } from '../modelo/materiais'
 import { documentoVazio } from '../modelo/exemplo'
 import { modelos } from '../modelo/modelos'
-import { mudarEspessura } from '../modelo/modelos/remodelar'
+import { lerAtual, mudarEspessura, remodelar } from '../modelo/modelos/remodelar'
 import { formatarMm } from '../modelo/numeros'
 import * as P from '../modelo/projeto'
 import type { Fundo } from '../modelo/fundo'
@@ -49,6 +49,8 @@ export interface Estado {
   aviso: string | null
   /** Último aviso que só confirma o que se fez: não é um problema, e não se mostra como erro. */
   confirmacao: string | null
+  /** Assinalar a ponte térmica no desenho. É só vista: não se guarda. */
+  verPonte: boolean
   /** Separador «Revisão» aberto: mostra os comentários no desenho. */
   revisao: boolean
   /** Onde vai ficar o comentário que se está a escrever. */
@@ -65,6 +67,9 @@ export interface Estado {
   mudarEspessura(id: string, camada: number, espessura: number): void
   /** Troca o desenho do detalhe aberto num só passo do histórico. */
   alterarDesenho(doc: Documento): void
+  /** Muda o isolamento que corrige a ponte térmica do detalhe aberto. */
+  corrigirPonte(valor: number): void
+  mostrarPonte(sim: boolean): void
   moverSelecao(dx: number, dy: number): void
   apagarSelecao(): void
   ordenarSelecao(para: 'frente' | 'tras'): void
@@ -163,7 +168,7 @@ export const criarEstado = () => create<Estado>()((set, get) => {
   const primeiro = inicial.detalhes[0].id
   return {
     projeto: inicial, ativo: primeiro, doc: P.documentoDe(inicial, primeiro), guardado: inicial, ficheiro: null, recuperado: false, abertura: 0, copiaFalhou: false, passado: [], futuro: [], selecao: [], ferramenta: 'selecionar',
-    layerAtivo: 'construcao', grelha: 10, ajuste: true, aviso: null, confirmacao: null, realce: null, revisao: false, pontoComentario: null, comentario: null,
+    layerAtivo: 'construcao', grelha: 10, ajuste: true, aviso: null, confirmacao: null, verPonte: true, realce: null, revisao: false, pontoComentario: null, comentario: null,
 
     escolherFerramenta: (ferramenta) => set({ ferramenta, aviso: null, ...(ferramenta === 'selecionar' ? {} : { selecao: [] }) }),
     selecionar: (ids) => set((s) => ({
@@ -196,6 +201,15 @@ export const criarEstado = () => create<Estado>()((set, get) => {
       get().alterarObjeto(id, (x) => (x.tipo === 'elemento' ? { ...x, camadas: x.camadas.map((c, i) => (i === camada ? { ...c, espessura } : c)), y: x.direcao === 'horizontal' ? x.y + o.camadas[camada].espessura - espessura : x.y } : x))
       set({ aviso: m ? `${m.tipo === 'limites' ? `${a.limites} ${formatarMm(m.min)} ${a.e} ${formatarMm(m.max)} mm. ` : ''}${a.soPeca}` : null })
     },
+    corrigirPonte: (valor) => {
+      const { doc } = get(), parametro = lerAtual(doc, t) && modelos.find((m) => m.id === doc.modelo?.id && m.ponte)?.parametros[0].id
+      const r = parametro && remodelar(doc, { [parametro]: valor }, {}, t), a = t.selecao.modelo
+      if (!r) return
+      if (r.bloqueado) { set({ aviso: a.bloqueado }); return }
+      get().alterarDesenho(r.doc)
+      set({ aviso: [...(r.mexidas ? [a.mexidas] : []), ...(r.acrescentados ? [a.acrescentados] : [])].join(' ') || null })
+    },
+    mostrarPonte: (verPonte) => set({ verPonte }),
     alterarDesenho: (doc) => { alterar(() => doc); set((s) => acertar(s.doc, s)) },
     moverSelecao: (dx, dy) => {
       const ids = comEtiquetas(editaveis())

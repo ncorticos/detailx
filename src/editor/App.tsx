@@ -18,6 +18,8 @@ import { Separadores } from './Separadores'
 import { PainelLayers } from './PainelLayers'
 import { PainelMateriais } from './PainelMateriais'
 import { PainelSelecao } from './PainelSelecao'
+import { ePonte } from '../modelo/ponteTermica'
+import { PainelPonte } from './PainelPonte'
 import { PainelRevisao } from './PainelRevisao'
 import { Partilhar } from './Partilhar'
 import { Pergunta } from './Pergunta'
@@ -53,7 +55,10 @@ function EstadoFicheiro({ comAviso }: { comAviso: boolean }) {
 export function App({ inicial }: { inicial: Pagina }) {
   const { doc, projeto, ativo, ferramenta, passado, futuro, selecao, abertura } = useEditor()
   const a = useEditor.getState()
-  const [separador, setSeparador] = useState<'selecao' | 'materiais' | 'layers' | 'pedir' | 'revisao'>('selecao')
+  const daPonte = ePonte(doc.modelo?.id)
+  const [escolhido, setSeparador] = useState<'selecao' | 'materiais' | 'layers' | 'pedir' | 'revisao' | 'ponte'>('selecao')
+  /** O separador da ponte térmica só existe nos detalhes que a têm. */
+  const separador = escolhido === 'ponte' && !daPonte ? 'selecao' : escolhido
   const [pedido, setPedido] = useState({ de: '', frase: '' })
   const [editaArtes, setEditaArtes] = useState(false)
   const [folha, setFolha] = useState(false), [partilha, setPartilha] = useState(false)
@@ -74,6 +79,9 @@ export function App({ inicial }: { inicial: Pagina }) {
   const pedir = (o: keyof typeof acoes) => { if (porGuardar()) setPergunta(o); else void acoes[o]() }
   // Selecionar no desenho abre as medidas, exceto a quem está a escolher materiais
   useEffect(() => { if (selecao.length) setSeparador((s) => (s === 'materiais' || s === 'pedir' || s === 'revisao' ? s : 'selecao')) }, [selecao])
+
+  // Ao abrir um destes detalhes, a explicação fica logo à vista
+  useEffect(() => { if (ePonte(useEditor.getState().doc.modelo?.id)) { setSeparador('ponte'); useEditor.getState().mostrarRevisao(false) } }, [ativo])
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -140,9 +148,9 @@ export function App({ inicial }: { inicial: Pagina }) {
       </nav>
       <main inert={!noDesenho}><h1 className="so-leitor">{nomeCompleto(doc)}</h1><AreaDesenho key={abertura} /></main>
       <aside aria-label={t.teclado.painel} inert={!noDesenho}>{editaArtes ? <EditorArtes aoConcluir={() => setEditaArtes(false)} /> : <>
-        <Separadores rotulo={t.teclado.painel} prefixo="sep" painel="painel" opcoes={['selecao', 'materiais', 'layers', 'pedir', 'revisao'] as const} nomes={t.separadores} ativo={separador} aoMudar={(x) => { setSeparador(x); a.mostrarRevisao(x === 'revisao') }} />
-        <div className="painel" id="painel" role="tabpanel" aria-labelledby={`sep-${separador}`}>{separador === 'selecao' ? <PainelSelecao /> : separador === 'materiais' ? <PainelMateriais aoAbrir={(id) => { setMaterialAberto(id); setPagina('biblioteca') }} /> : separador === 'pedir' ? <Alterar key={abertura} frase={pedido.de === ativo ? pedido.frase : ''} aoMudarFrase={(frase) => setPedido({ de: ativo, frase })} /> : separador === 'revisao' ? <PainelRevisao key={ativo} /> : <PainelLayers />}
-          {separador !== 'materiais' && separador !== 'pedir' && separador !== 'revisao' && <Legenda aoEditar={() => setEditaArtes(true)} />}</div>
+        <Separadores rotulo={t.teclado.painel} prefixo="sep" painel="painel" opcoes={['selecao', 'materiais', 'layers', 'pedir', 'revisao', ...(daPonte ? ['ponte' as const] : [])] as const} nomes={t.separadores} ativo={separador} aoMudar={(x) => { setSeparador(x); a.mostrarRevisao(x === 'revisao') }} />
+        <div className="painel" id="painel" role="tabpanel" aria-labelledby={`sep-${separador}`}>{separador === 'selecao' ? <PainelSelecao /> : separador === 'materiais' ? <PainelMateriais aoAbrir={(id) => { setMaterialAberto(id); setPagina('biblioteca') }} /> : separador === 'pedir' ? <Alterar key={abertura} frase={pedido.de === ativo ? pedido.frase : ''} aoMudarFrase={(frase) => setPedido({ de: ativo, frase })} /> : separador === 'revisao' ? <PainelRevisao key={ativo} /> : separador === 'ponte' ? <PainelPonte /> : <PainelLayers />}
+          {separador !== 'materiais' && separador !== 'pedir' && separador !== 'revisao' && separador !== 'ponte' && <Legenda aoEditar={() => setEditaArtes(true)} />}</div>
       </>}</aside>
       {pagina === 'detalhes' && <Detalhes aoAbrir={() => setPagina('desenho')} aoCriar={() => setPagina('modelos')} aoNovoProjeto={() => pedir('novo')} />}
       {pagina === 'modelos' && <Modelos aoUsar={() => setPagina('desenho')} />}

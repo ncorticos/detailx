@@ -8,9 +8,11 @@ import { formatarMm } from '../modelo/numeros'
 import { contornos, pecaEm, pecasDe } from '../modelo/pecas'
 import type { Grelha, Ponto } from '../modelo/tipos'
 import { limitesFundo, pontosFundo } from '../modelo/fundo'
+import { lerPonte } from '../modelo/ponteTermica'
 import { ampliar, enquadrar, paraEcra, paraModelo, type Vista } from '../modelo/vista'
 import { centro, dizerPonto, dizerSelecao, passoDaSeta, seguinte, trazer } from '../modelo/teclado'
 import { t } from '../textos'
+import { DesenhoPonte } from './DesenhoPonte'
 import { Pinos } from './Pinos'
 import { DesenhoObjeto, RAIO_ETIQUETA } from './DesenhoObjeto'
 import { DesenhoFundo } from './DesenhoFundo'
@@ -34,7 +36,7 @@ function pertoDe(fundo: Ponto[], movidos: Ponto[], d: Ponto, tolerancia: number)
 }
 
 export function AreaDesenho() {
-  const { doc, selecao, ferramenta, layerAtivo, grelha, ajuste, aviso, confirmacao, realce } = useEditor()
+  const { doc, selecao, ferramenta, layerAtivo, grelha, ajuste, aviso, confirmacao, realce, verPonte } = useEditor()
   const acoes = useEditor.getState()
   const svg = useRef<SVGSVGElement>(null)
   const [dim, setDim] = useState({ l: 0, a: 0 })
@@ -51,6 +53,7 @@ export function AreaDesenho() {
     const layers = new Map(doc.layers.map((l) => [l.id, l]))
     return doc.objetos.flatMap((o) => { const l = layers.get(o.layerId); return l?.visivel ? [{ o, cor: l.cor }] : [] })
   }, [doc])
+  const ponte = useMemo(() => (verPonte ? lerPonte(doc, t) : null), [doc, verPonte])
   const pecas = useMemo(() => visiveis.flatMap(({ o }) => pecasDe(o)), [visiveis])
   const arestas = useMemo(() => contornos(pecas), [pecas])
   const numeros = useMemo(() => {
@@ -266,6 +269,7 @@ export function AreaDesenho() {
                 )
               })}
               {previa && <g opacity={0.6} pointerEvents="none"><DesenhoObjeto o={previa} cor={corAtiva} escala={doc.escala} proprios={doc.materiais} /></g>}
+              {ponte && <DesenhoPonte p={ponte} escala={doc.escala} />}
               {realce && <g className="realce" pointerEvents="none">{pecas.filter((q) => q.materialId === realce).map((q) => <polygon key={q.chave} points={q.poligono.map((v) => `${v.x},${-v.y}`).join(' ')} />)}</g>}
             </g>
             <g pointerEvents="none" className="marcas">

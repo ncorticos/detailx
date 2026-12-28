@@ -22,7 +22,7 @@ export const pt = {
     desenhar: 'Setas movem o ponto, com Shift 10 vezes mais. Enter marca, Esc cancela.', polilinha: 'Setas movem o ponto, Enter marca. Enter duas vezes no mesmo sítio termina.',
     semMaterial: 'Sem material', marcados: 'Pontos marcados', painel: 'Painel do desenho',
   },
-  separadores: { selecao: 'Seleção', materiais: 'Materiais', layers: 'Layers', pedir: 'Pedir', revisao: 'Revisão' },
+  separadores: { selecao: 'Seleção', materiais: 'Materiais', layers: 'Layers', pedir: 'Pedir', revisao: 'Revisão', ponte: 'Ponte' },
   selecao: {
     modelo: { acompanhou: 'mudou no detalhe todo.', mexidas: 'As peças que mexeste à mão ficaram como estavam.', acrescentados: 'O que acrescentaste não saiu do sítio.', bloqueado: 'Há um layer bloqueado com peças que iam mudar. Desbloqueia-o primeiro.',
       limites: 'O modelo só vai de', e: 'a', soPeca: 'Só mudou esta peça: acerta à mão as cotas e as peças vizinhas.' },
@@ -167,7 +167,7 @@ export const pt = {
     titulo: 'Novo detalhe', branco: 'Começar em branco', materiais: 'materiais', escala: 'escala', voltar: 'Voltar aos modelos', medidas: 'Medidas', usar: 'Usar este modelo',
     aviso: 'Fica como um detalhe do teu projeto.', depois: 'Depois de usar, tudo se edita como num desenho feito à mão.',
     textos: { exterior: 'Exterior', interior: 'Interior', quarto: 'Quarto', duche: 'Duche', naoUtil: 'Espaço não útil' },
-    nenhum: 'Nenhum', pontes: 'Pontes térmicas', pontesNota: 'Ligações correntes onde a estrutura se aproxima do exterior. Abrem sem correção; nas medidas escolhes o isolamento que falta.', filtrar: 'Mostrar', todas: 'Todas',
+    nenhum: 'Nenhum', pontes: 'Pontes térmicas', pontesNota: 'Ligações correntes onde a estrutura se aproxima do exterior. A zona tracejada mostra por onde sai mais calor.', filtrar: 'Mostrar', todas: 'Todas',
     grupos: { paredes: 'Paredes', pavimentos: 'Pavimentos', coberturas: 'Coberturas', vaos: 'Vãos' },
     parametros: {
       isolamento: 'Isolamento da parede', alvenaria: 'Alvenaria', laje: 'Laje', betonilha: 'Betonilha', isolamentoCobertura: 'Isolamento da cobertura', platibanda: 'Altura da platibanda acima da brita',
@@ -186,6 +186,23 @@ export const pt = {
       pavimento: { nome: 'Pavimento sobre espaço não útil', nota: 'O isolamento do teto para na viga, e o calor sai para a garagem ou cave pela face dela. Corrige-se descendo o isolamento pela viga e um pouco pela parede.' },
       platibanda: { nome: 'Cobertura com platibanda em betão', nota: 'A platibanda continua a laje e só está isolada por fora. Corrige-se isolando também a face de dentro e o topo. O capeamento tem pingadeira de 10 × 10 mm, a 20 mm da extremidade, nos dois lados. A pendente da cobertura não está desenhada.' },
       estore: { nome: 'Caixa de estore', nota: 'O ar da caixa está quase à temperatura exterior e só uma tampa fina o separa do interior. Corrige-se forrando a caixa por dentro, no topo e na tampa. O estore e o caixilho são esquemáticos.' },
+    },
+  },
+  ponte: {
+    titulo: 'Ponte térmica', assinalar: 'Assinalar no desenho', soGuia: 'Não sai na folha do detalhe, só na da comparação.', corrente: 'U da parede corrente', zona: { betao: 'U na zona do betão', tampa: 'U na tampa da caixa' }, zonaOutra: 'U nesta zona',
+    preencher: 'por preencher', falta: 'Falta a condutibilidade de {x}. Podes escrevê-la na biblioteca, com a fonte.', semLinha: 'O desenho foi alterado e a conta já não atravessa esta zona.', naoSeAplica: 'não se aplica',
+    vezes: 'Por cada m², esta zona perde {n} vezes o calor que a parede perde.', quase: 'A zona fica quase igual à parede.',
+    camadas: 'Conta camada a camada, como no relatório térmico. Não inclui o que se perde a mais no encontro das peças: isso é o ψ.',
+    soPsi: 'Aqui o calor muda de direção dentro do betão, e uma conta camada a camada daria um valor errado. Só o ψ descreve esta perda.',
+    porque: 'Porque acontece', causa: 'O que pode causar', causaTexto: 'A superfície interior fica mais fria. Pode haver condensação, manchas e bolor, e gasta-se mais no aquecimento.', corrige: 'Como se corrige', desenhado: 'É o que está desenhado agora.',
+    comparar: 'Comparar com e sem correção', catalogo: 'Ver este tipo de ligação no catálogo do Itecons', sem: 'Sem correção', com: 'Com correção', comESem: 'com e sem correção', exportar: 'Exportar folha A4', fechar: 'Fechar', pelosPsi: 'Compara-se pelo ψ, não pelo U.', naoCabe: 'Os dois desenhos não cabem lado a lado numa folha A4.',
+    lista: {
+      pilar: { porque: 'O pilar chega à face da parede e ocupa o lugar do isolamento. O betão conduz muito mais calor do que o tijolo e do que o isolamento.', corrige: 'Recuar o pilar, para o isolamento da parede passar à frente sem interrupção. Se não for possível, pôr pelo menos uma faixa de XPS.' },
+      viga: { porque: 'A viga e a laje avançam até ao exterior e cortam o isolamento da parede. O calor sai pelo betão dos dois pisos.', corrige: 'Recuar a viga, para o isolamento da parede passar à frente. Se não for possível, forrar o betão com XPS.' },
+      varanda: { porque: 'A laje sai do interior para a varanda sem nada que a interrompa. A varanda arrefece a laje como a alheta de um radiador.', corrige: 'Separar a varanda da laje com um elemento de corte térmico, dimensionado pelo projeto de estruturas.' },
+      pavimento: { porque: 'O isolamento do teto para na viga. O calor desce pela viga e sai para o espaço não útil pela face sem isolamento.', corrige: 'Descer o isolamento pela face da viga e prolongá-lo um pouco pela parede.' },
+      platibanda: { porque: 'A platibanda é a continuação da laje. Está isolada por fora, mas perde calor pela face de dentro e pelo topo.', corrige: 'Envolver a platibanda dos três lados e ligar esse isolamento ao da cobertura.' },
+      estore: { porque: 'O ar da caixa está quase à temperatura exterior. Entre ele e o interior há só uma tampa fina.', corrige: 'Forrar a caixa por dentro, no topo e na tampa, e vedar as juntas.' },
     },
   },
   descrever: {

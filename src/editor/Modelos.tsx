@@ -17,7 +17,7 @@ export function Modelos({ aoUsar }: { aoUsar(): void }) {
   if (escolhido) return <Medir modelo={escolhido} aoVoltar={() => setEscolhido(null)} aoUsar={aoUsar} />
   const cartoes = (pontes: boolean) => iniciais.filter(({ m }) => !!m.ponte === pontes && (!pontes || !grupo || m.ponte === grupo)).map(({ m, doc }) => (
     <li key={m.id}><button onClick={() => setEscolhido(m)}>
-      <Previsao doc={doc} />
+      <Previsao doc={doc} comPonte />
       <strong>{x.lista[m.id].nome}</strong>
       <span className="nota">{construirLegenda(doc).reduce((s, g) => s + g.itens.length, 0)} {x.materiais}, {x.escala} 1:{doc.escala}</span>
     </button></li>
@@ -44,7 +44,7 @@ function Medir({ modelo, aoVoltar, aoUsar }: { modelo: Modelo; aoVoltar(): void;
   const texto = x.lista[modelo.id]
   return (
     <section role="main" className="pagina medir" aria-labelledby="titulo-modelo">
-      <Previsao doc={doc} />
+      <Previsao doc={doc} comPonte />
       <div className="lateral">
         <button className="simples" autoFocus onClick={aoVoltar}>{x.voltar}</button>
         <h1 id="titulo-modelo">{texto.nome}</h1>
