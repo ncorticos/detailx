@@ -66,15 +66,15 @@ export function Descrever({ aoUsar }: { aoUsar(): void }) {
               {r.i.semUso.length > 0 && <p>{x.semUso} {r.i.semUso.map((s) => `«${s}»`).join(', ')}.</p>}
               {r.duvidas.length > 0 && <p>{x.duvidas} {r.duvidas.join(' ')}</p>}
             </div>}
-            <h3>{x.confirma}</h3>
+            <h2>{x.confirma}</h2>
             <table><thead><tr><th>{x.parte}</th><th>{x.percebeu}</th><th>{x.origem}</th></tr></thead>
               <tbody>{proposta.linhas.map((l) => <tr key={l.tipo + ('id' in l ? l.id : '')} className={l.origem.tipo === 'ia' && l.origem.duvidosa ? 'duvidosa' : undefined}><td>{parte(l)}</td><td><b>{valor(l)}</b></td><td>{origem(l.origem)}</td></tr>)}</tbody></table>
             <div className="linha"><button className="principal" disabled={!proposta.pronta} onClick={() => usar(proposta.doc)}>{x.desenhar}</button><span className="nota">{x.mudar}</span></div>
           </>}
         </div>
-        {!r && <><h3>{x.exemplos}</h3><ul className="frases">{x.frases.map((f) => <li key={f}><button className="simples" onClick={() => { mudarFrase(f); if (quem === 'regras') regras(f) }}>{f}</button></li>)}</ul></>}
+        {!r && <><h2>{x.exemplos}</h2><ul className="frases">{x.frases.map((f) => <li key={f}><button className="simples" onClick={() => { mudarFrase(f); if (quem === 'regras') regras(f) }}>{f}</button></li>)}</ul></>}
       </div>
-      <div className="vista">{proposta?.pronta ? <><h3>{x.previsao}</h3><Previsao doc={proposta.doc} /></> : <p className="nota">{x.vazio}</p>}</div>
+      <div className="vista">{proposta?.pronta ? <><h2>{x.previsao}</h2><Previsao doc={proposta.doc} /></> : <p className="nota">{x.vazio}</p>}</div>
     </div>
   )
 }

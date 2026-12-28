@@ -18,5 +18,6 @@ App: https://ncorticos.github.io/detalhes-construtivos/
 - `src/modelo/contas.ts`: contas feitas à mão, comparadas com a app nos testes (`contas.test.ts`) e na página pública `contas/` (`src/contas`). Se mudares um valor ou uma fórmula de propósito, refaz a conta aqui.
 - `src/modelo/folhaRelatorios.ts`: relatórios em A4. A forma comum a todos está em `relatorio.ts`.
 - Licenças das fontes: a ÖKOBAUDAT é gratuita, com a fonte citada. Os valores do LNEC podem ser divulgados.
+- `src/modelo/teclado.ts`: desenhar só com o teclado e o que o leitor de ecrã diz. No desenho: Enter escolhe ou marca, setas movem (Shift, 10 vezes mais), + − 0 ampliam. `src/editor/Separadores.tsx`: separadores com setas.
 - `src/editor`: interface. `src/textos`: textos em PT-PT.
 - Cada envio para `main` corre os testes e publica a app (`.github/workflows/publicar.yml`).

@@ -70,18 +70,18 @@ export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f
             {r.duvidas.length > 0 && <p>{d.duvidas} {r.duvidas.join(' ')}</p>}
           </div>}
           {novo ? <>
-            <h3>{x.confirma}</h3>
+            <h2>{x.confirma}</h2>
             <table><thead><tr><th>{x.parte}</th><th>{x.antes}</th><th>{x.depois}</th></tr></thead>
               <tbody>{mudanca.linhas.map((l) => <tr key={l.tipo + l.id} className={l.duvidosa ? 'duvidosa' : undefined}><td>{nomeParte(l)}</td><td>{valor(l, l.antes)}</td><td><b>{valor(l, l.depois)}</b>{l.duvidosa && <small>{x.confere}</small>}</td></tr>)}</tbody></table>
             {novo.mexidas > 0 && <p className="realce">{contar(novo.mexidas, x.mexidas)}</p>}
             {novo.acrescentados > 0 && <p className="nota">{contar(novo.acrescentados, x.acrescentados)}</p>}
             {novo.bloqueado && <p className="erro">{x.bloqueado}</p>}
             <div className="linha"><button className="principal" disabled={novo.bloqueado || !r.i.perguntas.every((p) => respondida(r.i, p))} onClick={() => aplicar(novo.doc)}>{x.aplicar}</button><button onClick={() => setR(null)}>{x.cancelar}</button></div>
-            <h3>{x.previsao}</h3><div className="depois"><Previsao doc={novo.doc} /></div>
+            <h2>{x.previsao}</h2><div className="depois"><Previsao doc={novo.doc} /></div>
           </> : r.i.perguntas.every((p) => respondida(r.i, p)) && <p>{x.nada}</p>}
         </>}
       </div>
-      {!r && <><h3>{d.exemplos}</h3><ul className="frases">{x.exemplos[atual.id].map((f) => <li key={f}><button className="simples" onClick={() => { mudar(f); if (quem === 'regras') ver(f) }}>{f}</button></li>)}</ul></>}
+      {!r && <><h2>{d.exemplos}</h2><ul className="frases">{x.exemplos[atual.id].map((f) => <li key={f}><button className="simples" onClick={() => { mudar(f); if (quem === 'regras') ver(f) }}>{f}</button></li>)}</ul></>}
     </div>
   )
 }

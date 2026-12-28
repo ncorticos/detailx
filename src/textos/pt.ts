@@ -2,7 +2,7 @@
 export const pt = {
   documento: { exemplo: 'Casa de exemplo', semNome: 'Detalhe sem nome', nome: 'Nome do detalhe', projeto: 'Nome do projeto', projetoSemNome: 'Projeto sem nome' },
   barra: { abrir: 'Abrir', guardar: 'Guardar', partilhar: 'Partilhar', exportar: 'Exportar', anular: 'Anular', refazer: 'Refazer', escala: 'Escala' },
-  ferramentas: { selecionar: 'Selecionar', camadas: 'Camadas', linha: 'Linha', polilinha: 'Polilinha', retangulo: 'Retângulo', circulo: 'Círculo', texto: 'Texto', cota: 'Cota', etiqueta: 'Etiqueta', rotura: 'Rotura', fundo: 'Mover o fundo', comentario: 'Novo comentário' },
+  ferramentas: { rotulo: 'Ferramentas de desenho', selecionar: 'Selecionar', camadas: 'Camadas', linha: 'Linha', polilinha: 'Polilinha', retangulo: 'Retângulo', circulo: 'Círculo', texto: 'Texto', cota: 'Cota', etiqueta: 'Etiqueta', rotura: 'Rotura', fundo: 'Mover o fundo', comentario: 'Novo comentário' },
   ajudas: {
     selecionar: 'Clica para selecionar, arrasta para mover. Shift junta à seleção.',
     camadas: 'Marca dois pontos: na vertical faz parede, na horizontal faz laje.',
@@ -16,6 +16,11 @@ export const pt = {
     etiqueta: 'Clica em cima de um material e depois onde queres o número.',
     fundo: 'Clica num ponto do fundo e depois onde ele deve ficar. Esc cancela.',
     comentario: 'Clica no ponto do desenho a que o comentário se refere. Esc cancela.',
+  },
+  teclado: {
+    selecionar: 'Enter escolhe o seguinte, Shift+Enter o anterior. Setas movem. + − 0 ampliam.',
+    desenhar: 'Setas movem o ponto, com Shift 10 vezes mais. Enter marca, Esc cancela.', polilinha: 'Setas movem o ponto, Enter marca. Enter duas vezes no mesmo sítio termina.',
+    semMaterial: 'Sem material', marcados: 'Pontos marcados', painel: 'Painel do desenho',
   },
   separadores: { selecao: 'Seleção', materiais: 'Materiais', layers: 'Layers', pedir: 'Pedir', revisao: 'Revisão' },
   selecao: {
@@ -80,7 +85,7 @@ export const pt = {
   },
   relatorios: {
     termica: 'Térmica', linha: 'Linha', semLinha: 'Sem linha de cálculo', comLinha: 'com a linha de cálculo', nova: 'Nova linha de cálculo', cancelar: 'Cancelar', trocar: 'Trocar os lados', apagar: 'Apagar linha',
-    ajuda: 'A linha vermelha diz que camadas entram na conta.', marca: 'Clica no desenho do lado de fora do elemento e depois do lado de dentro. Esc cancela.',
+    ajuda: 'A linha vermelha diz que camadas entram na conta.', marca: 'Clica no desenho do lado de fora do elemento e depois do lado de dentro. Com o teclado, as setas movem o ponto (Shift anda mais) e Enter marca. Esc cancela.',
     naoAtravessa: 'Essa linha não atravessa nenhum material. Tenta outra vez.', semLinhaAjuda: 'Para ver os relatórios deste detalhe, carrega em «Nova linha de cálculo» e marca a parede, a cobertura ou o pavimento a calcular.',
     perdida: 'A linha de cálculo já não atravessa nenhum material. Apaga-a e marca outra.', ver: 'Ver relatório', folha: 'Relatório, A4', nomeFicheiro: 'relatório', separadores: 'Relatórios deste detalhe', abas: { termica: 'Térmica', carbono: 'Carbono', som: 'Som' }, voltar: 'Voltar aos relatórios', pdf: 'Descarregar PDF',
     entre: 'O lado de fora também é um espaço interior', outro: 'Outro espaço', semU: 'U por calcular', estimativa: 'Estimativa de anteprojeto', incompleta: 'Estimativa de anteprojeto, incompleta',

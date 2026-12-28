@@ -59,7 +59,7 @@ export function Folha({ aoVoltar }: { aoVoltar(): void }) {
         {q && ('falta' in q || !folha.qrCabe) && <p className="erro">{t.partilhar.semQrNaFolha['falta' in q ? q.falta : 'espaco']}</p>}
         {pronta && <p className="nota">{x.imprimir}</p>}
       </div>
-      <img src={imagem} alt={`${x.titulo}: ${doc.nome}`} />
+      <div className="vista-folha" role="main"><img src={imagem} alt={`${x.titulo}: ${doc.nome}`} /></div>
       {dxf && <ExportarDxf doc={doc} nome={nome} aoFechar={() => setDxf(false)} />}
     </div>
   )

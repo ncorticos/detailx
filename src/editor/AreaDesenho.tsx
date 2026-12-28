@@ -1,14 +1,15 @@
 // Área de desenho: zoom, deslocação, ferramentas, seleção e barra de estado.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as KE, type PointerEvent as PE } from 'react'
 import { layerEditavel, useEditor } from '../estado/editor'
 import { criarObjeto, pontosNecessarios } from '../modelo/criar'
-import { ajustar, ajustarDeslocacao, distancia, limites, limitesTodos, ortogonal, pontosNotaveis } from '../modelo/geometria'
+import { aGrelha, ajustar, ajustarDeslocacao, distancia, limites, limitesTodos, ortogonal, pontosNotaveis } from '../modelo/geometria'
 import { construirLegenda, numerosDaLegenda, objetosVisiveis } from '../modelo/legenda'
 import { formatarMm } from '../modelo/numeros'
 import { contornos, pecaEm, pecasDe } from '../modelo/pecas'
 import type { Grelha, Ponto } from '../modelo/tipos'
 import { limitesFundo, pontosFundo } from '../modelo/fundo'
 import { ampliar, enquadrar, paraEcra, paraModelo, type Vista } from '../modelo/vista'
+import { centro, dizerPonto, dizerSelecao, passoDaSeta, seguinte, trazer } from '../modelo/teclado'
 import { t } from '../textos'
 import { Pinos } from './Pinos'
 import { DesenhoObjeto, RAIO_ETIQUETA } from './DesenhoObjeto'
@@ -43,6 +44,8 @@ export function AreaDesenho() {
   const [desvio, setDesvio] = useState<Ponto | null>(null)
   const [espaco, setEspaco] = useState(false)
   const gesto = useRef<Gesto | null>(null)
+  /** Foco pelo teclado: muda a ajuda. `aponta`: o ponto a marcar é o das setas, não o do rato. */
+  const [teclado, setTeclado] = useState(false), [aponta, setAponta] = useState(false)
 
   const visiveis = useMemo(() => {
     const layers = new Map(doc.layers.map((l) => [l.id, l]))
@@ -75,7 +78,11 @@ export function AreaDesenho() {
     return () => obs.disconnect()
   }, [])
   useEffect(() => { if (!vista && dim.l > 0) verTudo() }, [vista, dim, verTudo])
-  useEffect(() => { setRascunho([]); setDesvio(null); gesto.current = null }, [ferramenta])
+  useEffect(() => {
+    setRascunho([]); setDesvio(null); gesto.current = null
+    // Escolhida a ferramenta, segue-se logo para o desenho
+    if (ferramenta !== 'selecionar') svg.current!.focus({ preventScroll: true })
+  }, [ferramenta])
 
   // A roda tem de ser ouvida fora do React para se poder impedir o zoom da página
   useEffect(() => {
@@ -150,8 +157,40 @@ export function AreaDesenho() {
     else setRascunho(ps)
   }
 
+  const teclar = (e: KE<SVGSVGElement>) => {
+    if (!vista || e.altKey || e.ctrlKey || e.metaKey) return
+    setTeclado(true)
+    const feito = () => { e.preventDefault(); e.stopPropagation() }
+    if (e.key === '+' || e.key === '=') { feito(); return aoCentro(1.25) }
+    if (e.key === '-') { feito(); return aoCentro(1 / 1.25) }
+    if (e.key === '0') { feito(); return verTudo() }
+    const mostrar = (p: Ponto) => setVista((v) => v && trazer(v, p, dim.l, dim.a, REGUA + 24))
+    if (ferramenta === 'selecionar') {
+      const px = passoDaSeta(e.key, e.shiftKey, 40)
+      if (e.key === 'Enter') {
+        feito()
+        const o = seguinte(doc, selecao, e.shiftKey ? -1 : 1)
+        if (o) { acoes.selecionar([o.id]); mostrar(centro(o)) }
+      } else if (px && !selecao.length) { feito(); setVista({ ...vista, ox: vista.ox - px.x, oy: vista.oy + px.y }) }
+      return // com objetos escolhidos, as setas movem-nos (App)
+    }
+    const d = passoDaSeta(e.key, e.shiftKey, grelha)
+    // Enter com a polilinha feita ao rato continua a terminá-la
+    if (!d && (e.key !== 'Enter' || (!aponta && rascunho.length))) return
+    feito()
+    const meio = paraModelo(vista, { x: dim.l / 2, y: dim.a / 2 }), de = cursor?.ponto ?? meio
+    if (d || !aponta) {
+      const p = { x: aGrelha(de.x, grelha) + (d?.x ?? 0), y: aGrelha(de.y, grelha) + (d?.y ?? 0) }
+      setCursor({ ponto: p, aPonto: false }); setAponta(true); mostrar(p); return
+    }
+    const ultimo = rascunho[rascunho.length - 1]
+    if (ferramenta === 'polilinha' && rascunho.length > 1 && distancia(de, ultimo) === 0) terminar(rascunho)
+    else marcar(de)
+  }
+
   const baixar = (e: PE<SVGSVGElement>) => {
     if (!vista) return
+    setTeclado(false)
     svg.current!.focus({ preventScroll: true })
     svg.current!.setPointerCapture(e.pointerId)
     const ecra = noEcra(e)
@@ -176,7 +215,7 @@ export function AreaDesenho() {
       setVista((v) => v && { ...v, ox: v.ox + ecra.x - x, oy: v.oy + ecra.y - y })
       return
     }
-    setCursor(noModelo(e))
+    setCursor(noModelo(e)); setAponta(false)
     if (g?.tipo === 'mover') {
       if (!g.ativo && distancia(ecra, g.inicioEcra) < 4) return
       g.ativo = true
@@ -208,10 +247,11 @@ export function AreaDesenho() {
 
   return (
     <>
-      <svg ref={svg} className="area" tabIndex={0} role="application" aria-label={t.desenho}
+      <svg ref={svg} className="area" tabIndex={0} role="application" aria-label={t.desenho} aria-describedby="ajuda-desenho"
+        onKeyDown={teclar} onFocus={(e) => setTeclado(e.currentTarget.matches(':focus-visible'))} onBlur={() => setTeclado(false)}
         style={{ cursor: espaco ? 'grab' : ferramenta === 'selecionar' ? 'default' : 'crosshair' }}
         onPointerDown={baixar} onPointerMove={andar} onPointerUp={soltar}
-        onPointerCancel={() => { gesto.current = null; setDesvio(null) }} onPointerLeave={() => setCursor(null)}>
+        onPointerCancel={() => { gesto.current = null; setDesvio(null) }} onPointerLeave={() => { if (!aponta) setCursor(null) }}>
         {vista && (
           <>
             <FundoGrelha vista={vista} grelha={grelha} />
@@ -251,13 +291,14 @@ export function AreaDesenho() {
           </>
         )}
       </svg>
+      <p className="so-leitor" aria-live="polite">{ferramenta === 'selecionar' ? dizerSelecao(doc, selecao, t) : aponta && cursor ? `${dizerPonto(doc, cursor.ponto, t)}${rascunho.length ? `. ${t.teclado.marcados}: ${rascunho.length}` : ''}` : ''}</p>
       <footer>
         <span className="coord">x {cursor ? formatarMm(cursor.ponto.x) : '–'}</span>
         <span className="coord">y {cursor ? formatarMm(cursor.ponto.y) : '–'} mm</span>
         <label>{t.estado.grelha} <select value={grelha} onChange={(e) => acoes.definirGrelha(Number(e.target.value) as Grelha)}>
           {[1, 5, 10].map((v) => <option key={v} value={v}>{v} mm</option>)}</select></label>
         <button aria-pressed={ajuste} onClick={acoes.alternarAjuste}>{t.estado.ajuste} {ajuste ? t.estado.ligado : t.estado.desligado}</button>
-        <span className={aviso ? 'ajuda aviso' : 'ajuda'} role="status">{aviso ?? t.ajudas[ferramenta]}</span>
+        <span id="ajuda-desenho" className={aviso ? 'ajuda aviso' : 'ajuda'} role="status">{aviso ?? (teclado ? (ferramenta === 'selecionar' || ferramenta === 'polilinha' ? t.teclado[ferramenta] : t.teclado.desenhar) : t.ajudas[ferramenta])}</span>
         <button aria-label={t.estado.reduzir} onClick={() => aoCentro(1 / 1.25)}>−</button>
         <span className="zoom" title={t.estado.papel}>{vista ? Math.round((vista.zoom * doc.escala / PX_POR_MM) * 100) : 100}%</span>
         <button aria-label={t.estado.ampliar} onClick={() => aoCentro(1.25)}>+</button>

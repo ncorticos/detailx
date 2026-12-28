@@ -31,11 +31,11 @@ export function corpoObra(doc: Documento, versao: DaVersao, t: Textos): string {
   }
   const data = new Date(versao.data).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' })
   return `<header><h1>${seguro(nomeCompleto(doc))}</h1><p>${seguro([doc.projeto, `${x.versao} ${versao.numero}, ${data}`].filter(Boolean).join('. '))}</p></header>
-<div class="desenho" tabindex="0" role="group" aria-label="${seguro(x.desenho)}">${desenho}<button type="button" class="tudo">${seguro(x.verTudo)}</button></div>
+<main><div class="desenho" tabindex="0" role="group" aria-label="${seguro(x.desenho)}">${desenho}<button type="button" class="tudo">${seguro(x.verTudo)}</button></div>
 <section class="legenda" aria-label="${seguro(x.legenda)}">${grupos.map((g) => `<h2>${seguro(g.nome ?? t.legenda.porAtribuir)}</h2>${g.itens.map(({ numero, material: m }) => {
     const quadro = [{ x: 0, y: 0 }, { x: 12, y: 0 }, { x: 12, y: 8 }, { x: 0, y: 8 }], e = espessuras(m.id)
     return `<button type="button" data-n="${numero}" aria-pressed="false"><b>${numero}</b>${amostra(escreverSvg(formasMaterial(m, quadro, 1, 0, { layer: null, cor: TINTA }), 12, 8, m.nome))}<span>${seguro(m.nome)}</span><i>${e.length ? `${e.map(formatarMm).join(x.e)} mm` : ''}</i></button>`
-  }).join('')}`).join('')}</section>`
+  }).join('')}`).join('')}</section></main>`
 }
 
 /** Página completa num só ficheiro, para abrir sem rede. */

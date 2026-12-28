@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { abrir, guardar } from '../estado/ficheiros'
+import { passoDaSeta } from '../modelo/teclado'
+import { nomeCompleto } from '../modelo/projeto'
 import { ESCALAS, type Escala, type Ferramenta } from '../modelo/tipos'
 import { t } from '../textos'
 import { Biblioteca } from './Biblioteca'
@@ -12,6 +14,7 @@ import { Detalhes } from './Detalhes'
 import { Folha } from './Folha'
 import { EditorArtes, Legenda } from './Legenda'
 import { Modelos } from './Modelos'
+import { Separadores } from './Separadores'
 import { PainelLayers } from './PainelLayers'
 import { PainelMateriais } from './PainelMateriais'
 import { PainelSelecao } from './PainelSelecao'
@@ -90,10 +93,11 @@ export function App() {
         if (k === 'y') { e.preventDefault(); e_.refazer() }
         return
       }
-      if (e.altKey || paginaAtual.current !== 'desenho') return
+      // No painel, as teclas são do painel: nada se apaga nem se move sem querer
+      if (e.altKey || paginaAtual.current !== 'desenho' || (e.target instanceof Element && e.target.closest('aside'))) return
       if (k === 'delete' || k === 'backspace') { e.preventDefault(); e_.apagarSelecao(); return }
-      const setas: Record<string, [number, number]> = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, 1], arrowdown: [0, -1] }
-      if (setas[k] && e_.selecao.length) { e.preventDefault(); e_.moverSelecao(setas[k][0] * e_.grelha, setas[k][1] * e_.grelha); return }
+      const d = passoDaSeta(e.key, e.shiftKey, e_.grelha)
+      if (d && e_.selecao.length) { e.preventDefault(); e_.moverSelecao(d.x, d.y); return }
       const f = ferramentas.find((x) => x.tecla.toLowerCase() === k)
       if (f) e_.escolherFerramenta(f.id)
     }
@@ -101,6 +105,12 @@ export function App() {
     window.addEventListener('keydown', tecla); window.addEventListener('beforeunload', sair)
     return () => { window.removeEventListener('keydown', tecla); window.removeEventListener('beforeunload', sair) }
   }, [])
+
+  useEffect(() => { document.title = `${t.paginas[pagina]}. ${t.contas.app}` }, [pagina])
+  // Quando o botão que se usou desaparece com a página, o foco segue para a página nova
+  useEffect(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>(pagina === 'desenho' ? '.area' : '.paginas [aria-current]')?.focus({ preventScroll: true }) }, [pagina])
+  const exportar = useRef<HTMLButtonElement>(null), esteve = useRef(false)
+  useEffect(() => { if (folha) esteve.current = true; else if (esteve.current) { esteve.current = false; exportar.current?.focus() } }, [folha])
 
   return (
     <>
@@ -119,22 +129,18 @@ export function App() {
         {noDesenho && <><label>{t.barra.escala} <select value={doc.escala} onChange={(e) => a.definirEscala(Number(e.target.value) as Escala)}>
           {ESCALAS.map((v) => <option key={v} value={v}>1:{v}</option>)}</select></label>
         <button onClick={() => setPartilha(true)}>{t.barra.partilhar}</button>
-        <button className="principal" onClick={() => setFolha(true)}>{t.barra.exportar}</button></>}
+        <button ref={exportar} className="principal" onClick={() => setFolha(true)}>{t.barra.exportar}</button></>}
       </header>
-      <nav inert={!noDesenho}>
+      <nav aria-label={t.ferramentas.rotulo} inert={!noDesenho}>
         {ferramentas.map((f) => (
           <button key={f.id} aria-pressed={ferramenta === f.id} title={`${t.ferramentas[f.id]} (${f.tecla})`} onClick={() => a.escolherFerramenta(f.id)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={f.icone} /></svg>{t.ferramentas[f.id]}
           </button>
         ))}
       </nav>
-      <main inert={!noDesenho}><AreaDesenho key={abertura} /></main>
-      <aside inert={!noDesenho}>{editaArtes ? <EditorArtes aoConcluir={() => setEditaArtes(false)} /> : <>
-        <div className="separadores" role="tablist">
-          {(['selecao', 'materiais', 'layers', 'pedir', 'revisao'] as const).map((x) => (
-            <button key={x} role="tab" id={`sep-${x}`} aria-controls="painel" aria-selected={separador === x} onClick={() => { setSeparador(x); a.mostrarRevisao(x === 'revisao') }}>{t.separadores[x]}</button>
-          ))}
-        </div>
+      <main inert={!noDesenho}><h1 className="so-leitor">{nomeCompleto(doc)}</h1><AreaDesenho key={abertura} /></main>
+      <aside aria-label={t.teclado.painel} inert={!noDesenho}>{editaArtes ? <EditorArtes aoConcluir={() => setEditaArtes(false)} /> : <>
+        <Separadores rotulo={t.teclado.painel} prefixo="sep" painel="painel" opcoes={['selecao', 'materiais', 'layers', 'pedir', 'revisao'] as const} nomes={t.separadores} ativo={separador} aoMudar={(x) => { setSeparador(x); a.mostrarRevisao(x === 'revisao') }} />
         <div className="painel" id="painel" role="tabpanel" aria-labelledby={`sep-${separador}`}>{separador === 'selecao' ? <PainelSelecao /> : separador === 'materiais' ? <PainelMateriais aoAbrir={(id) => { setMaterialAberto(id); setPagina('biblioteca') }} /> : separador === 'pedir' ? <Alterar key={abertura} frase={pedido.de === ativo ? pedido.frase : ''} aoMudarFrase={(frase) => setPedido({ de: ativo, frase })} /> : separador === 'revisao' ? <PainelRevisao key={ativo} /> : <PainelLayers />}
           {separador !== 'materiais' && separador !== 'pedir' && separador !== 'revisao' && <Legenda aoEditar={() => setEditaArtes(true)} />}</div>
       </>}</aside>

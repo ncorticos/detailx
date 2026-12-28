@@ -23,6 +23,7 @@ export function PainelMateriais({ aoAbrir }: { aoAbrir(id: string): void }) {
   const grupos = agrupar(doc, procurar(todos, texto))
   return (
     <div className="biblioteca">
+      <h2 className="so-leitor">{t.separadores.materiais}</h2>
       <input type="search" aria-label={x.procurar} placeholder={x.procurar} value={texto} onChange={(e) => setTexto(e.target.value)} />
       {!grupos.length && <p className="nota">{x.nenhum}</p>}
       {grupos.map((g) => (

@@ -15,7 +15,7 @@ export function Modelos({ aoUsar }: { aoUsar(): void }) {
   const iniciais = useMemo(() => modelos.map((m) => ({ m, doc: m.criar({}, t) })), [])
   if (escolhido) return <Medir modelo={escolhido} aoVoltar={() => setEscolhido(null)} aoUsar={aoUsar} />
   return (
-    <section className="pagina galeria" aria-labelledby="titulo-modelos">
+    <section role="main" className="pagina galeria" aria-labelledby="titulo-modelos">
       <div className="topo"><h1 id="titulo-modelos">{x.titulo}</h1><button onClick={() => { useEditor.getState().novoDetalhe(); aoUsar() }}>{x.branco}</button></div>
       <Descrever aoUsar={aoUsar} />
       <h2>{t.descrever.ou}</h2>
@@ -36,13 +36,13 @@ function Medir({ modelo, aoVoltar, aoUsar }: { modelo: Modelo; aoVoltar(): void;
   const legenda = useMemo(() => construirLegenda(doc), [doc])
   const texto = x.lista[modelo.id]
   return (
-    <section className="pagina medir" aria-labelledby="titulo-modelo">
+    <section role="main" className="pagina medir" aria-labelledby="titulo-modelo">
       <Previsao doc={doc} />
       <div className="lateral">
         <button className="simples" autoFocus onClick={aoVoltar}>{x.voltar}</button>
-        <h2 id="titulo-modelo">{texto.nome}</h2>
+        <h1 id="titulo-modelo">{texto.nome}</h1>
         <p className="nota">{texto.nota}</p>
-        <h3>{x.medidas}</h3>
+        <h2>{x.medidas}</h2>
         {modelo.parametros.map((p) => (
           <div key={p.id} className="campo"><label htmlFor={`medida-${p.id}`}>{x.parametros[p.id]}, mm</label>
             <select id={`medida-${p.id}`} value={medidas[p.id]} onChange={(e) => setMedidas({ ...medidas, [p.id]: Number(e.target.value) })}>{p.opcoes.map((v) => <option key={v}>{v}</option>)}</select></div>

@@ -33,7 +33,7 @@ export function Detalhes({ aoAbrir, aoCriar, aoNovoProjeto }: { aoAbrir(): void;
   }
   const origem = (d: Detalhe) => projeto.detalhes.find((o) => o.id === d.varianteDe)?.codigo
   return (
-    <section className="pagina galeria detalhes" aria-labelledby="titulo-detalhes">
+    <section role="main" className="pagina galeria detalhes" aria-labelledby="titulo-detalhes">
       <div className="topo"><h1 id="titulo-detalhes">{x.titulo}</h1>
         <div className="botoes"><button onClick={aoNovoProjeto}>{x.novoProjeto}</button><button onClick={() => void exportar()}>{x.exportar}</button><button className="principal" onClick={aoCriar}>{x.novo}</button></div></div>
       <div role="status">{mensagem?.projeto === projeto && <div className={mensagem.erro ? 'diferente' : 'nota'}>{mensagem.titulo}{mensagem.linhas.length > 0 && <ul className="problemas">{mensagem.linhas.map((l) => <li key={l}>{l}</li>)}</ul>}</div>}</div>

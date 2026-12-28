@@ -69,7 +69,8 @@ export function Biblioteca({ visivel, escolhido, aoEscolher, preencher, aoPreenc
   }
 
   return (
-    <section className="pagina" hidden={!visivel} aria-label={t.paginas.biblioteca}>
+    <section role="main" className="pagina" hidden={!visivel} aria-labelledby="titulo-biblioteca">
+      <h1 id="titulo-biblioteca" className="so-leitor">{t.paginas.biblioteca}</h1>
       <div className="filtros" inert={!!form}>
         <div className="campo"><label htmlFor={`${raiz}q`}>{x.procurar}</label><input id={`${raiz}q`} type="search" value={f.texto} onChange={(e) => setF({ ...f, texto: e.target.value })} /></div>
         <div className="campo"><label htmlFor={`${raiz}arte`}>{x.arte}</label>
@@ -82,7 +83,7 @@ export function Biblioteca({ visivel, escolhido, aoEscolher, preencher, aoPreenc
               onChange={(e) => { setMaximo(e.target.value); setF({ ...f, condutibilidadeMax: lerMedida(e.target.value) }) }} /></div>
           <p id={`${raiz}nota`} className={maximoErrado ? 'erro' : 'nota'}>{maximoErrado ? x.maximoErrado : comValor ? `${comValor} ${x.comValor}` : x.semValores}</p>
         </fieldset>
-        <h3>{x.pessoal}</h3>
+        <h2>{x.pessoal}</h2>
         <p className="nota">{x.pessoalNota}</p>
         <button className="simples" onClick={() => void guardarBiblioteca()}>{x.guardarFicheiro}</button>
         <button className="simples" onClick={() => void abrirBiblioteca()}>{x.abrirFicheiro}</button>
