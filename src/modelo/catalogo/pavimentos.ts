@@ -31,7 +31,7 @@ export function muro(nome: string, { c, f }: Fachada, de: (j: number) => number,
   return r.map((q) => parede(nome, q.x, q.y1, q.y2, q.camadas))
 }
 /** Perfil em C na ponta de um pavimento de aço leve. */
-const perfil = (x: number, h: number) => area('aco', [[x, -h], [x + 50, -h], [x + 50, 1.5 - h], [x + 1.5, 1.5 - h], [x + 1.5, -1.5], [x + 50, -1.5], [x + 50, 0], [x, 0]])
+export const perfil = (x: number, h: number) => area('aco', [[x, -h], [x + 50, -h], [x + 50, 1.5 - h], [x + 1.5, 1.5 - h], [x + 1.5, -1.5], [x + 50, -1.5], [x + 50, 0], [x, 0]])
 
 interface Corte {
   nome: NomeLigacao; a: Fachada; pecas: Objeto[]

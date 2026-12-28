@@ -12,11 +12,11 @@ const TETO: Eixo = ['teto', ['sem', 'com']], FAIXA: Eixo = ['faixa', ['fora', 'd
 /** Chão da varanda, com ou sem isolamento por baixo da membrana. */
 const chaoVaranda = (isolamento = 0): Material[] => [['ceramico', 10], ['cimento-cola', 5], ['betonilha', 31], ['membrana-betuminosa', 4], ...(isolamento ? [['xps', isolamento] as Material] : [])]
 /** A camada está no lugar da viga. */
-const naViga = ({ f, x1, x2 }: Fachada, j: number) => f[j][0] >= x1 - 0.01 && f[j][1] <= x2 + 0.01
+export const naViga = ({ f, x1, x2 }: Fachada, j: number) => f[j][0] >= x1 - 0.01 && f[j][1] <= x2 + 0.01
 /** Parede por cima da laje: o acabamento de fora começa no chão da varanda e a alvenaria por cima da viga invertida. */
 const cima = (a: Fachada, e: Escolha, chao: number, piso = 0) => muro('Fachada de cima', a, (j) => (j === 0 ? chao : naViga(a, j) && e.viga === 'invertida' ? INVERTIDA : j === a.n ? piso : 0), () => TOPO)
 /** Viga e a faixa de isolamento dela, se tiver. */
-function viga({ x1, x2 }: Fachada, y1: number, y2: number, faixa: string | undefined, i: number) {
+export function viga({ x1, x2 }: Fachada, y1: number, y2: number, faixa: string | undefined, i: number) {
   const b1 = faixa === 'fora' ? x1 + i : x1, b2 = faixa === 'dentro' ? x2 - i : x2
   return [ret(BETAO, b1, y1, b2, y2), ...(faixa === 'fora' ? [ret('xps', x1, y1, b1, y2)] : faixa === 'dentro' ? [ret('xps', b2, y1, x2, y2)] : [])]
 }

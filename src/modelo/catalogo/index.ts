@@ -4,6 +4,7 @@ import type { Textos } from '../../textos/pt'
 import type { GrupoPonte } from '../modelos'
 import type { Desenhado } from '../modelos/pecasModelo'
 import { novoId, type Documento } from '../tipos'
+import { coberturas } from './coberturas'
 import { paredes } from './paredes'
 import { pavimentos } from './pavimentos'
 import { varandas } from './varandas'
@@ -30,7 +31,7 @@ export interface TipoLigacao {
   /** Que mudança mostra o efeito da correção: a situação má e a boa. */
   par(e: Escolha): [sem: Escolha, com: Escolha] | null
 }
-export const ligacoes: TipoLigacao[] = [...paredes, ...pavimentos, ...varandas]
+export const ligacoes: TipoLigacao[] = [...paredes, ...pavimentos, ...varandas, ...coberturas]
 export const ligacaoDe = (id: string | undefined) => ligacoes.find((l) => l.id === id)
 export const enderecoFicha = (id: number) => `https://www.itecons.uc.pt/catalogoptl/index.php?module=nivs&id=${id}`
 

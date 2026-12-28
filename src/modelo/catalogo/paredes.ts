@@ -47,11 +47,11 @@ export function etiquetas(c: Camada[], topo: number, vistos: Set<string>): Objet
     return [etiqueta(x, v, d ? W + 130 : ESQ, v)]
   })
 }
-/** Cotas da fachada, depois do acabamento exterior. As camadas finas sobem de nível, para o número caber à direita delas. */
-export function cotasFachada(c: Camada[], topo: number): Objeto[] {
+/** Cotas da fachada, depois do acabamento exterior. As camadas finas mudam de nível, para o número caber à direita delas. `sentido` -1 põe-as por baixo. */
+export function cotasFachada(c: Camada[], topo: number, sentido: 1 | -1 = 1): Objeto[] {
   const f = faces(c), i = c.length > 1 && c[0][1] < 20 ? 1 : 0
   let nivel = 0
-  return f.slice(i).reverse().flatMap(([a, b], k) => cotasH(topo + 60 + (k && b - a < 38 ? 45 * ++nivel : 0), topo, [a, b]))
+  return f.slice(i).reverse().flatMap(([a, b], k) => cotasH(topo + sentido * (60 + (k && b - a < 38 ? 45 * ++nivel : 0)), topo, [a, b]))
 }
 
 // Cunhal

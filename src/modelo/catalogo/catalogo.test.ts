@@ -28,10 +28,11 @@ function continuo(d: Documento, ids: string[]): boolean {
 
 const ISOLANTES = ['cortica', 'xps', 'eps', 'la-mineral', 'pir']
 /** Vai do pavimento até à face de fora, ou até ao espaço não útil, só por materiais que não isolam. */
-function caminho(d: Documento, isolantes: string[]): boolean {
-  const q = d.objetos.flatMap(pecasDe).filter((p) => p.ret && !isolantes.includes(p.materialId)).map((p) => ({ ...p.ret!, m: p.materialId })), W = Math.max(...lerSituacao(d, t)!.zona.map((p) => p.x)) - 14
+function caminho(d: Documento, isolantes: string[], cobertura = false): boolean {
+  const q = d.objetos.flatMap(pecasDe).filter((p) => p.ret && !isolantes.includes(p.materialId)).map((p) => ({ ...p.ret!, m: p.materialId })), W = cobertura ? d.linhas![0].b.x + 5 : Math.max(...lerSituacao(d, t)!.zona.map((p) => p.x)) - 14
   const toca = (a: typeof q[number], b: typeof q[number]) => { const x = Math.min(a.x + a.l, b.x + b.l) - Math.max(a.x, b.x), y = Math.min(a.y + a.a, b.y + b.a) - Math.max(a.y, b.y); return x > -0.01 && y > -0.01 && Math.max(x, y) > 0.5 }
-  const visto = new Set(q.filter((p) => p.m === 'madeira')), fila = [...visto], fora = (p: typeof q[number]) => d.ligacao!.id === 'recuado' ? p.m === 'reboco-armado' : d.ligacao!.id === 'varandaInterior' ? p.m === 'ceramico' || (p.x < 0.01 && p.y > 0) : p.x < 0.01 || (p.x > W && p.m === 'reboco-armado' && p.y < 0) || (p.m === 'betao-armado' && p.y < -700)
+  // Nas coberturas, parte-se do acabamento de dentro da parede e sai-se pela face de fora ou pela proteção
+  const visto = new Set(q.filter((p) => (cobertura ? p.x < W - 3 && p.x + p.l > W - 3 && p.y < -700 : p.m === 'madeira'))), fila = [...visto], fora = (p: typeof q[number]) => cobertura ? p.x < 0.01 || p.m === 'brita' || (p.m === 'betonilha' && d.ligacao!.escolha.cobertura === 'dentro') : d.ligacao!.id === 'recuado' ? p.m === 'reboco-armado' : d.ligacao!.id === 'varandaInterior' ? p.m === 'ceramico' || (p.x < 0.01 && p.y > 0) : p.x < 0.01 || (p.x > W && p.m === 'reboco-armado' && p.y < 0) || (p.m === 'betao-armado' && p.y < -700)
   for (const a of fila) for (const b of q) if (!visto.has(b) && toca(a, b)) { visto.add(b); fila.push(b) }
   return fila.some(fora)
 }
@@ -42,7 +43,9 @@ describe('situações do Itecons', () => {
     expect(f).toEqual({ cunhal: [26, 30, 33, 35, 38, 42, 43, 45, 48, 50, 53, 55, 461, 476, 574, 576, 631], divisoria: [413, 414, 415, 416], naoUtil: [399, 400, 401, 404, 405, 409],
       terreo: [431, 446, 584, 614], sobreExterior: [89, 91, 94, 96, 99, 101, 594, 625], intermedio: [104, 107, 109, 111, 113, 115, 117, 118, 122, 123, 124, 125, 126, 127, 128, 129, 480, 484, 535, 537, 582, 608], recuado: [599],
       sobreNaoUtil: [139, 141, 144, 146, 149, 151, 154, 157, 489, 491, 529, 539, 541, 543, 586],
-      fachadaVaranda: [173, 174, 175, 176, 178, 179, 180, 181, 183, 184, 185, 186, 187, 188, 211, 213, 215, 217, 219, 221, 494, 497], varandaInterior: [226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 604], varandaNaoUtil: [163, 165, 167, 168, 169, 170, 171, 438, 456] })
+      fachadaVaranda: [173, 174, 175, 176, 178, 179, 180, 181, 183, 184, 185, 186, 187, 188, 211, 213, 215, 217, 219, 221, 494, 497], varandaInterior: [226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 604], varandaNaoUtil: [163, 165, 167, 168, 169, 170, 171, 438, 456],
+      cobertura: [280, 282, 285, 287, 290, 291, 294, 357, 359, 361, 363, 365, 367, 369, 371, 501, 503, 580, 610], coberturaPlatibanda: [256, 258, 261, 263, 265, 268, 270, 272, 274, 276, 373, 375, 377, 379, 381, 517, 519, 578],
+      coberturaContinua: [299, 300, 301, 302, 306, 307, 313, 315, 317, 319, 321, 323, 325, 327, 329, 331, 333, 335, 337, 339, 341, 343, 345, 347, 349, 351, 353, 355, 512, 514] })
     for (const l of ligacoes) expect(f[l.id], l.id).toHaveLength(l.situacoes)
   })
   it('uma escolha impossível passa à mais próxima, e a que já serve não muda', () => {
@@ -93,6 +96,13 @@ describe.each(ligacoes.map((l) => [l.id, l] as const))('ligação %s', (_, l) =>
     const r: string[] = []
     // Os casos em que se diz bom por outra razão: madeira e bloco conduzem pouco, e o isolamento que desce pela parede só alonga o caminho
     for (const { e, n, d } of todos) if (!['painel', 'termico'].includes(e.parede!) && e.pavimento !== 'dobra' && !caminho(d, ISOLANTES) !== l.explicar(e).bom) r.push(n)
+    expect(r).toEqual([])
+  })
+  it('nas coberturas também, sem contar os 4 mm da membrana', () => {
+    if (l.grupo !== 'coberturas') return
+    const r: string[] = []
+    // Os painéis e a estrutura inclinada não entram: a madeira conduz pouco e as peças não são retângulos
+    for (const { e, n, d } of todos) if (!['painel', 'termico'].includes(e.parede!) && !(l.id === 'cobertura' && e.parede === 'aco') && !caminho(d, [...ISOLANTES, 'membrana-betuminosa'], true) !== l.explicar(e).bom) r.push(n)
     expect(r).toEqual([])
   })
   it('guarda-se e abre igual', () => { for (const { d } of todos.slice(0, 8)) { const projeto = projetoDe(d); expect(lerProjeto(escreverProjeto(projeto))).toEqual({ projeto }) } })
