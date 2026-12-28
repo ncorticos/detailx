@@ -1,17 +1,22 @@
 // Põe e tira do desenho a barreira de vapor: uma folha fina do lado de dentro do isolamento que a linha de cálculo atravessa.
 import { BARREIRA, ESPESSURA_BARREIRA, ultimoIsolamento } from './condensacao'
 import { objetosVisiveis } from './legenda'
-import { material } from './materiais'
+import { material, type Material } from './materiais'
 import { pecaEm, pecasDe, temArea } from './pecas'
 import { partesDe } from './termica'
 import { novoId, type Documento, type LinhaCalculo, type Objeto, type Ponto } from './tipos'
 
 export type Mudanca = { doc: Documento } | { erro: 'bloqueado' }
-const PERTO = 0.02
+const PERTO = 0.02, MAXIMA = 0.5
+/** Espessura da folha que dá o Sd pedido, em décimas de mm. Null se for precisa mais do que uma folha. */
+export function espessuraBarreira(sd: number, proprios: Material[]): number | null {
+  const mu = material(BARREIRA, proprios).propriedades.difusao!.valor, e = Math.max(ESPESSURA_BARREIRA, Math.ceil((sd * 1e4) / mu - 1e-6) / 10)
+  return e > MAXIMA ? null : e
+}
 const comArea = (o: Objeto) => o.tipo === 'elemento' || temArea(o)
 
 /** Segue a face do isolamento em toda a altura à vista, com interrupções onde outra peça a corta. Null se não houver isolamento de face direita. */
-export function porBarreira(doc: Documento, linha: Pick<LinhaCalculo, 'a' | 'b'>): Mudanca | null {
+export function porBarreira(doc: Documento, linha: Pick<LinhaCalculo, 'a' | 'b'>, espessura = ESPESSURA_BARREIRA): Mudanca | null {
   const r = partesDe(doc, linha)
   if (!r) return null
   const { partes, deitada, sentido } = r, i = ultimoIsolamento(partes.map((p) => (p.materialId ? material(p.materialId, doc.materiais) : null)))
@@ -34,8 +39,8 @@ export function porBarreira(doc: Documento, linha: Pick<LinhaCalculo, 'a' | 'b'>
   }
   const layerId = objetos.find((o) => pecasDe(o).some((p) => p.chave === partes[i].chave))!.layerId
   if (doc.layers.find((l) => l.id === layerId)?.bloqueado) return { erro: 'bloqueado' }
-  const inicio = sentido > 0 ? face : face - ESPESSURA_BARREIRA
-  const folhas = trocos.map(([a, b]): Objeto => ({ id: novoId(), layerId, tipo: 'retangulo', materialId: BARREIRA, ...(deitada ? { x: inicio, y: a, largura: ESPESSURA_BARREIRA, altura: b - a } : { x: a, y: inicio, largura: b - a, altura: ESPESSURA_BARREIRA }) }))
+  const inicio = sentido > 0 ? face : face - espessura
+  const folhas = trocos.map(([a, b]): Objeto => ({ id: novoId(), layerId, tipo: 'retangulo', materialId: BARREIRA, ...(deitada ? { x: inicio, y: a, largura: espessura, altura: b - a } : { x: a, y: inicio, largura: b - a, altura: espessura }) }))
   // Por cima das peças e por baixo de cotas e textos
   const onde = doc.objetos.map(comArea).lastIndexOf(true) + 1
   return { doc: { ...doc, objetos: [...doc.objetos.slice(0, onde), ...folhas, ...doc.objetos.slice(onde)] } }

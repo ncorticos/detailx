@@ -27,12 +27,12 @@ describe('ponte térmica', () => {
     for (const id of ['pilar', 'viga']) expect([0, 30, 80].map((v) => Number(lerPonte(criar(id, { isolamentoBetao: v }), t)!.local!.U!.toFixed(2)))).toEqual([3.32, 0.91, 0.49])
     for (const id of ['varanda', 'pavimento', 'platibanda']) expect(lerPonte(criar(id), t)!.local).toBeUndefined()
   })
-  it('na caixa de estore falta o MDF, e com o valor a conta faz-se', () => {
+  it('na caixa de estore conta o MDF, e sem o valor diz o que falta', () => {
     for (const v of [0, 30]) {
-      const d = criar('estore', { isolamentoCaixa: v }), l = lerPonte(d, t)!.local!; expect(l).toMatchObject({ U: null, faltam: ['MDF'] }); expect(dizerZona(lerPonte(d, t)!, t)).toContain('por preencher (MDF)')
-      // Com um material de λ conhecido no lugar do MDF: argamassa, 1,3
-      const e = { ...d, objetos: d.objetos.map((o) => ('materialId' in o && o.materialId === 'mdf' ? { ...o, materialId: 'argamassa' } : o)) }
-      expect(lerPonte(e, t)!.local!.U).toBeCloseTo(1 / (0.17 + 0.015 / 1.3 + v / 1000 / 0.037), 6)
+      const d = criar('estore', { isolamentoCaixa: v }), l = lerPonte(d, t)!.local!; expect(l.faltam).toEqual([]); expect(l.U).toBeCloseTo(1 / (0.17 + 0.015 / 0.2 + v / 1000 / 0.037), 6)
+      // Com um material sem λ no lugar do MDF
+      const e = { ...d, objetos: d.objetos.map((o) => ('materialId' in o && o.materialId === 'mdf' ? { ...o, materialId: 'fibrocimento' } : o)) }
+      expect(lerPonte(e, t)!.local).toMatchObject({ U: null, faltam: ['Placa de fibrocimento'] }); expect(dizerZona(lerPonte(e, t)!, t)).toContain('por preencher (Placa de fibrocimento)')
     }
   })
   it('a marca segue o desenho arrastado e o valor intermédio não conta como corrigido', () => {

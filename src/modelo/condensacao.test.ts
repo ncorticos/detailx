@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { t } from '../textos'
-import { porBarreira, tirarBarreira } from './barreiraVapor'
+import { espessuraBarreira, porBarreira, tirarBarreira } from './barreiraVapor'
 import { criarSituacao, desenhosDe, ligacoes } from './catalogo'
 import { CLIMAS } from './clima'
 import { BARREIRA, calcularCondensacao, saturacao } from './condensacao'
@@ -83,6 +83,20 @@ describe('barreira no desenho', () => {
     const d = { ...doc(DENTRO), objetos: [...doc(DENTRO).objetos, ret('betao-armado', 100, 200, 600, 300)] }, m = porBarreira(d, linha) as { doc: Documento }
     expect(m.doc.objetos.filter((o) => 'materialId' in o && o.materialId === BARREIRA)).toMatchObject([{ y: 0, altura: 200 }, { y: 300, altura: 200 }])
     expect(porBarreira({ ...d, layers: d.layers.map((l) => ({ ...l, bloqueado: true })) }, linha)).toEqual({ erro: 'bloqueado' }); expect(porBarreira(doc([['tijolo', 150]]), linha)).toBeNull()
+  })
+  it('em Bragança, só um desenho do catálogo fica sem diagrama, e a barreira resolve os que condensam', () => {
+    const semDiagrama: string[] = [], risco: string[] = []; let tortas = 0
+    for (const l of ligacoes) for (const { escolha } of desenhosDe(l)) {
+      const d = criarSituacao(l, escolha, t), li = { ...d.linhas![0], vapor: { local: 'braganca', uso: 55 as const } }, q = calcularTermica(d, li)!, c = calcularCondensacao(q, li)
+      if (c.estado !== 'feito') semDiagrama.push(...c.camadas.filter((k) => k.R === null).map((k) => k.material!.id))
+      if (!c.risco.length) continue
+      risco.push(l.id); const m = porBarreira(d, li, espessuraBarreira(c.barreiraMinima!, [])!)
+      // Nas duas coberturas com parede de madeira a linha passa onde o isolamento não tem face direita
+      if (!m) { tortas++; continue }
+      expect('doc' in m && 'doc' in m && calcularCondensacao(calcularTermica(m.doc, li)!, li), `${l.id} ${JSON.stringify(escolha)}`).toMatchObject({ risco: [], riscoNoMaximo: false })
+    }
+    expect(semDiagrama).toEqual(['bloco-canhamo']); expect(risco).toHaveLength(11); expect(tortas).toBe(2)
+    expect([1, 20, 24.65, 50, 51].map((x) => espessuraBarreira(x, []))).toEqual([0.2, 0.2, 0.3, 0.5, null])
   })
   it('serve em todos os desenhos do catálogo com isolamento na linha', () => {
     let n = 0

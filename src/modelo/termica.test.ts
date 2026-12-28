@@ -68,7 +68,7 @@ describe('camadas atravessadas', () => {
 
 describe('limites da conta', () => {
   it('tijolo de 220 não tem valor na fonte', () => { const r = doModelo('parede'); expect(r.faltam).toMatchObject([{ espessura: 220, falta: 'outraEspessura' }]); expect(r.U).not.toBeNull() })
-  it('sem nenhum valor não mostra U', () => expect(calcularTermica(doc(ret('vidro', 0, 0, 6, 100)), linha(-5, 50, 9, 50))!.U).toBeNull())
+  it('sem nenhum valor não mostra U', () => expect(calcularTermica(doc(ret('pedra', 0, 0, 6, 100)), linha(-5, 50, 9, 50))!.U).toBeNull())
   it('em contacto com o terreno não mostra U', () => {
     const d = modelos.find((m) => m.id === 'fundacao')!.criar({}, t), r = calcularTermica(d, linha(500, -300, 500, 50))!
     expect(r.terreno).toBe(true); expect(r.U).toBeNull(); expect(r.soma).toBeGreaterThan(2)
@@ -100,8 +100,15 @@ describe('linhas no projeto', () => {
     const com = (b: object) => { const q = structuredClone(p); Object.assign(q.detalhes[0].linhas![0], { b }); return lerProjeto(escreverProjeto(q)) }
     expect(com({ x: 100, y: 251 })).toEqual({ erro: 'invalido', onde: 'detalhes[0].linhas[0].b' }); expect(com({ x: 10, y: 250 })).toMatchObject({ erro: 'invalido' })
   })
+  it('o catálogo espanhol preenche o que o Guia não traz, e do intervalo conta o valor que isola menos', () => {
+    const l = (id: string) => material(id, []).propriedades.condutibilidade!
+    expect(Object.fromEntries(['osb', 'la-mineral', 'eps', 'pir', 'madeira', 'madeira-lamelada', 'bloco-betao', 'bloco-leve', 'betao-leve'].map((id) => [id, l(id).valor]))).toEqual({ osb: 0.13, 'la-mineral': 0.05, eps: 0.039, pir: 0.03, madeira: 0.15, 'madeira-lamelada': 0.15, 'bloco-betao': 1.18, 'bloco-leve': 0.45, 'betao-leve': 1.35 })
+    expect(l('la-mineral').fonte).toMatch(/p\. 9 \(de 0,031 a 0,05: conta o mais alto\)$/)
+    const R = (id: string, e: number) => calcularTermica(doc(ret(id, 0, 0, e, 100)), linha(-5, 50, e + 5, 50))!.camadas[0].R
+    expect(R('bloco-leve', 200)).toBe(0.49); expect(R('bloco-leve', 90)).toBeCloseTo(0.2, 6); expect(R('tijolo-macico', 240)).toBe(0.17); expect(R('tijolo-macico', 220)).toBeNull()
+  })
   it('todos os valores genéricos têm fonte com ligação', () => {
-    const v = materiais.flatMap((m) => [...Object.values(m.propriedades), ...(m.resistencias ?? [])]); expect(v).toHaveLength(107)
+    const v = materiais.flatMap((m) => [...Object.values(m.propriedades), ...(m.resistencias ?? [])]); expect(v).toHaveLength(135)
     v.forEach((p) => { expect(ligacaoDe(p.fonte)).toMatch(/^https:/); expect(p.valor).toBeGreaterThan(0) }); expect(ligacaoDe('Ficha técnica')).toBeNull()
   })
 })

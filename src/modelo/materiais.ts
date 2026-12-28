@@ -1,6 +1,6 @@
 // Biblioteca genérica: nome, arte, cor, trama e espessura do contorno (mm de papel).
 // Propriedades físicas só entram com fonte citada; até lá mostram-se «por preencher».
-import { CTE_MATERIAIS, GUIA, REVISAO, REVISAO_CARBONO } from './fontes'
+import { CTE_MATERIAIS, INTERVALO, GUIA, REVISAO, REVISAO_CARBONO } from './fontes'
 import { fonteRegisto, REGISTOS } from './registosCarbono'
 import type { NomeTrama } from './tramas'
 
@@ -50,8 +50,14 @@ export const artesIniciais = (): Arte[] => [
 const CONDUTIBILIDADES: Record<string, [valor: number, pagina: number]> = {
   cortica: [0.045, 17], 'reboco-armado': [1.8, 17], ceramico: [1.3, 17], reboco: [1.3, 21], argamassa: [1.3, 21], 'betao-armado': [2, 21], xps: [0.037, 21], betonilha: [1.3, 25],
 }
-/** W/(m·K) e página do catálogo espanhol: só folhas e placas que o Guia SCE não traz. */
-const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number]> = { 'barreira-vapor': [0.33, 10], 'membrana-betuminosa': [0.23, 11], 'membrana-pvc': [0.17, 10], 'gesso-cartonado': [0.25, 8] }
+/** W/(m·K) e página do catálogo espanhol, para o que o Guia SCE não traz. A brita e a areia ficam de fora: lá só há o valor do solo compacto. Com intervalo, conta o valor mais alto, que isola menos; o terceiro número é o mais baixo. */
+const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number, desde?: number]> = {
+  'betao-limpeza': [2, 5, 1.65], 'betao-leve': [1.35, 5, 1.15], 'aco-estrutural': [50, 3], 'madeira-lamelada': [0.15, 4], 'bloco-betao': [1.18, 7], 'bloco-leve': [0.45, 7],
+  eps: [0.039, 9, 0.029], pir: [0.03, 9, 0.027], 'la-mineral': [0.05, 9, 0.031], 'fibra-madeira': [0.07, 4],
+  'barreira-vapor': [0.33, 10], 'membrana-betuminosa': [0.23, 11], 'membrana-pvc': [0.17, 10], 'gesso-cartonado': [0.25, 8], telha: [1, 12],
+  madeira: [0.15, 4], contraplacado: [0.15, 4], osb: [0.13, 4], mdf: [0.2, 4, 0.18],
+  aco: [50, 3], aluminio: [230, 3], zinco: [110, 3], 'aco-inox': [17, 3], poliamida: [0.3, 10], pvc: [0.17, 10], epdm: [0.25, 11], vidro: [1, 13], silicone: [0.5, 11],
+}
 /** μ, página do catálogo espanhol e, quando há intervalo, o valor mais alto. */
 const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number]> = {
   brita: [50, 2], areia: [50, 2], 'betao-armado': [80, 5], 'betao-limpeza': [70, 5, 80], 'betao-leve': [60, 5], 'aco-estrutural': [Infinity, 3], 'madeira-lamelada': [20, 4], clt: [20, 4, 110],
@@ -65,10 +71,12 @@ const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number]> = {
 const comPagina = (id: string): Pick<Material['propriedades'], 'condutibilidade' | 'difusao'> => {
   const l = CONDUTIBILIDADES[id], c = CONDUTIBILIDADES_CTE[id], d = DIFUSAO[id]
   return {
-    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]), revisao: REVISAO_CARBONO } } : {}),
+    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]) + (c[2] ? INTERVALO(c[2], c[0]) : ''), revisao: REVISAO_CARBONO } } : {}),
     ...(d ? { difusao: { valor: d[0], fonte: CTE_MATERIAIS(d[1]), revisao: REVISAO_CARBONO, ...(d[2] ? { ate: d[2] } : {}) } } : {}),
   }
 }
+/** Paredes inteiras de tijolo maciço, com as juntas: mm e m²·K/W (catálogo espanhol, p. 14). */
+const MACICO: [espessura: number, valor: number][] = [[115, 0.12], [130, 0.12], [240, 0.17], [280, 0.17]]
 /** mm, m²·K/W e página do Guia SCE. */
 const RESISTENCIAS: Record<string, [espessura: number, valor: number, pagina: number][]> = { tijolo: [[110, 0.27, 22], [150, 0.39, 21]], 'bloco-leve': [[200, 0.49, 17]] }
 
@@ -86,6 +94,7 @@ const grupo = (arte: string, linhas: Linha[]): Material[] =>
     id, nome, arte, cor, trama, contorno,
     propriedades: { ...comPagina(id), ...doRegisto(id) },
     ...(RESISTENCIAS[id] ? { resistencias: RESISTENCIAS[id].map(([espessura, valor, p]) => ({ espessura, valor, fonte: GUIA(p), revisao: REVISAO })) } : {}),
+    ...(id === 'tijolo-macico' ? { resistencias: MACICO.map(([espessura, valor]) => ({ espessura, valor, fonte: CTE_MATERIAIS(14), revisao: REVISAO_CARBONO })) } : {}),
   }))
 
 export const materiais: Material[] = [

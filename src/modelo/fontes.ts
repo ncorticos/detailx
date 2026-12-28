@@ -8,6 +8,8 @@ export const GUIA = (pagina: number) => `Guia SCE, Parâmetros de Cálculo, p. $
 export const MANUAL = 'Manual SCE, p. 48 a 50 (EN ISO 6946)'
 export const CTE_HR = 'CTE DB-HR, Espanha, p. HR A-8, expressões A.15 e A.16'
 export const CTE_MATERIAIS = (pagina: number) => `Catálogo de Elementos Constructivos do CTE, Espanha, «Materiales y productos», p. ${pagina}`
+/** A fonte dá um intervalo: a citação diz qual, e que conta o valor mais alto. */
+export const INTERVALO = (de: number, a: number) => ` (de ${String(de).replace('.', ',')} a ${String(a).replace('.', ',')}: conta o mais alto)`
 export const CTE_CONDENSACOES = 'CTE, DA DB-HE/2, Espanha, p. 3 a 10 (baseado na EN ISO 13788)'
 export const ERA5 = 'ERA5-Land (Copernicus), médias de 2015 a 2024, lidas em open-meteo.com'
 const LIGACOES: [inicio: string, url: string][] = [

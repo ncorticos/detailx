@@ -2,7 +2,7 @@
 import { useId, useMemo, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { escreverSvg } from '../exportar/svg'
-import { porBarreira, tirarBarreira, type Mudanca } from '../modelo/barreiraVapor'
+import { espessuraBarreira, porBarreira, tirarBarreira, type Mudanca } from '../modelo/barreiraVapor'
 import { CLIMAS } from '../modelo/clima'
 import { VAPOR_INICIAL, type Condensacao as Conta } from '../modelo/condensacao'
 import { ALTURA_GLASER, formasGlaser, type Eixo } from '../modelo/diagramaGlaser'
@@ -28,7 +28,7 @@ export function Condensacao({ doc, linha, conta, rel, aoMudar, aoPreencher }: { 
     else useEditor.setState({ aviso: m ? t.selecao.modelo.bloqueado : v.semFace })
   }
   const outro = (o: Partial<NonNullable<Vapor['outro']>>) => aoMudar({ ...vapor, outro: { ...vapor.outro, ...o } })
-  const propor = conta.barreiraMinima !== null && !conta.temBarreira, podeTirar = useMemo(() => conta.temBarreira && !!tirarBarreira(doc, linha), [conta, doc, linha])
+  const folha = conta.barreiraMinima === null || conta.temBarreira ? null : espessuraBarreira(conta.barreiraMinima, doc.materiais), podeTirar = useMemo(() => conta.temBarreira && !!tirarBarreira(doc, linha), [conta, doc, linha])
   const mau = conta.estado !== 'feito' || conta.risco.length > 0 || conta.riscoNoMaximo
   return (
     <section className="condensacao" aria-labelledby={`${raiz}t`}>
@@ -46,7 +46,7 @@ export function Condensacao({ doc, linha, conta, rel, aoMudar, aoPreencher }: { 
       <div className={mau ? 'diferente' : 'diferente bom'} role="status">
         <p><strong>{rel.resultado}{rel.nota && ` ${rel.nota}`}.</strong></p>
         {rel.avisos.map((a) => <p key={a}>{a}</p>)}
-        {propor && <button className="principal" onClick={() => mudar(porBarreira(doc, linha))}>{v.porBarreira}</button>}
+        {folha !== null && <button className="principal" onClick={() => mudar(porBarreira(doc, linha, folha))}>{v.porBarreira}</button>}
         {podeTirar && <button onClick={() => mudar(tirarBarreira(doc, linha))}>{v.tirarBarreira}</button>}
       </div>
       {src && <>
