@@ -2,7 +2,7 @@
 import { simplificar } from '../materiais'
 import type { NomeModelo, NomeParametro, NomeParte } from '../modelos'
 import { limitesDe as limitesDoModelo, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
-import { ALVENARIAS, COMUNS, DITADO, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
+import { ALVENARIAS, COMUNS, DITADO, EXTENSO, FORA, GUARDA, GUARDAS, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
 
 /** Texto sem acentos, com o mesmo comprimento do original. */
 export const simples = (s: string) => s.split('').map((c) => simplificar(c).charAt(0) || ' ').join('')
@@ -34,15 +34,22 @@ export function medidasDe(frase: string): Medida[] {
 /** Palavras e materiais do vocabulário, pela ordem da frase. As posições são as do texto já corrigido. */
 const mencoesEm = (s: string) => semSobrepor<Mencao>([...PALAVRAS.flatMap(([palavra, re]) => achar(s, re).map((x) => ({ ...x, palavra }))), ...MATERIAIS.flatMap(([material, re]) => achar(s, re).map((x) => ({ ...x, material })))])
 export const mencoesDe = (frase: string) => mencoesEm(corrigida(frase.normalize('NFC')).s)
+/** A guarda, quando a frase é sobre ela: em «varanda com guarda», o desenho é o da varanda. */
+const guardaEm = (s: string): Trecho | undefined => { const [g] = achar(s, GUARDA), v = s.search(/varandas?/); return g && !/escadas?|rampas?/.test(s) && (v < 0 || g.de < v) ? g : undefined }
 /** O que a frase pede e nenhum modelo sabe desenhar. */
 const semModelo = (s: string, pontes = PONTES): Trecho | undefined => { const ventilada = achar(s, VENTILADA).length > 0, l = pontes.flatMap(([, re]) => achar(s, re)); return achar(s, FORA).find((x) => !(ventilada && /^caixa/.test(s.slice(x.de, x.ate))) && !l.some((p) => x.de >= p.de && x.ate <= p.ate)) }
 /** `id` é o pormenor em que se está: o nome dele não fica de fora. */
-export function foraDe(frase: string, id?: NomeModelo): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = semModelo(s, PONTES.filter(([p]) => p === id)); return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
+export function foraDe(frase: string, id?: NomeModelo): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = id?.startsWith('guarda') && guardaEm(s) ? undefined : semModelo(s, PONTES.filter(([p]) => p === id)); return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
 
 export type Leitura = { interpretacao: Interpretacao } | { fora: string } | { qual: NomeModelo[] }
 
 /** Que pormenor é. Com mais do que um candidato, pergunta-se. */
 function modeloDa(s: string, trecho: (x: Trecho) => string): { id: NomeModelo; t: Trecho } | Exclude<Leitura, { interpretacao: unknown }> {
+  const guarda = guardaEm(s)
+  if (guarda) {
+    const l = GUARDAS.flatMap(([id, re]) => achar(s, re).slice(0, 1).map((x) => ({ id, x })))
+    return l.length === 1 ? { id: l[0].id, t: { de: Math.min(guarda.de, l[0].x.de), ate: Math.max(guarda.ate, l[0].x.ate) } } : { qual: GUARDAS.map(([id]) => id) }
+  }
   const fora = semModelo(s)
   if (fora) return { fora: trecho(fora) }
   const [ventilada] = achar(s, VENTILADA)
@@ -206,7 +213,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   // Uma pergunta por parte, e só se o material não estiver noutro sítio da frase
   i.perguntas = i.perguntas.filter((p, k, l) => (p.tipo === 'material' ? !i.materiais[p.parte] : true) && l.findIndex((q) => JSON.stringify(q) === JSON.stringify(p)) === k)
 
-  const lidos: Trecho[] = [...grupos, ...juntos, ...medidas, ...MODELOS.flatMap(([, re]) => achar(s, re))]
+  const lidos: Trecho[] = [...grupos, ...juntos, ...medidas, ...[...MODELOS.map(([, re]) => re), ...(id.startsWith('guarda') ? [GUARDA, ...GUARDAS.map(([, re]) => re)] : id.startsWith('ventilada') ? REMATES.map(([, re]) => re) : [])].flatMap((re) => achar(s, re))]
   i.semValor = grupos.filter((g) => g.palavra && !g.material && !usados.has(g) && !negados.has(g) && !['parede', 'pavimento', 'cobertura'].includes(g.palavra)).map(trecho)
   i.semUso = [...new Set([...s.matchAll(/[a-z][a-z0-9]{2,}/g)].filter((m) => !COMUNS.has(m[0]) && !lidos.some((x) => m.index >= x.de && m.index < x.ate)).map((m) => trecho({ de: m.index, ate: m.index + m[0].length })))]
   return i

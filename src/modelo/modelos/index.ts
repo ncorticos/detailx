@@ -5,6 +5,7 @@ import { modeloBanho } from './banho'
 import { modeloCaixilho } from './caixilho'
 import { modeloCobertura } from './cobertura'
 import { modeloFundacao } from './fundacao'
+import { modeloGuardaFrente, modeloGuardaTopo } from './guarda'
 import { modeloParede } from './parede'
 import { modeloParedeBloco, modeloParedeNaoUtil } from './paredeBloco'
 import type { Desenhado } from './pecasModelo'
@@ -34,6 +35,7 @@ const PARTES: Record<NomeModelo, Parte[]> = {
   caixilho: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }],
   fundacao: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   ventilada: DA_VENTILADA, ventiladaArranque: DA_VENTILADA, ventiladaTopo: DA_VENTILADA, ventiladaPeitoril: DA_VENTILADA, ventiladaPadieira: DA_VENTILADA, ventiladaOmbreira: DA_VENTILADA,
+  guardaFrente: [], guardaTopo: [],
   paredeBloco: [{ id: 'isolamento', inicial: 'xps', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'bloco-termico', opcoes: ['bloco-termico', 'bloco-termoacustico', 'tijolo-termico', 'bloco-leve', 'tijolo'] }],
   paredeNaoUtil: [{ id: 'isolamento', inicial: 'la-mineral', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   banho: [{ id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
@@ -82,6 +84,8 @@ export const modelos: Modelo[] = [
   definir('ventiladaPadieira', modeloVentiladaPadieira, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
   definir('ventiladaOmbreira', modeloVentiladaOmbreira, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
   definir('banho', modeloBanho, { alvenaria: [110, [110, 150]], betonilha: [60, [50, 60, 80]], laje: [200, [150, 200, 250]] }),
+  definir('guardaFrente', modeloGuardaFrente, { laje: [180, [150, 180, 200]], betonilha: [60, [50, 60, 80]] }),
+  definir('guardaTopo', modeloGuardaTopo, { laje: [180, [150, 180, 200]], betonilha: [60, [50, 60, 80]] }),
   definir('paredeBloco', modeloParedeBloco, { isolamento: [100, [60, 80, 100, 120, 140]] }),
   definir('paredeNaoUtil', modeloParedeNaoUtil, { isolamento: [80, [60, 80, 100]], alvenaria: [110, [110, 150]] }),
   // Pontes térmicas: abrem sem correção, para se ver o problema

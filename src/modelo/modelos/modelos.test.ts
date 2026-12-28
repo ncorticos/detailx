@@ -56,6 +56,15 @@ describe('regras de construção', () => {
     const f = criar('fundacao'); for (let y = -555; y < 280; y += 10) expect(em(f, -40, y)).toMatch(/xps|cortica/); expect(em(f, 230, -60)).toBe('xps')
     expect(em(criar('caixilho'), 1, 20)).toBe('xps')
   })
+  it('guarda: 1100 mm acima do pavimento, vão por baixo do vidro até 90 mm e membrana furada só no modelo sobre a laje', () => {
+    for (const id of ['guardaFrente', 'guardaTopo']) for (const betonilha of [50, 80]) {
+      const d = criar(id, { betonilha }), piso = betonilha + 19, r = d.objetos.flatMap((o) => (o.tipo === 'retangulo' ? [o] : [])), topo = Math.max(...r.map((o) => o.y + o.altura)), vidro = r.find((o) => o.materialId === 'vidro')!
+      expect(topo - piso).toBe(1100); expect(vidro.y - piso).toBeLessThanOrEqual(90)
+      const membrana = (x: number) => pecaEm(d.objetos, { x, y: 2 })?.materialId === 'membrana-betuminosa'
+      const continua = [...Array(59)].every((_, k) => membrana(3 + k * 10)); expect(continua).toBe(id === 'guardaFrente')
+      if (id === 'guardaTopo') for (const x of [73, 127]) expect(pecaEm(d.objetos, { x, y: piso + 95 })?.materialId).toBe('membrana-betuminosa')
+    }
+  })
   it('fachada ventilada: o ar entra em baixo, sai em cima e o isolamento não se interrompe', () => {
     const em = (d: Documento, x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId ?? null
     for (const caixaAr of [40, 80]) {

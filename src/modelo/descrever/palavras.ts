@@ -7,6 +7,11 @@ export const PONTES: [NomeModelo, RegExp][] = [
   ['pavimento', /espacos? nao (util|uteis)|sobre (a |uma )?(garage(m|ns)|caves?)/g], ['platibanda', /platibandas? (em|de) betao( armado)?/g],
 ]
 export const VENTILADA = /(fachadas?|paredes?)( (exterior(es)?|em|de|com))*( (pedra|granito|marmore|calcario|tijolo))? ventiladas?|(fachadas?|paredes?) (com |de )?(uma )?caixa de ar (muito )?ventilada|revestimento ventilado/g
+/** Guarda de varanda. A de uma escada ainda não se desenha. */
+export const GUARDA = /guarda-?corpos?|guardas?( metalicas?)?( (d[ae]|em|na|para)( a)?( (vidro|ferro|aco|inox|aluminio|madeira|betao|varandas?))?)?( (d[ae]|em|na)( (vidro|varandas?))?)?/g
+export const GUARDAS: [NomeModelo, RegExp][] = [
+  ['guardaFrente', /(a|na|pela|de|por) (face|frente)( da (laje|varanda))?|fixacao (frontal|lateral)|topo da laje|sem furar|bordo da laje|de lado/g], ['guardaTopo', /(por|em) cima( da (laje|varanda))?|sobre a (laje|varanda)|(no|ao) (pavimento|chao)|chapa de base/g],
+]
 /** Remates da fachada ventilada, quando a frase fala dela. */
 export const REMATES: [NomeModelo[], RegExp][] = [
   [['ventiladaTopo'], /platibandas?|topo(?! da laje)|coroamento|capeamento|rufo|coberturas?/g], [['ventiladaArranque'], /arranque|embasamento|fundac(ao|oes)|sapatas?|terreno|(pavimento|chao|piso) terreo/g],
@@ -51,7 +56,7 @@ export const ISOLANTES = new Set(['cortica', 'xps', 'eps', 'pir', 'la-mineral', 
 export const ALVENARIAS = new Set(['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'bloco-termoacustico', 'tijolo-termico', 'pedra-natural'])
 
 /** Palavras comuns que não pedem nada ao desenho. */
-export const COMUNS = new Set(('quero queria preciso gostava desenha desenhar desenho desenhe faz fazer cria criar mostra pormenor pormenores detalhe detalhes corte construtivo construtiva solucao encontro ligacao remate zona parte '
+export const COMUNS = new Set(('fixada fixado fixar fixa presa preso quero queria preciso gostava desenha desenhar desenho desenhe faz fazer cria criar mostra pormenor pormenores detalhe detalhes corte construtivo construtiva solucao encontro ligacao remate zona parte '
   + 'com sem para por pelo pela pelos pelas entre sobre sob dentro fora cima baixo frente lado lados dois duas ambos topo base num numa uma uns umas este esta esse essa que como onde quando tambem mais menos ainda cada seu sua '
   + 'exterior exteriores interior interiores plana plano invertida invertido corrida corrido terreo terrea terreno solo acabamento acabado revestimento revestida revestido camada camadas espessura expessura medida medidas metros '
   + 'que dos das nos nas aos num uns ate mas nao tem ser sao per seu sua meu ele ela dar por via mm cm centimetros milimetros simples normal tradicional corrente termico termica continuo continua feita feito tem ter leva levar fica ficar seja deve capeamento pingadeira pavimento chao placas placa painel solicito solicita represente representasse detalhe detalhasse projete compreende compreendendo incluindo sendo mede composto composta feitos executado executada realizado realizada construida construido utilizando usando aquela aquele podias consegue sera simula simular gera gerar obsequio murete acessivel assenta uns umas tendo conta depois vem armado calcaria espessuras camada regularizacao pano carvalho ralo linear virada branco pintado favor podes pode gostaria consideranda considerando detalhado secao seccao aplicacao app software modele modelasse gere gerasse renderizasse desenhasse desenhar desenhes andar piso casa edificio moradia consola cunhal '

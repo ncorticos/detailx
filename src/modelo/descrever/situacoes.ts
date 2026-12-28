@@ -28,6 +28,8 @@ const TIPOS: [NomeLigacao, RegExp][] = [
 /** Só o catálogo tem desenhos com isto. */
 const SO_NO_CATALOGO = /\blsf\b|aco leve|estrutura (leve )?(de |em )?aco|steel fram[a-z]*|paine(l|is)|\bclt\b|madeira lamelada|estrutura (de |em )?madeira|canhamo|bloco termico|blocos? (de betao (leve )?)?termo-?acusticos?|(paredes?|panos?) dupl[oa]s?|caixas? de ar|intersticial|intercalar|intercalad[oa]|interposto|entre (os )?(dois )?panos|tetos? falsos?|vigas? invertidas?|ombreiras?|telhas?|telhados?|beira(l|is)|palas?|divisorias?|soleiras?/
 /** Ainda não há desenho: faz-se o mais parecido e diz-se. */
+/** A guarda tem modelo próprio, mas não entra no desenho de outra ligação. */
+const motivoDe = (trecho: string) => (/^guardas?(?!.*escada)/i.test(trecho) ? 'aParte' : 'semDesenho') as 'aParte' | 'semDesenho'
 const SEM_DESENHO = /escadas?(?! comu)|corrimaos?|corrimoes|guarda-?corpos?|guardas?( (d[ae]|em|metalicas?)( (vidro|ferro|aco|inox|aluminio|madeira|betao|varanda))?)|rampas?|floreiras?|(fachadas?|paredes?) cortina|fachadas?-cortina|coberturas? (ajardinadas?|verdes?|com jardim)|claraboias?|chamines?|lareiras?|piscinas?|elevador(es)?|caleiras?|algeroz(es)?|port(ao|oes)|pergulas?|muros?|pocos? de luz|juntas? de dilatacao|brise-?soleil|lanternins?/
 
 /** «isolamento … por dentro», sem outra coisa pelo meio. */
@@ -101,7 +103,7 @@ export function lerSituacaoDescrita(frase: string, l: TipoLigacao, origem: Orige
   for (const k of DIZER) if ((r.escolha[k]?.origem.tipo ?? 'partida') === 'partida' && !(k === 'corte' && l.grupo === 'vaos')) { const m = EIXOS[k]!.filter(([v]) => v !== 'sem' && v !== feita[k] && !(k === 'parede' && v === 'betao')).map(([, re]) => procurar(limpo, re)).find(Boolean); if (m && !usados.some((u) => u.includes(trecho(m)))) { r.faltas.push({ trecho: trecho(m), motivo: 'semOpcao' }); usados.push(trecho(m)) } }
   if (origem.tipo === 'frase') usados.push(origem.trecho)
   const sem = procurar(limpo, SEM_DESENHO)
-  if (sem) { r.faltas.unshift({ trecho: trecho(sem), motivo: 'semDesenho' }); usados.push(trecho(sem)) }
+  if (sem) { r.faltas.unshift({ trecho: trecho(sem), motivo: motivoDe(trecho(sem)) }); usados.push(trecho(sem)) }
 
   // Medidas e materiais da fachada
   const i = lerFachada(frase, (_, p) => (p === 'isolamento' ? LIMITES('isolamento', feita) : p === 'alvenaria' ? LIMITES('espessura', feita) : p === 'laje' || p === 'betonilha' ? [10, 1000] : null))
@@ -144,7 +146,9 @@ export type LeituraGeral = { situacao: LeituraSituacao } | Leitura
 export function lerFrase(frase: string, t: Textos): LeituraGeral {
   const r = lerDescricao(frase), { s, trecho } = preparar(frase), limpo = semNegados(s), tipo = tipoDe(frase), so = procurar(limpo, SO_NO_CATALOGO), isolada = EIXOS.parede!.find(([v]) => v === 'interior')![1]
   const sem = procurar(limpo, SEM_DESENHO)
-  if (!sem && ('interpretacao' in r ? r.interpretacao.modelo.valor : 'qual' in r ? r.qual[0] : '')?.startsWith('ventilada')) return r
+  const modelo = 'interpretacao' in r ? r.interpretacao.modelo.valor : 'qual' in r ? r.qual[0] : undefined
+  if (modelo?.startsWith('guarda')) return r
+  if (!sem && modelo?.startsWith('ventilada')) return r
   // «escada em consola»: tirando o que não sei desenhar, não sobra nenhuma ligação
   const resto = sem ? tipoDe(limpo.slice(0, sem.de) + espacos(limpo.slice(sem.de, sem.ate)) + limpo.slice(sem.ate)) ?? (/cobertura/.test(limpo.slice(sem.de, sem.ate)) ? tipo : null) : tipo
   const situacao = resto && tipo ? lerSituacaoDescrita(frase, ligacaoDe(resto.id)!, { tipo: 'frase', trecho: resto.id === tipo.id ? tipo.trecho : resto.trecho }) : null
@@ -159,7 +163,7 @@ export function lerFrase(frase: string, t: Textos): LeituraGeral {
   // Sem ligação dita, mas com materiais ou uma parede: fachada e laje, que é a mais corrente
   if (procurar(limpo, /paredes?|fachadas?/) || (!sem && mencoesDe(frase).length)) {
     const p = lerDescricao(frase, 'parede')
-    if ('interpretacao' in p) return { interpretacao: { ...p.interpretacao, modelo: { valor: 'parede', origem: { tipo: 'partida' } }, faltas: [...(sem ? [{ trecho: trecho(sem), motivo: 'semDesenho' as const }] : []), ...p.interpretacao.faltas] } }
+    if ('interpretacao' in p) return { interpretacao: { ...p.interpretacao, modelo: { valor: 'parede', origem: { tipo: 'partida' } }, faltas: [...(sem ? [{ trecho: trecho(sem), motivo: motivoDe(trecho(sem)) }] : []), ...p.interpretacao.faltas] } }
   }
   return r
 }

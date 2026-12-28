@@ -7,7 +7,7 @@ import { modelos, type NomeModelo, type NomeParametro, type NomeParte } from '..
 /** `lido`: a unidade não estava escrita. `duvidosa`: a IA deu um valor que não está na frase. */
 export type Origem = { tipo: 'frase'; trecho: string; lido?: 'cm' | 'mm' } | { tipo: 'ia'; duvidosa?: boolean } | { tipo: 'escolha' } | { tipo: 'partida' } | { tipo: 'assumida' }
 export interface Lido<T> { valor: T; origem: Origem }
-export type Motivo = 'limites' | 'parede' | 'repetido' | 'solto' | 'fixo' | 'material' | 'sem' | 'ausente' | 'naoMuda' | 'acrescentar' | 'foraModelo' | 'semValor' | 'semDesenho' | 'semOpcao'
+export type Motivo = 'limites' | 'parede' | 'repetido' | 'solto' | 'fixo' | 'material' | 'sem' | 'ausente' | 'naoMuda' | 'acrescentar' | 'foraModelo' | 'semValor' | 'semDesenho' | 'aParte' | 'semOpcao'
 export interface Falta { trecho: string; motivo: Motivo; min?: number; max?: number }
 export type Pergunta = { tipo: 'material'; parte: NomeParte; opcoes: readonly string[] } | { tipo: 'qualIsolamento'; opcoes: { parametro: NomeParametro; valor: number }[] }
 export interface Interpretacao {
