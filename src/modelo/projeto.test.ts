@@ -65,10 +65,10 @@ describe('histórico entre detalhes', () => {
 describe('PDF com todas as folhas', () => {
   it('uma página por detalhe, numeradas, com posições certas', () => {
     for (const m of modelos) s().novoDetalhe(m.criar({}, t))
-    const r = exportarProjeto(s().projeto, t, new Date()); if (!('pdf' in r)) throw new Error(r.problemas.join())
+    const n = modelos.length + 1, r = exportarProjeto(s().projeto, t, new Date()); if (!('pdf' in r)) throw new Error(r.problemas.join())
     const x = new TextDecoder('latin1').decode(r.pdf), hex = (v: string) => [...v].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
-    expect(x.match(/\/Type \/Page /g)).toHaveLength(6); expect(x).toContain('/Count 6')
-    for (let i = 1; i <= 6; i++) expect(x).toContain(hex(`${i} de 6`))
+    expect(x.match(/\/Type \/Page /g)).toHaveLength(n); expect(x).toContain(`/Count ${n}`)
+    for (let i = 1; i <= n; i++) expect(x).toContain(hex(`${i} de ${n}`))
     expect(x).toContain(hex('D03 Cobertura')); expect(r.avisos).toEqual([])
     const tabela = x.slice(x.lastIndexOf('xref\n0')).split('\n').slice(3, 21)
     tabela.forEach((l, i) => expect(x.slice(Number(l.slice(0, 10)))).toMatch(new RegExp(`^${i + 1} 0 obj`)))

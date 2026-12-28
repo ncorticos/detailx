@@ -1,6 +1,11 @@
 // Vocabulário português das regras que leem descrições. Sem acentos e em minúsculas, como fica o texto depois de `simplificar`.
 import type { NomeModelo } from '../modelos'
 
+/** Pontes térmicas com modelo próprio. Valem mais do que `FORA`, que tem algumas das mesmas palavras. */
+export const PONTES: [NomeModelo, RegExp][] = [
+  ['pilar', /pilar(es)?/g], ['viga', /vigas?/g], ['varanda', /varandas?/g], ['estore', /(caixas? de )?estores?/g],
+  ['pavimento', /espacos? nao (util|uteis)|sobre (a |uma )?(garage(m|ns)|caves?)/g], ['platibanda', /platibandas? (em|de) betao( armado)?/g],
+]
 /** Palavras que identificam o pormenor. «parede» só decide quando não há outra mais específica. */
 export const MODELOS: [NomeModelo, RegExp][] = [
   ['banho', /casas? de banho|duches?|poliban|chuveiros?|base de chuveiro|instalacao sanitaria/g],
@@ -8,11 +13,12 @@ export const MODELOS: [NomeModelo, RegExp][] = [
   ['cobertura', /coberturas?|topo do edificio|remate superior|terracos?|platibandas?|acroterio/g],
   ['caixilho', /peitori(l|s)|parapeito da janela|(do|no) vao|caixilh(o|os|aria)|janelas?/g],
   ['parede', /paredes?|fachadas?|capoto|etics|topo da laje/g],
+  ...PONTES,
 ]
 /** O que ainda não há modelo para desenhar. */
 export const FORA = /corrima(o|os)|rampas?|floreiras?|poco de luz|estores?|palas?|guardas? (de|da)|juntas? de dilatacao|port(ao|oes)|pergulas?|isolamentos?( termicos?)? (pelo |por |no |do lado )?(interior|dentro)|divisorias?|paredes? (interior(es)?|divisorias?|duplas?|entre|que separa)|caixas? de ar|coberturas? (ajardinadas?|com jardim|verdes?|inclinadas?)|varandas?|escadas?|(?<!sem )degraus?|telhados?|claraboias?|chamines?|lareiras?|piscinas?|muros?|caves?|portas?|soleiras?|elevador(es)?|paredes? cortina|fachadas? (ventiladas?|cortina)|caleiras?|algeroz(es)?|vigas?|pilar(es)?|tetos? falsos?/
 
-export type Palavra = 'isolamentoParede' | 'isolamentoCobertura' | 'isolamentoPavimento' | 'isolamento' | 'alvenaria' | 'parede' | 'laje' | 'sapata' | 'platibanda' | 'largura' | 'altura' | 'balanco' | 'pavimento' | 'cobertura'
+export type Palavra = 'isolamentoParede' | 'isolamentoCobertura' | 'isolamentoPavimento' | 'isolamento' | 'alvenaria' | 'parede' | 'laje' | 'sapata' | 'platibanda' | 'largura' | 'altura' | 'balanco' | 'pavimento' | 'cobertura' | 'corteTermico'
 const ISOL = 'isolamentos?( termicos?)?( exterior| pelo exterior)?'
 export const PALAVRAS: [Palavra, RegExp][] = [
   ['isolamentoParede', new RegExp(`(${ISOL}|isolantes?) (d[ae] |na |das |nas |por fora da )?(paredes?|fachadas?|platibanda)|(paredes?|fachadas?) (exterior )?((com|tem|leva|de) )?(o |um )?(isolad[oa]s?|${ISOL})|capoto|etics`, 'g')],
@@ -20,7 +26,7 @@ export const PALAVRAS: [Palavra, RegExp][] = [
   ['isolamentoPavimento', new RegExp(`(${ISOL}|isolantes?) (d[oe] |no )?(pavimento|chao|massame)( terreo)?|(pavimento|chao)( terreo)? isolado|(${ISOL}|isolantes?) (sob|por baixo|debaixo) (d?[ao] )?(chao|pavimento|massame|laje|betonilha)( terre[oa])?`, 'g')],
   ['isolamento', new RegExp(`${ISOL}|isolantes?|isolad[oa]s?`, 'g')],
   ['alvenaria', /((parede|pano) de )?alvenarias?/g], ['parede', /paredes?|fachadas?/g], ['laje', /lajes?( de piso| macica| intermedia)?/g], ['sapata', /sapatas?/g], ['platibanda', /platibandas?|(altura ((da )?platibanda )?)?acima (da )?brita|altura (da )?platibanda/g],
-  ['largura', /largura( da sapata)?|largo/g], ['altura', /altura( da sapata)?|alto/g], ['balanco', /balanco( (d[ae] )?(pedra|peitoril|capeamento))?|saliencia( da pedra)?|(pedra|peitoril|capeamento) (salientes?|a sair|sai)/g], ['pavimento', /pavimento( terreo)?|chao( terreo)?|piso/g], ['cobertura', /cobertura/g],
+  ['largura', /largura( da sapata)?|largo/g], ['altura', /altura( da sapata)?|alto/g], ['balanco', /balanco( (d[ae] )?(pedra|peitoril|capeamento))?|saliencia( da pedra)?|(pedra|peitoril|capeamento) (salientes?|a sair|sai)/g], ['pavimento', /pavimento( terreo)?|chao( terreo)?|piso/g], ['cobertura', /cobertura/g], ['corteTermico', /cortes? termicos?/g],
 ]
 export const MATERIAIS: [string, RegExp][] = [
   ['cortica', /(aglomerado (negro )?de )?cortica( expandida)?|\bicb\b/g], ['xps', /xps|poliestireno extrudido|roofmate|wallmate/g], ['eps', /eps( (grafitado|(100|150|200)(?!\s*(mm|cm|m\b|milim|centim))))?|poliestireno expandido|esferovite/g],
@@ -40,7 +46,7 @@ export const ALVENARIAS = new Set(['tijolo', 'tijolo-macico', 'bloco-betao', 'bl
 export const COMUNS = new Set(('quero queria preciso gostava desenha desenhar desenho desenhe faz fazer cria criar mostra pormenor pormenores detalhe detalhes corte construtivo construtiva solucao encontro ligacao remate zona parte '
   + 'com sem para por pelo pela pelos pelas entre sobre sob dentro fora cima baixo frente lado lados dois duas ambos topo base num numa uma uns umas este esta esse essa que como onde quando tambem mais menos ainda cada seu sua '
   + 'exterior exteriores interior interiores plana plano invertida invertido corrida corrido terreo terrea terreno solo acabamento acabado revestimento revestida revestido camada camadas espessura expessura medida medidas metros '
-  + 'que dos das nos nas aos num uns ate mas nao tem ser sao per seu sua meu ele ela dar por via mm cm centimetros milimetros simples normal tradicional corrente termico termica continuo continua feita feito tem ter leva levar fica ficar seja deve capeamento pingadeira pavimento chao placas placa painel solicito solicita represente representasse detalhe detalhasse projete compreende compreendendo incluindo sendo mede composto composta feitos executado executada realizado realizada construida construido utilizando usando aquela aquele podias consegue sera simula simular gera gerar obsequio murete acessivel assenta uns umas tendo conta depois vem armado calcaria espessuras camada regularizacao pano carvalho ralo linear virada branco pintado favor podes pode gostaria consideranda considerando detalhado secao seccao aplicacao app software modele modelasse gere gerasse renderizasse desenhasse desenhar desenhes andar piso casa edificio moradia').split(' '))
+  + 'que dos das nos nas aos num uns ate mas nao tem ser sao per seu sua meu ele ela dar por via mm cm centimetros milimetros simples normal tradicional corrente termico termica continuo continua feita feito tem ter leva levar fica ficar seja deve capeamento pingadeira pavimento chao placas placa painel solicito solicita represente representasse detalhe detalhasse projete compreende compreendendo incluindo sendo mede composto composta feitos executado executada realizado realizada construida construido utilizando usando aquela aquele podias consegue sera simula simular gera gerar obsequio murete acessivel assenta uns umas tendo conta depois vem armado calcaria espessuras camada regularizacao pano carvalho ralo linear virada branco pintado favor podes pode gostaria consideranda considerando detalhado secao seccao aplicacao app software modele modelasse gere gerasse renderizasse desenhasse desenhar desenhes andar piso casa edificio moradia consola cunhal').split(' '))
 
 const UNIDADES = ['', 'um', 'dois', 'tres', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezasseis', 'dezassete', 'dezoito', 'dezanove', 'vinte']
 const DEZENAS = ['vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa']

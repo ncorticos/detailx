@@ -47,6 +47,8 @@ export interface Estado {
   grelha: Grelha
   ajuste: boolean
   aviso: string | null
+  /** Último aviso que só confirma o que se fez: não é um problema, e não se mostra como erro. */
+  confirmacao: string | null
   /** Separador «Revisão» aberto: mostra os comentários no desenho. */
   revisao: boolean
   /** Onde vai ficar o comentário que se está a escrever. */
@@ -161,7 +163,7 @@ export const criarEstado = () => create<Estado>()((set, get) => {
   const primeiro = inicial.detalhes[0].id
   return {
     projeto: inicial, ativo: primeiro, doc: P.documentoDe(inicial, primeiro), guardado: inicial, ficheiro: null, recuperado: false, abertura: 0, copiaFalhou: false, passado: [], futuro: [], selecao: [], ferramenta: 'selecionar',
-    layerAtivo: 'construcao', grelha: 10, ajuste: true, aviso: null, realce: null, revisao: false, pontoComentario: null, comentario: null,
+    layerAtivo: 'construcao', grelha: 10, ajuste: true, aviso: null, confirmacao: null, realce: null, revisao: false, pontoComentario: null, comentario: null,
 
     escolherFerramenta: (ferramenta) => set({ ferramenta, aviso: null, ...(ferramenta === 'selecionar' ? {} : { selecao: [] }) }),
     selecionar: (ids) => set((s) => ({
@@ -186,7 +188,8 @@ export const criarEstado = () => create<Estado>()((set, get) => {
         const { feito } = m, resto = [...(feito.mexidas ? [a.mexidas] : []), ...(feito.acrescentados ? [a.acrescentados] : [])]
         if (feito.bloqueado) { set({ aviso: a.bloqueado }); return }
         get().alterarDesenho(feito.doc)
-        set({ aviso: [`${t.modelos.parametros[m.parametro]}: ${a.acompanhou}`, ...resto].join(' ') })
+        const aviso = [`${t.modelos.parametros[m.parametro]}: ${a.acompanhou}`, ...resto].join(' ')
+        set({ aviso, confirmacao: resto.length ? null : aviso })
         return
       }
       // Na horizontal a face de cima fica fixa

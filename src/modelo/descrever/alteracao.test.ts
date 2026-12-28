@@ -54,7 +54,8 @@ describe('mudar o desenho', () => {
       const casos: [Medidas, Trocas][] = [...m.parametros.flatMap((p) => p.opcoes.map((v): [Medidas, Trocas] => [{ [p.id]: v }, {}])), ...m.partes.flatMap((p) => p.opcoes.map((o): [Medidas, Trocas] => [{}, { [p.id]: o }]))]
       for (const [medidas, materiais] of casos) {
         const base = criar(m.id), r = remodelar(base, medidas, materiais, t)!
-        expect(semIds(r.doc.objetos)).toEqual(semIds(criar(m.id, medidas, materiais).objetos)); expect(r.doc.objetos.map((o) => o.id)).toEqual(base.objetos.map((o) => o.id))
+        expect(semIds(r.doc.objetos)).toEqual(semIds(criar(m.id, medidas, materiais).objetos)); const ids = (d: Documento) => d.objetos.map((o) => o.id)
+        expect(ids(r.doc).filter((x) => ids(base).includes(x))).toEqual(ids(base).filter((x) => ids(r.doc).includes(x))); if (!m.ponte) expect(ids(r.doc)).toEqual(ids(base))
         const volta = remodelar(r.doc, lerAtual(base, t)!.medidas, lerAtual(base, t)!.materiais, t)!
         expect(semIds(volta.doc.objetos)).toEqual(semIds(base.objetos)); expect(r).toMatchObject({ mexidas: 0, acrescentados: 0, bloqueado: false })
       }

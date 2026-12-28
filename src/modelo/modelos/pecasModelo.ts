@@ -11,6 +11,7 @@ const xy = ([x, y]: P) => ({ x, y })
 /** Retângulo pelos cantos inferior esquerdo e superior direito; sem material fica só o contorno. */
 export const ret = (materialId: string | undefined, x1: number, y1: number, x2: number, y2: number): Objeto =>
   ({ ...C, id: novoId(), tipo: 'retangulo', x: x1, y: y1, largura: x2 - x1, altura: y2 - y1, ...(materialId ? { materialId } : {}) })
+export const circulo = (x: number, y: number, raio: number): Objeto => ({ ...C, id: novoId(), tipo: 'circulo', centro: { x, y }, raio })
 export const area = (materialId: string, pontos: P[]): Objeto => ({ ...C, id: novoId(), tipo: 'polilinha', pontos: pontos.map(xy), fechada: true, materialId })
 
 type Camadas = [materialId: string, espessura: number][]
@@ -32,7 +33,10 @@ export const cotasH = (y: number, de: number, xs: number[]): Objeto[] =>
 export const cotasV = (x: number, de: number, ys: number[]): Objeto[] =>
   ys.slice(1).map((y, i) => ({ ...K, id: novoId(), tipo: 'cota', a: { x: de, y: ys[i] }, b: { x: de, y }, pos: { x, y }, direcao: 'vertical' }))
 
-/** Junta tudo e prende cada etiqueta à peça para que aponta. */
-export function montar(nome: string, escala: Escala, objetos: Objeto[]): Documento {
-  return { ...documentoVazio(nome), escala, objetos: objetos.map((o) => (o.tipo === 'etiqueta' ? { ...o, objetoId: pecaEm(objetos, o.a)?.objetoId ?? '' } : o)) }
+/** Desenho de um modelo. `lugares` tem um id por cada peça possível, incluindo as que estas medidas não pedem. */
+export type Desenhado = Documento & { lugares: string[] }
+/** Junta tudo e prende cada etiqueta à peça para que aponta. Uma peça que as medidas não pedem vem a null e guarda o lugar. */
+export function montar(nome: string, escala: Escala, pecas: (Objeto | null)[]): Desenhado {
+  const objetos = pecas.filter((o) => o !== null)
+  return { ...documentoVazio(nome), escala, lugares: pecas.map((o) => o?.id ?? novoId()), objetos: objetos.map((o) => (o.tipo === 'etiqueta' ? { ...o, objetoId: pecaEm(objetos, o.a)?.objetoId ?? '' } : o)) }
 }

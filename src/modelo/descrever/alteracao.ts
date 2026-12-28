@@ -52,7 +52,7 @@ export function lerAlteracao(frase: string, atual: Atual): Interpretacao {
     // «… e o da parede para 10»: continua a falar do isolamento
     if (isolamento && /^\s*o\s+d[ao]\s/.test(c.s)) { c.texto = c.texto.replace(/^\s*o\s/i, 'isolamento '); c.s = simples(c.texto) }
     isolamento ||= mencoesDe(c.texto).some((x) => x.palavra?.startsWith('isolamento'))
-    const fora = foraDe(c.texto)
+    const fora = foraDe(c.texto, id)
     if (fora) { falta(fora, 'foraModelo'); continue }
 
     // Trocas: «troca X por Y», «põe Y em vez de X»

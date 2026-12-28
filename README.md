@@ -8,6 +8,7 @@ Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app
 - `src/modelo`: geometria, camadas, cotas, materiais, tramas, legenda e vista (funções puras, com testes).
 - `src/estado`: documento, histórico, seleção e layers.
 - `src/exportar`: PDF, SVG e DXF, todos a partir das formas de `src/modelo/desenho.ts`. `layersDxf.ts` decide os layers do DXF: por arte, por arte e material, ou como no desenho.
+- `src/modelo/modelos`: modelos de partida. `pontesTermicas.ts` tem seis ligações onde a estrutura se aproxima do exterior, desenhadas para esta app; a medida de cada uma é o isolamento que a corrige. Uma peça que as medidas não pedem vem a `null` e guarda o lugar, para `remodelar.ts` a poder pôr e tirar.
 - `src/modelo/versoes.ts`: comentários e versões de cada detalhe, dentro do JSON do projeto. Uma versão guarda o desenho, a escala, os layers e as linhas de cálculo; artes, fichas de materiais e desenho de fundo são sempre os atuais. Uma variante começa sem comentários nem versões.
 - `src/modelo/lerDxf.ts` e `fundo.ts`: leitura de um DXF e desenho de fundo. O fundo fica no JSON do projeto, só guia, e não entra na legenda, nas contas nem nas exportações. Limite: 60 000 números (cerca de 15 000 linhas).
 - `src/entrada` e `index.html`: página de entrada, com três exemplos (`src/modelo/exemplos.ts`) desenhados e calculados pela app. `app/#exemplo=parede` abre um exemplo; se houver trabalho por guardar, junta-se a ele.

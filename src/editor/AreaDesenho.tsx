@@ -34,7 +34,7 @@ function pertoDe(fundo: Ponto[], movidos: Ponto[], d: Ponto, tolerancia: number)
 }
 
 export function AreaDesenho() {
-  const { doc, selecao, ferramenta, layerAtivo, grelha, ajuste, aviso, realce } = useEditor()
+  const { doc, selecao, ferramenta, layerAtivo, grelha, ajuste, aviso, confirmacao, realce } = useEditor()
   const acoes = useEditor.getState()
   const svg = useRef<SVGSVGElement>(null)
   const [dim, setDim] = useState({ l: 0, a: 0 })
@@ -298,7 +298,7 @@ export function AreaDesenho() {
         <label>{t.estado.grelha} <select value={grelha} onChange={(e) => acoes.definirGrelha(Number(e.target.value) as Grelha)}>
           {[1, 5, 10].map((v) => <option key={v} value={v}>{v} mm</option>)}</select></label>
         <button aria-pressed={ajuste} onClick={acoes.alternarAjuste}>{t.estado.ajuste} {ajuste ? t.estado.ligado : t.estado.desligado}</button>
-        <span id="ajuda-desenho" className={aviso ? 'ajuda aviso' : 'ajuda'} role="status">{aviso ?? (teclado ? (ferramenta === 'selecionar' || ferramenta === 'polilinha' ? t.teclado[ferramenta] : t.teclado.desenhar) : t.ajudas[ferramenta])}</span>
+        <span id="ajuda-desenho" className={aviso ? `ajuda ${aviso === confirmacao ? 'feito' : 'aviso'}` : 'ajuda'} role="status">{aviso ?? (teclado ? (ferramenta === 'selecionar' || ferramenta === 'polilinha' ? t.teclado[ferramenta] : t.teclado.desenhar) : t.ajudas[ferramenta])}</span>
         <button aria-label={t.estado.reduzir} onClick={() => aoCentro(1 / 1.25)}>−</button>
         <span className="zoom" title={t.estado.papel}>{vista ? Math.round((vista.zoom * doc.escala / PX_POR_MM) * 100) : 100}%</span>
         <button aria-label={t.estado.ampliar} onClick={() => aoCentro(1.25)}>+</button>

@@ -47,7 +47,7 @@ export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f
     aoMudarFrase(''); setR({ doc: useEditor.getState().doc, tipo: 'feito' })
   }
   const nomeParte = (l: Troco) => (l.tipo === 'medida' ? m.parametros[l.id as NomeParametro] : d.partes[l.id as NomeParte])
-  const valor = (l: Troco, v: string | number) => (l.tipo === 'medida' ? `${formatarMm(v as number)} mm` : material(v as string, doc.materiais).nome)
+  const valor = (l: Troco, v: string | number) => (l.tipo === 'medida' ? (v ? `${formatarMm(v as number)} mm` : m.nenhum) : material(v as string, doc.materiais).nome)
   const novo = mudanca?.novo ?? null
 
   return (

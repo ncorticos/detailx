@@ -11,7 +11,7 @@ const elementos = (d: Documento) => d.objetos.filter((o): o is Elemento => o.tip
 const nova = (id = 'parede') => { const e = criarEstado(); e.getState().novoDetalhe(modelos.find((m) => m.id === id)!.criar({}, t)); return e }
 
 describe('mudar uma espessura no painel', () => {
-  it.each(modelos.map((m) => [m.id, m] as const))('%s: cada camada que segue uma medida dá o mesmo que criar o modelo com ela', (_, m) => {
+  it.each(modelos.filter((m) => !m.ponte).map((m) => [m.id, m] as const))('%s: cada camada que segue uma medida dá o mesmo que criar o modelo com ela', (_, m) => {
     const d = m.criar({}, t); let seguiram = 0
     for (const e of elementos(d)) e.camadas.forEach((c, i) => {
       for (const passo of [-5, 5]) {
@@ -30,13 +30,13 @@ describe('mudar uma espessura no painel', () => {
     s().selecionar([id]); s().mudarEspessura(id, 1, 120)
     expect(elementos(s().doc).filter((x) => x.direcao === 'vertical').map((x) => x.camadas[1].espessura)).toEqual([120, 120, 120])
     expect(s().doc.objetos.flatMap((o) => (o.tipo === 'cota' ? [medirCota(o)] : []))).toContain(120)
-    expect(s().selecao).toEqual([id]); expect(s().aviso).toContain('detalhe todo'); expect(s().passado).toHaveLength(n + 1)
+    expect(s().selecao).toEqual([id]); expect(s().aviso).toContain('detalhe todo'); expect(s().confirmacao).toBe(s().aviso); expect(s().passado).toHaveLength(n + 1)
     s().anular(); expect(elementos(s().doc)[0].camadas[1].espessura).toBe(80)
   })
   it('fora dos limites, numa camada fixa ou já mexida, muda só a peça e avisa', () => {
     const e = nova(), s = () => e.getState(), id = elementos(s().doc)[0].id
     s().mudarEspessura(id, 1, 300); expect(elementos(s().doc).map((x) => x.camadas[1]?.espessura).filter((x) => x === 300)).toHaveLength(1); expect(s().aviso).toContain('de 60 a 160 mm'); expect(s().aviso).toContain('Só mudou esta peça')
-    s().mudarEspessura(id, 1, 100); expect(s().aviso).toBe(t.selecao.modelo.soPeca)
+    s().mudarEspessura(id, 1, 100); expect(s().aviso).toBe(t.selecao.modelo.soPeca); expect(s().confirmacao).toBeNull()
     s().mudarEspessura(id, 3, 20); expect(s().aviso).toBe(t.selecao.modelo.soPeca)
   })
   it('com um layer bloqueado não muda nada; sem modelo não avisa', () => {

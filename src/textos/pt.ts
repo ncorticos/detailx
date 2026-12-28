@@ -166,10 +166,13 @@ export const pt = {
   modelos: {
     titulo: 'Novo detalhe', branco: 'Começar em branco', materiais: 'materiais', escala: 'escala', voltar: 'Voltar aos modelos', medidas: 'Medidas', usar: 'Usar este modelo',
     aviso: 'Fica como um detalhe do teu projeto.', depois: 'Depois de usar, tudo se edita como num desenho feito à mão.',
-    textos: { exterior: 'Exterior', interior: 'Interior', quarto: 'Quarto', duche: 'Duche' },
+    textos: { exterior: 'Exterior', interior: 'Interior', quarto: 'Quarto', duche: 'Duche', naoUtil: 'Espaço não útil' },
+    nenhum: 'Nenhum', pontes: 'Pontes térmicas', pontesNota: 'Ligações correntes onde a estrutura se aproxima do exterior. Abrem sem correção; nas medidas escolhes o isolamento que falta.', filtrar: 'Mostrar', todas: 'Todas',
+    grupos: { paredes: 'Paredes', pavimentos: 'Pavimentos', coberturas: 'Coberturas', vaos: 'Vãos' },
     parametros: {
       isolamento: 'Isolamento da parede', alvenaria: 'Alvenaria', laje: 'Laje', betonilha: 'Betonilha', isolamentoCobertura: 'Isolamento da cobertura', platibanda: 'Altura da platibanda acima da brita',
       balanco: 'Balanço da pedra', isolamentoPavimento: 'Isolamento do pavimento', sapataLargura: 'Largura da sapata', sapataAltura: 'Altura da sapata',
+      isolamentoBetao: 'Isolamento à frente do betão', corteTermico: 'Corte térmico entre a laje e a varanda', isolamentoViga: 'Isolamento na face da viga', isolamentoPlatibanda: 'Isolamento por dentro e no topo', isolamentoCaixa: 'Isolamento dentro da caixa',
     },
     lista: {
       parede: { nome: 'Parede exterior e laje', nota: 'O isolamento passa à frente do topo da laje, sem interrupção.' },
@@ -177,6 +180,12 @@ export const pt = {
       caixilho: { nome: 'Caixilharia: peitoril', nota: 'O caixilho encosta ao isolamento da parede. O peitoril tem pingadeira de 10 × 10 mm, a 20 mm da extremidade. O perfil é esquemático.' },
       fundacao: { nome: 'Fundação e pavimento térreo', nota: 'O isolamento da parede desce até à sapata. As medidas da sapata são só de desenho: o cálculo é do projeto de estruturas.' },
       banho: { nome: 'Casa de banho: duche', nota: 'A impermeabilização passa do pavimento para a parede sem interrupção. A betonilha assenta em banda resiliente. A pendente para o ralo não está desenhada.' },
+      pilar: { nome: 'Cunhal com pilar', nota: 'Planta. O pilar chega à face da parede e ocupa o lugar do isolamento. Corrige-se recuando o pilar, para o isolamento passar à frente, ou com uma faixa de XPS. A secção do pilar é do projeto de estruturas.' },
+      viga: { nome: 'Viga no topo da laje', nota: 'A viga e a laje avançam até ao exterior e cortam o isolamento da parede. Corrige-se recuando a viga, para o isolamento passar à frente, ou com uma faixa de XPS. As medidas da viga são do projeto de estruturas.' },
+      varanda: { nome: 'Varanda', nota: 'A laje sai do interior para a varanda sem nada que a interrompa. O corte térmico está simplificado: o elemento e as armaduras que o atravessam são do projeto de estruturas. A pendente da varanda e a dobra da impermeabilização na parede não estão desenhadas.' },
+      pavimento: { nome: 'Pavimento sobre espaço não útil', nota: 'O isolamento do teto para na viga, e o calor sai para a garagem ou cave pela face dela. Corrige-se descendo o isolamento pela viga e um pouco pela parede.' },
+      platibanda: { nome: 'Cobertura com platibanda em betão', nota: 'A platibanda continua a laje e só está isolada por fora. Corrige-se isolando também a face de dentro e o topo. O capeamento tem pingadeira de 10 × 10 mm, a 20 mm da extremidade, nos dois lados. A pendente da cobertura não está desenhada.' },
+      estore: { nome: 'Caixa de estore', nota: 'O ar da caixa está quase à temperatura exterior e só uma tampa fina o separa do interior. Corrige-se forrando a caixa por dentro, no topo e na tampa. O estore e o caixilho são esquemáticos.' },
     },
   },
   descrever: {
@@ -221,7 +230,8 @@ export const pt = {
     mexidas: ['1 peça foi mexida à mão e fica como está. Confere o desenho antes de aplicar.', '{n} peças foram mexidas à mão e ficam como estão. Confere o desenho antes de aplicar.'],
     acrescentados: ['1 objeto que acrescentaste não sai do sítio.', '{n} objetos que acrescentaste não saem do sítio.'], bloqueado: 'Há um layer bloqueado com peças que iam mudar. Desbloqueia-o para aplicar.',
     outroModelo: 'A IA respondeu com outro pormenor. Pede-lhe que mantenha este.',
-    exemplos: { parede: ['Passa o isolamento para 12 cm e troca a cortiça por EPS', 'Mais 5 cm na laje'], cobertura: ['Passa o isolamento da cobertura para 14 cm', 'Sobe a platibanda 5 cm'], caixilho: ['Passa o isolamento para 10 cm', 'Troca o tijolo por bloco de betão'], fundacao: ['Alarga a sapata 8 cm', 'Passa o isolamento do pavimento para 10 cm'], banho: ['Passa a parede de tijolo para 15 cm', 'Betonilha com 8 cm'] },
+    exemplos: { parede: ['Passa o isolamento para 12 cm e troca a cortiça por EPS', 'Mais 5 cm na laje'], cobertura: ['Passa o isolamento da cobertura para 14 cm', 'Sobe a platibanda 5 cm'], caixilho: ['Passa o isolamento para 10 cm', 'Troca o tijolo por bloco de betão'], fundacao: ['Alarga a sapata 8 cm', 'Passa o isolamento do pavimento para 10 cm'], banho: ['Passa a parede de tijolo para 15 cm', 'Betonilha com 8 cm'],
+      pilar: ['3 cm de XPS à frente do betão', 'Troca a cortiça por EPS'], viga: ['3 cm de XPS à frente do betão', 'Troca o tijolo por bloco de betão'], varanda: ['Põe corte térmico', 'Troca a cortiça por EPS'], pavimento: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'], platibanda: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'], estore: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'] },
     pedido: {
       inicio: 'Tens um pormenor construtivo já desenhado. Aplica-lhe o pedido do fim. Responde só com um objeto JSON, neste formato:',
       regras: `Regras:

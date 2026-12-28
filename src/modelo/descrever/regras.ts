@@ -2,7 +2,7 @@
 import { simplificar } from '../materiais'
 import type { NomeModelo, NomeParametro, NomeParte } from '../modelos'
 import { limitesDe, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
-import { ALVENARIAS, COMUNS, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, semErro, type Palavra } from './palavras'
+import { ALVENARIAS, COMUNS, EXTENSO, FORA, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, semErro, type Palavra } from './palavras'
 
 /** Texto sem acentos, com o mesmo comprimento do original. */
 export const simples = (s: string) => s.split('').map((c) => simplificar(c).charAt(0) || ' ').join('')
@@ -35,13 +35,15 @@ export function medidasDe(frase: string): Medida[] {
 const mencoesEm = (s: string) => semSobrepor<Mencao>([...PALAVRAS.flatMap(([palavra, re]) => achar(s, re).map((x) => ({ ...x, palavra }))), ...MATERIAIS.flatMap(([material, re]) => achar(s, re).map((x) => ({ ...x, material })))])
 export const mencoesDe = (frase: string) => mencoesEm(corrigida(frase.normalize('NFC')).s)
 /** O que a frase pede e nenhum modelo sabe desenhar. */
-export function foraDe(frase: string): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = achar(s, FORA)[0]; return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
+const semModelo = (s: string, pontes = PONTES): Trecho | undefined => { const l = pontes.flatMap(([, re]) => achar(s, re)); return achar(s, FORA).find((x) => !l.some((p) => x.de >= p.de && x.ate <= p.ate)) }
+/** `id` é o pormenor em que se está: o nome dele não fica de fora. */
+export function foraDe(frase: string, id?: NomeModelo): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = semModelo(s, PONTES.filter(([p]) => p === id)); return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
 
 export type Leitura = { interpretacao: Interpretacao } | { fora: string } | { qual: NomeModelo[] }
 
 /** Que pormenor é. Com mais do que um candidato, pergunta-se. */
 function modeloDa(s: string, trecho: (x: Trecho) => string): { id: NomeModelo; t: Trecho } | Exclude<Leitura, { interpretacao: unknown }> {
-  const fora = achar(s, FORA)[0]
+  const fora = semModelo(s)
   if (fora) return { fora: trecho(fora) }
   const l = MODELOS.flatMap(([id, re]) => achar(s, re).slice(0, 1).map((t) => ({ id, t })))
   const especificos = l.filter((x) => x.id !== 'parede'), bons = especificos.length ? especificos : l
@@ -68,7 +70,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   const { id } = qual
   const i: Interpretacao = { modelo: { valor: id, origem: qual.t ? { tipo: 'frase', trecho: trecho(qual.t) } : { tipo: 'escolha' } }, medidas: {}, materiais: {}, perguntas: [], faltas: [], porVerificar: [], semUso: [] }
 
-  const mencoes = mencoesEm(s)
+  const mencoes = mencoesEm(s).filter((m) => m.palavra !== 'corteTermico' || id === 'varanda')
   // «laje de betão», «isolamento em lã mineral»: a palavra e o material são uma coisa só
   let grupos: Mencao[] = []
   for (const m of mencoes) {
@@ -76,7 +78,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
     if (a?.palavra && junta(a.palavra, m.material) && !a.material && /^\s*(termico|exterior|interior|corrida|simples)?\s*((e )?(feit[oa]|executad[oa]|realizad[oa]|construid[oa]|compost[oa]))?\s*(de|em|a|com|da|do|por)?\s*$/.test(s.slice(a.ate, m.de))) { a.ate = m.ate; a.material = m.material } else grupos.push({ ...m })
   }
   const negados = new Set(grupos.filter((g) => /(^|\s)sem\s+(o\s+|a\s+|qualquer\s+)?$/.test(s.slice(0, g.de))))
-  for (const g of negados) i.faltas.push({ trecho: `sem ${trecho(g)}`, motivo: 'sem' })
+  for (const g of negados) if (g.palavra === 'corteTermico') i.medidas.corteTermico = { valor: 0, origem: { tipo: 'frase', trecho: `sem ${trecho(g)}` } }; else i.faltas.push({ trecho: `sem ${trecho(g)}`, motivo: 'sem' })
 
   const medidas = medidasDe(s).filter((x) => !grupos.some((g) => x.de < g.ate && x.ate > g.de))
   // Onde está o isolamento: «XPS na cobertura», «PIR com 10 cm por fora da parede»
@@ -111,6 +113,9 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   const daParede = (g: Mencao): NomeParametro => (g.palavra === 'isolamentoParede' || g.palavra === 'parede' ? 'isolamento' : g.palavra === 'pavimento' && id === 'fundacao' ? 'isolamentoPavimento' : dito('isolamentoPavimento') || (!g.material && dito('isolamentoCobertura')) ? 'isolamento' : id === 'cobertura' ? (g.material && g.material !== 'xps' ? 'isolamento' : 'isolamentoCobertura') : id === 'fundacao' && g.material === 'xps' ? 'isolamentoPavimento' : 'isolamento')
   /** Medida do modelo a que o grupo se refere. */
   const alvo = (g: Mencao): NomeParametro | null => {
+    if (g.palavra === 'corteTermico') return g.palavra
+    // Nestes, o XPS é a faixa à frente do betão
+    if ((id === 'pilar' || id === 'viga') && g.material === 'xps') return 'isolamentoBetao'
     if (g.palavra === 'isolamentoCobertura' || g.palavra === 'isolamentoPavimento') return g.palavra
     if (g.palavra?.startsWith('isolamento') || (g.material && ISOLANTES.has(g.material))) return daParede(g)
     if (g.material === 'betao-armado' && !g.palavra && partes.get('alvenaria')?.opcoes.includes('betao-armado') && (id === 'caixilho' || dito('laje') || /vista/.test(s.slice(g.de, g.ate)))) return 'alvenaria'
@@ -157,6 +162,10 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
       if (material) i.porVerificar.push({ trecho: onde, material, medidas: x.mm }); else i.faltas.push({ trecho: onde, motivo: 'fixo' })
     }
   })
+
+  // «com corte térmico», sem medida: a espessura do isolamento da parede
+  const corte = grupos.find((g) => g.palavra === 'corteTermico')
+  if (corte && !i.medidas.corteTermico) { i.medidas.corteTermico = { valor: limitesDe(id, 'corteTermico')![1], origem: { tipo: 'frase', trecho: trecho(corte) } }; usados.add(corte) }
 
   // Materiais
   for (const g of grupos) {

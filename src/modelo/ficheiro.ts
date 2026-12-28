@@ -69,7 +69,7 @@ function lerDesenho(d: Dados, em: (c: string) => string) {
 function lerModelo(v: unknown, onde: string): DeModelo {
   const d = objeto(v, onde), m = modelos.find((x) => x.id === d.id) ?? falhar(`${onde}.id`), medidas: Medidas = {}, materiais: Trocas = {}
   const dm = objeto(d.medidas, `${onde}.medidas`), dt = objeto(d.materiais, `${onde}.materiais`)
-  for (const { id: k, opcoes } of m.parametros) { const x = medida(dm[k], `${onde}.medidas.${k}`); if (x < opcoes[0] || x > opcoes[opcoes.length - 1]) falhar(`${onde}.medidas.${k}`); medidas[k] = x }
+  for (const { id: k, opcoes } of m.parametros) { const x = numero(dm[k], `${onde}.medidas.${k}`); if (x < opcoes[0] || x > opcoes[opcoes.length - 1]) falhar(`${onde}.medidas.${k}`); medidas[k] = x }
   for (const { id: k } of m.partes) materiais[k] = id(dt[k], `${onde}.materiais.${k}`)
   const pecas = lista(d.pecas, `${onde}.pecas`).map((x, i) => id(x, `${onde}.pecas[${i}]`))
   semRepetir(pecas, `${onde}.pecas`)

@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { construirLegenda } from '../modelo/legenda'
-import { medidasIniciais, modelos, type Medidas, type Modelo } from '../modelo/modelos'
+import { medidasIniciais, modelos, type GrupoPonte, type Medidas, type Modelo } from '../modelo/modelos'
 import { t } from '../textos'
 import { Amostra } from './DesenhoTrama'
 import { Descrever } from './Descrever'
@@ -12,20 +12,27 @@ const x = t.modelos
 
 export function Modelos({ aoUsar }: { aoUsar(): void }) {
   const [escolhido, setEscolhido] = useState<Modelo | null>(null)
+  const [grupo, setGrupo] = useState<GrupoPonte | null>(null)
   const iniciais = useMemo(() => modelos.map((m) => ({ m, doc: m.criar({}, t) })), [])
   if (escolhido) return <Medir modelo={escolhido} aoVoltar={() => setEscolhido(null)} aoUsar={aoUsar} />
+  const cartoes = (pontes: boolean) => iniciais.filter(({ m }) => !!m.ponte === pontes && (!pontes || !grupo || m.ponte === grupo)).map(({ m, doc }) => (
+    <li key={m.id}><button onClick={() => setEscolhido(m)}>
+      <Previsao doc={doc} />
+      <strong>{x.lista[m.id].nome}</strong>
+      <span className="nota">{construirLegenda(doc).reduce((s, g) => s + g.itens.length, 0)} {x.materiais}, {x.escala} 1:{doc.escala}</span>
+    </button></li>
+  ))
   return (
     <section role="main" className="pagina galeria" aria-labelledby="titulo-modelos">
       <div className="topo"><h1 id="titulo-modelos">{x.titulo}</h1><button onClick={() => { useEditor.getState().novoDetalhe(); aoUsar() }}>{x.branco}</button></div>
       <Descrever aoUsar={aoUsar} />
       <h2>{t.descrever.ou}</h2>
-      <ul>{iniciais.map(({ m, doc }) => (
-        <li key={m.id}><button onClick={() => setEscolhido(m)}>
-          <Previsao doc={doc} />
-          <strong>{x.lista[m.id].nome}</strong>
-          <span className="nota">{construirLegenda(doc).reduce((s, g) => s + g.itens.length, 0)} {x.materiais}, {x.escala} 1:{doc.escala}</span>
-        </button></li>
-      ))}</ul>
+      <ul>{cartoes(false)}</ul>
+      <h2 id="titulo-pontes">{x.pontes}</h2>
+      <p className="nota">{x.pontesNota}</p>
+      <div className="por-grupo" role="group" aria-label={x.filtrar}>
+        {([null, ...(Object.keys(x.grupos) as GrupoPonte[])]).map((g) => <button key={g} aria-pressed={g === grupo} onClick={() => setGrupo(g)}>{g ? x.grupos[g] : x.todas}</button>)}</div>
+      <ul aria-labelledby="titulo-pontes">{cartoes(true)}</ul>
     </section>
   )
 }
@@ -45,7 +52,7 @@ function Medir({ modelo, aoVoltar, aoUsar }: { modelo: Modelo; aoVoltar(): void;
         <h2>{x.medidas}</h2>
         {modelo.parametros.map((p) => (
           <div key={p.id} className="campo"><label htmlFor={`medida-${p.id}`}>{x.parametros[p.id]}, mm</label>
-            <select id={`medida-${p.id}`} value={medidas[p.id]} onChange={(e) => setMedidas({ ...medidas, [p.id]: Number(e.target.value) })}>{p.opcoes.map((v) => <option key={v}>{v}</option>)}</select></div>
+            <select id={`medida-${p.id}`} value={medidas[p.id]} onChange={(e) => setMedidas({ ...medidas, [p.id]: Number(e.target.value) })}>{p.opcoes.map((v) => <option key={v} value={v}>{v || x.nenhum}</option>)}</select></div>
         ))}
         <button className="principal" onClick={() => { useEditor.getState().novoDetalhe(doc); aoUsar() }}>{x.usar}</button>
         <p className="nota">{x.aviso} {x.depois}</p>

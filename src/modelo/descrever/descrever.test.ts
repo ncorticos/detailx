@@ -59,8 +59,17 @@ describe('regras', () => {
     const i = ler('sapata e isolamento de 10 cm'), q = i.perguntas[0]; expect(q).toMatchObject({ tipo: 'qualIsolamento' }); expect(propor(i, t).pronta).toBe(false)
     const a = responder(i, q, 1), b = responder(a, q, 0); expect(a.medidas).toMatchObject({ isolamentoPavimento: { valor: 100 } }); expect(b.medidas.isolamentoPavimento).toBeUndefined(); expect(propor(b, t).pronta).toBe(true)
   })
+  it('reconhece as pontes térmicas e a correção pedida', () => {
+    for (const [frase, modelo, medidas] of [
+      ['Varanda em consola com corte térmico', 'varanda', { corteTermico: 80 }], ['varanda sem corte térmico', 'varanda', { corteTermico: 0 }], ['varanda com corte térmico de 6 cm', 'varanda', { corteTermico: 60 }],
+      ['viga com 3 cm de XPS à frente do betão', 'viga', { isolamentoBetao: 30 }], ['cunhal com pilar de betão', 'pilar', {}], ['caixa de estore', 'estore', {}], ['laje sobre garagem', 'pavimento', {}],
+    ] as const) {
+      const i = ler(frase); expect(i.modelo.valor, frase).toBe(modelo); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), frase).toEqual(medidas); expect(propor(i, t).faltas, frase).toEqual([]); expect(i.semUso, frase).toEqual([])
+    }
+    expect(lerDescricao('cobertura plana com platibanda em betão')).toEqual({ qual: ['cobertura', 'platibanda'] })
+  })
   it('recusa o que não sabe desenhar e pergunta quando há dúvida', () => {
-    expect(lerDescricao('Varanda em consola com corte térmico')).toEqual({ fora: 'Varanda' }); expect(lerDescricao('telhado em telha')).toEqual({ fora: 'telhado' })
+    expect(lerDescricao('Escada em consola')).toEqual({ fora: 'Escada' }); expect(lerDescricao('guarda da varanda')).toEqual({ fora: 'guarda da' }); expect(lerDescricao('telhado em telha')).toEqual({ fora: 'telhado' })
     expect(lerDescricao('algo com 12 cm de cortiça')).toEqual({ qual: [] }); expect(lerDescricao('janela junto à platibanda')).toEqual({ qual: ['cobertura', 'caixilho'] }); expect(lerDescricao('')).toEqual({ qual: [] })
     expect(lerDescricao('algo com 12 cm de cortiça', 'parede')).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'escolha' } }, medidas: { isolamento: { valor: 120 } } } })
   })
@@ -87,7 +96,7 @@ describe('pedido e resposta da IA', () => {
     expect(r.interpretacao.medidas.laje?.origem).toEqual({ tipo: 'ia', duvidosa: true }); expect(r.interpretacao.faltas).toEqual([{ trecho: '12 cm', motivo: 'solto' }])
   })
   it.each<[string, object]>([
-    ['olá', { erro: 'ilegivel' }], ['', { erro: 'ilegivel' }], ['{"modelo":"parede"', { erro: 'ilegivel' }], ['{"modelo":"varanda"}', { erro: 'modelo', onde: 'varanda' }], ['{"modelo":"parede","medidas":[1]}', { erro: 'ilegivel' }],
+    ['olá', { erro: 'ilegivel' }], ['', { erro: 'ilegivel' }], ['{"modelo":"parede"', { erro: 'ilegivel' }], ['{"modelo":"escada"}', { erro: 'modelo', onde: 'escada' }], ['{"modelo":"parede","medidas":[1]}', { erro: 'ilegivel' }],
     ['{"modelo":"parede","medidas":{"sapataAltura":300}}', { erro: 'medida', onde: 'sapataAltura' }], ['{"modelo":"parede","medidas":{"isolamento":12}}', { erro: 'limites', min: 60, max: 160 }], ['{"modelo":"parede","medidas":{"isolamento":"120"}}', { erro: 'limites' }],
     ['{"modelo":"parede","materiais":{"isolamento":"aerogel"}}', { erro: 'material', onde: 'isolamento: aerogel' }], ['{"modelo":"parede","materiais":{"__proto__x":"eps"}}', { erro: 'material' }], ['{"modelo":null,"duvidas":["É uma varanda."]}', { nenhum: true, duvidas: ['É uma varanda.'] }],
   ])('recusa ou explica: %s', (r, esperado) => { expect(lerResposta(r, frase)).toMatchObject(esperado) })
