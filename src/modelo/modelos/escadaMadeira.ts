@@ -35,8 +35,8 @@ export function modeloMadeiraArranque(v: MedidasMadeira, t: T) {
     area('madeira-lamelada', [[FORA, piso], [FORA, e.cima(FORA)], [R, e.cima(R)], [R, e.baixo(R)], [e.emBaixo(piso), piso]]),
     laje('Pavimento', X, TABUA - JUNTA, piso, pavimento(v.betonilha)), laje('Pavimento por baixo', TRAVE + JUNTA, R, piso, pavimento(v.betonilha)),
     ret('banda-resiliente', TABUA - JUNTA, 0, TABUA, piso), ret('banda-resiliente', TRAVE, 0, TRAVE + JUNTA, piso), ret('silicone', 0, piso, TABUA, piso + 5),
-    // Trave que recebe o primeiro degrau e as pernas: assenta na laje, com a banda pelo meio
-    ret('banda-resiliente', TABUA, 0, TRAVE, 5), ret('madeira-lamelada', TABUA, 5, TRAVE, alto), ret('aco-inox', 55, -100, 65, alto - 60), ret('aco-inox', 45, alto - 70, 75, alto - 60),
+    // Trave que recebe o primeiro degrau e as pernas: assenta na laje, com a banda pelo meio. O rebaixo deixa entrar e apertar o chumbador antes do cobertor
+    ret('banda-resiliente', TABUA, 0, TRAVE, 5), area('madeira-lamelada', [[TABUA, 5], [TABUA, alto], [43, alto], [43, alto - 70], [77, alto - 70], [77, alto], [TRAVE, alto], [TRAVE, 5]]), ret('aco-inox', 55, -100, 65, alto - 60), ret('aco-inox', 45, alto - 70, 75, alto - 60),
     e.espelho(0, 5), e.espelho(1), e.espelho(2), ...e.prancha(0), ...e.prancha(1), ...e.prancha(2, R),
     ...cotaInclinada(t.textos.perna, v.perna, e.medir(1.9 * C), R + 40), rotura([X, -l - REBOCO], [X, piso]), rotura([R, -l - REBOCO], [R, piso]), rotura([R, e.baixo(R)], [R, e.cima(R)]),
     ...cotasV(-170, FORA - 8, [piso, e.topo(0), e.topo(1)]), ...cotasH(e.topo(2) + 120, e.topo(2) + 65, [C, 2 * C]), ...cotasV(X - 75, X, [-l, 0]), ...cotasV(X - 75, X, [5, piso - 25]),
@@ -49,11 +49,13 @@ export function modeloMadeiraArranque(v: MedidasMadeira, t: T) {
 export function modeloMadeiraChegada(v: MedidasMadeira, t: T) {
   const { espelho: E, cobertor: C, laje: l } = v, piso = v.betonilha + 30, e = lanco(v, -2 * C, piso - 3 * E), X = -Math.round(1.6 * C), TRAVE = 100, BORDO = TRAVE + 5, R = 470
   const chumbador = (y: number) => [ret('aco-inox', 45, y - 5, BORDO + 100, y + 5), ret('aco-inox', 35, y - 15, 45, y + 15)]
+  /** Rebaixo onde fica a cabeça do chumbador, tapado depois pelo espelho. */
+  const rebaixo = (y: number): P[] => [[TABUA, y - 17], [45, y - 17], [45, y + 17], [TABUA, y + 17]]
   return montar(t.lista.escadaMadeiraChegada.nome, 10, [
     laje('Laje', BORDO, R, 0, [['betao-armado', l], ['reboco', REBOCO]]),
     area('madeira-lamelada', [[X, e.baixo(X)], [X, e.cima(X)], [(-ACIMA * C) / E, piso], [TABUA, piso], [TABUA, e.baixo(TABUA)]]),
     // Trave que recebe o último degrau e as pernas, presa à frente da laje
-    ret('banda-resiliente', TRAVE, -l, BORDO, 0), ret('madeira-lamelada', TABUA, -l, TRAVE, piso - v.prancha), ...chumbador(-50), ...chumbador(-l + 50),
+    ret('banda-resiliente', TRAVE, -l, BORDO, 0), area('madeira-lamelada', [[TABUA, -l], ...rebaixo(-l + 50), ...rebaixo(-50), [TABUA, piso - v.prancha], [TRAVE, piso - v.prancha], [TRAVE, -l]]), ...chumbador(-50), ...chumbador(-l + 50),
     laje('Pavimento', TRAVE + JUNTA, R, piso, pavimento(v.betonilha)), ret('banda-resiliente', TRAVE, 0, TRAVE + JUNTA, piso - 20), ret('silicone', TRAVE, piso - 20, TRAVE + JUNTA, piso),
     e.espelho(1), e.espelho(2), area('madeira', [[X, e.topo(0) - v.prancha], [X, e.topo(0)], [-C + TABUA, e.topo(0)], [-C + TABUA, e.topo(0) - v.prancha]]), ...e.prancha(1), ...e.prancha(2, TRAVE),
     ...cotaInclinada(t.textos.perna, v.perna, e.medir(-1.5 * C), 60), rotura([X, e.baixo(X)], [X, e.cima(X)]), rotura([R, -l - REBOCO], [R, piso]),

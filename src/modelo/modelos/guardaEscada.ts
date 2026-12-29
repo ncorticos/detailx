@@ -51,7 +51,7 @@ export function modeloEscadaGuardaCorte(v: { alturaCorrimao: number; pedraCobert
   const chumbador = (y: number) => [ret('aco-inox', -12, y - 6, 110, y + 6), ret('aco-inox', -22, y - 10, -12, y + 10)]
   const lanco = [
     laje('Cobertor', -25, L, 0, [['pedra-natural', p], ['cimento-cola', 5]]), ret('betao-armado', 0, fundo, L, tosco), ret('reboco', -15, B, L, fundo), rotura([L, B], [L, 0]),
-    texto(t.textos.bomba, -560, 700), texto(t.textos.escada, 300, 560), texto(t.textos.garganta.replace('{n}', String(g)), L + 40, B + 60),
+    texto(t.textos.bomba, -560, 700), texto(t.textos.escada, 300, 560), texto(t.textos.garganta.replace('{n}', String(g)), L + 40, B + 60), texto(t.textos.perpendicular, L + 40, B + 24),
     ...cotasV(cx + 135, cx + r + 10, [0, v.alturaCorrimao]), ...cotasH(cy + r + 35, cy + r + 8, [dentro, cx - r]),
     etiqueta(220, -p / 2, 220, 110), etiqueta(300, -p - 2.5, 300, 110), etiqueta(380, -200, 380, 110),
   ]

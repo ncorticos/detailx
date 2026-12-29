@@ -123,6 +123,10 @@ describe('regras de construção', () => {
       }
     }
   })
+  it('as fibras da madeira seguem a perna e a trave', () => {
+    const eixo = (id: 'escadaMadeiraArranque' | 'escadaMadeiraChegada', x: number, y: number) => pecaEm(criar(id, {}).objetos, { x, y })?.eixo
+    expect(eixo('escadaMadeiraArranque', 400, 480)).toBeCloseTo((Math.atan(170 / 290) * 180) / Math.PI, 0); expect(eixo('escadaMadeiraArranque', 30, 100)).toBe(90); expect(eixo('escadaMadeiraArranque', 150, 245)).toBe(0); expect(eixo('escadaMadeiraChegada', 80, -100)).toBe(90)
+  })
   it('guarda do patamar: 1100 mm acima do piso, presa ao betão, e a banda a separar a pedra do reboco', () => {
     for (const laje of [180, 220]) for (const betonilha of [50, 80]) for (const id of ['escadaGuardaPatamar', 'escadaGuardaPatamarVidro'] as const) {
       const d = criar(id, { laje, betonilha }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, piso = betonilha + 30, vidro = id.endsWith('Vidro')
@@ -170,6 +174,8 @@ describe('regras de construção', () => {
       }
       const a = criar('escadaMadeiraArranque', { prancha }), c = criar('escadaMadeiraChegada', { prancha }), ma = (x: number, y: number) => pecaEm(a.objetos, { x, y })?.materialId, mc = (x: number, y: number) => pecaEm(c.objetos, { x, y })?.materialId
       for (const x of [25, 95]) { expect(ma(x, 3)).toBe('banda-resiliente'); expect(ma(x, 8)).toBe('madeira-lamelada'); expect(ma(x, -3)).toBe('betao-armado') }
+      // As cabeças dos chumbadores ficam em rebaixos abertos
+      expect(ma(48, 90 + 170 - prancha - 20)).not.toBe('aco-inox'); expect(mc(30, -50)).toBeUndefined(); expect(mc(30, -150)).toBeUndefined(); expect(mc(40, -50)).toBe('aco-inox'); expect(mc(60, -100)).toBe('madeira-lamelada')
       for (const y of [-190, -10]) { expect(mc(97, y)).toBe('madeira-lamelada'); expect(mc(102, y)).toBe('banda-resiliente'); expect(mc(108, y)).toBe('betao-armado') }
     }
   })

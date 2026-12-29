@@ -69,7 +69,7 @@ export function modeloEscadaChegada(v: MedidasEscada, t: T) {
     ...e.espelho(1), ...e.espelho(2), ...e.degrau(0, -C + FACE, X), ...e.degrau(1), ...e.degrau(2, C),
     ...cotaInclinada(t.textos.garganta, g, e.medir(1), 60), rotura([X, e.y(X, G)], [X, e.topo(0)]), rotura([R, -l - REBOCO], [R, piso]),
     ...cotasV(X - 75, X, [e.topo(0), e.topo(1), piso]), ...cotasH(piso + 60, piso + 5, [-C, 0, C]), ...cotasV(R + 75, R, [-l, 0]), ...cotasV(R + 75, R, [5, piso - 25]),
-    etiqueta(-C * 0.35, e.topo(1) - 15, -C * 0.35, piso + 170), etiqueta(30, piso - 1.5, 30, piso + 170), etiqueta(-C * 0.7, e.topo(1) - PEDRA - 2.5, -C * 0.7, piso + 170), etiqueta(C + 4, piso - 10, C + 4, piso + 170),
+    etiqueta(-C * 0.35, e.topo(1) - 15, -C * 0.35, piso + 170), etiqueta(30, piso - 1.5, 30, piso + 170), etiqueta(-C * 0.7, e.topo(1) - PEDRA - 2.5, -C * 0.7, piso + 170), etiqueta(C + 4, piso - 10, C + 35, piso + 170),
     etiqueta(C + 90, 2.5, C + 90, piso + 170), etiqueta(C + 160, piso / 2, C + 160, piso + 170), etiqueta(R - 60, -l / 2, R - 60, -l - 90), etiqueta(R - 130, -l - 7, R - 130, -l - 90),
   ])
 }

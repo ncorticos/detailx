@@ -13,6 +13,16 @@ export const temArea = (o: Objeto) => o.tipo === 'retangulo' || o.tipo === 'circ
 
 const cantos = (x: number, y: number, l: number, a: number): Ponto[] => [{ x, y }, { x: x + l, y }, { x: x + l, y: y + a }, { x, y: y + a }]
 
+/** Direção do lado mais comprido, em graus: é por ela que correm as fibras. Prefere um lado direito quase tão comprido a um inclinado. */
+function eixoComprido(pontos: Ponto[]): number {
+  let maior = 0, eixo = 0
+  pontos.forEach((a, i) => {
+    const b = pontos[(i + 1) % pontos.length], dx = b.x - a.x, dy = b.y - a.y, direito = Math.abs(dx) < 0.01 || Math.abs(dy) < 0.01, l = Math.hypot(dx, dy) * (direito ? 1.05 : 1)
+    if (l > maior + 0.01) { maior = l; eixo = Math.abs(dx) < 0.01 ? 90 : Math.abs(dy) < 0.01 ? 0 : (Math.atan(dy / dx) * 180) / Math.PI }
+  })
+  return eixo
+}
+
 export function pecasDe(o: Objeto): Peca[] {
   if (o.tipo === 'elemento') {
     return retangulosCamadas(o).map((r) => ({
@@ -24,7 +34,7 @@ export function pecasDe(o: Objeto): Peca[] {
   const base = { chave: o.id, objetoId: o.id, materialId: o.materialId, eixo: 0 }
   if (o.tipo === 'retangulo') return [{ ...base, poligono: cantos(o.x, o.y, o.largura, o.altura), eixo: o.altura > o.largura ? 90 : 0, ret: { x: o.x, y: o.y, l: o.largura, a: o.altura } }]
   if (o.tipo === 'circulo') return [{ ...base, poligono: Array.from({ length: 72 }, (_, i) => ({ x: o.centro.x + o.raio * Math.cos((i * Math.PI) / 36), y: o.centro.y + o.raio * Math.sin((i * Math.PI) / 36) })) }]
-  if (o.tipo === 'polilinha') return [{ ...base, poligono: o.pontos }]
+  if (o.tipo === 'polilinha') return [{ ...base, poligono: o.pontos, eixo: eixoComprido(o.pontos) }]
   return []
 }
 

@@ -61,7 +61,7 @@ function corte(nome: string, v: Corte, t: T, material: string, espessura: number
     ret(material, 0, base, e, cima), laje('Cobertor', e - encaixe, L, 0, camadas), ret('faixa-antiderrapante', e, -3, L, 0),
     ...guarda, rotura([L, -D], [L, 0]), traco([e + 15, F], [L, F]), texto(t.textos.focinhos, 190, F + 12),
     ...cotasV(cx + 135, cx + r + 10, [F, F + v.alturaCorrimao]), ...cotasH(cy + r + 35, cy + r + 8, [dentro, cx - r]),
-    texto(t.textos.bomba, -560, 700), texto(t.textos.escada, 300, 560), texto(t.textos.perna.replace('{n}', String(v.perna)), e + 40, base + 10),
+    texto(t.textos.bomba, -560, 700), texto(t.textos.escada, 300, 560), texto(t.textos.perna.replace('{n}', String(v.perna)), e + 40, base + 10), texto(t.textos.perpendicular, e + 40, base - 26),
     etiqueta(e + 60, -1.5, e + 60, -D - 95), ...(v.vidro && material !== 'madeira-lamelada' ? [etiqueta(e / 2, base + 12, e / 2, base - 90)] : []), ...etiquetas,
   ])
 }
