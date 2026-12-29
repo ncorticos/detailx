@@ -2,7 +2,7 @@
 import { simplificar } from '../materiais'
 import type { NomeModelo, NomeParametro, NomeParte } from '../modelos'
 import { limitesDe as limitesDoModelo, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
-import { AJARDINADA, ALVENARIAS, CLARABOIA, COMUNS, CORRIMAO, CORRIMAOS, DITADO, ESCADA, ESCADAS, EXTENSO, FORA, GUARDA, GUARDA_CORTE, GUARDAS, ISOLANTES, MATERIAIS, MODELOS, NAO_ESCADA, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
+import { AJARDINADA, ALVENARIAS, CLARABOIA, COMUNS, CORRIMAO, CORRIMAOS, DITADO, ESCADA, ESCADA_MADEIRA, ESCADAS, EXTENSO, FORA, GUARDA, GUARDA_CORTE, GUARDAS, ISOLANTES, MATERIAIS, MODELOS, NAO_ESCADA, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
 
 /** Texto sem acentos, com o mesmo comprimento do original. */
 export const simples = (s: string) => s.split('').map((c) => simplificar(c).charAt(0) || ' ').join('')
@@ -53,8 +53,10 @@ export type Leitura = { interpretacao: Interpretacao } | { fora: string } | { qu
 function modeloDa(s: string, trecho: (x: Trecho) => string): { id: NomeModelo; t: Trecho } | Exclude<Leitura, { interpretacao: unknown }> {
   const guarda = guardaEm(s), escada = escadaEm(s), proprio = guarda ?? escada
   if (proprio) {
-    const l = (guarda ? GUARDAS : ESCADAS).flatMap(([id, re]) => achar(s, re).slice(0, 1).map((x) => ({ id, x })))
-    return l.length === 1 ? { id: l[0].id, t: { de: Math.min(proprio.de, l[0].x.de), ate: Math.max(proprio.ate, l[0].x.ate) } } : { qual: [...(guarda ? GUARDAS : ESCADAS).map(([id]) => id), ...(guarda && !l.length && !/varandas?/.test(s) ? ['escadaGuarda' as const] : [])] }
+    const deMadeira = !guarda && ESCADA_MADEIRA.test(s), EM_MADEIRA: Partial<Record<NomeModelo, NomeModelo>> = { escadaArranque: 'escadaMadeiraArranque', escadaChegada: 'escadaMadeiraChegada' }
+    const pontas = guarda ? GUARDAS : ESCADAS.map(([id, re]): [NomeModelo, RegExp] => [deMadeira ? EM_MADEIRA[id]! : id, re])
+    const l = pontas.flatMap(([id, re]) => achar(s, re).slice(0, 1).map((x) => ({ id, x })))
+    return l.length === 1 ? { id: l[0].id, t: { de: Math.min(proprio.de, l[0].x.de), ate: Math.max(proprio.ate, l[0].x.ate) } } : { qual: [...pontas.map(([id]) => id), ...(guarda && !l.length && !/varandas?/.test(s) ? ['escadaGuarda' as const] : [])] }
   }
   const deEscada = guardaEscadaEm(s)
   if (deEscada) { const [e] = achar(s, ESCADA), [c] = achar(s, GUARDA_CORTE); return { id: c ? 'escadaGuardaCorte' : 'escadaGuarda', t: { de: deEscada.de, ate: Math.max(deEscada.ate, e?.ate ?? 0) } } }
@@ -105,7 +107,7 @@ export function lerFachada(frase: string, limites: Limites): Interpretacao {
   return custo(b) < custo(a) ? b : a
 }
 
-const DA_ESCADA = new Set<Palavra>(['espelho', 'cobertor', 'garganta', 'degrau'])
+const DA_ESCADA = new Set<Palavra>(['prancha', 'perna', 'espelho', 'cobertor', 'garganta', 'degrau'])
 function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeModelo; t: Trecho | null }, seguintePrimeiro: boolean, limitesDe: Limites = limitesDoModelo): Interpretacao {
   // Os remates da fachada ventilada leem-se como o pormenor corrente a que se parecem
   const { id } = qual, como: NomeModelo = id === 'ventiladaTopo' || id === 'coberturaAjardinada' || id === 'claraboia' ? 'cobertura' : id === 'ventiladaArranque' ? 'fundacao' : id === 'ventiladaPeitoril' || id === 'ventiladaPadieira' || id === 'ventiladaOmbreira' ? 'caixilho' : id
@@ -154,7 +156,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   const daParede = (g: Mencao): NomeParametro => (g.palavra === 'isolamentoParede' || g.palavra === 'parede' ? 'isolamento' : g.palavra === 'pavimento' && como === 'fundacao' ? 'isolamentoPavimento' : dito('isolamentoPavimento') || (!g.material && dito('isolamentoCobertura')) ? 'isolamento' : como === 'cobertura' ? (g.material && g.material !== 'xps' ? 'isolamento' : 'isolamentoCobertura') : como === 'fundacao' && g.material === 'xps' ? 'isolamentoPavimento' : 'isolamento')
   /** Medida do modelo a que o grupo se refere. */
   const alvo = (g: Mencao): NomeParametro | null => {
-    if (g.palavra === 'corteTermico' || g.palavra === 'caixaAr' || g.palavra === 'terra' || g.palavra === 'espelho' || g.palavra === 'cobertor' || g.palavra === 'garganta' || g.palavra === 'murete' || g.palavra === 'diametro' || g.palavra === 'afastamento' || g.palavra === 'isolamentoMurete') return g.palavra
+    if (g.palavra === 'corteTermico' || g.palavra === 'caixaAr' || g.palavra === 'terra' || g.palavra === 'espelho' || g.palavra === 'cobertor' || g.palavra === 'garganta' || g.palavra === 'murete' || g.palavra === 'prancha' || g.palavra === 'perna' || g.palavra === 'diametro' || g.palavra === 'afastamento' || g.palavra === 'isolamentoMurete') return g.palavra
     if (g.palavra === 'degrau') return 'espelho'
     // Nestes, o XPS é a faixa à frente do betão
     if ((id === 'pilar' || id === 'viga') && g.material === 'xps') return 'isolamentoBetao'

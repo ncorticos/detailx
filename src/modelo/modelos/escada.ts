@@ -10,8 +10,11 @@ export interface MedidasEscada { espelho: number; cobertor: number; garganta: nu
 const PEDRA = 30, FRENTE = 20, COLA = 5, RAIO = 8, FACE = FRENTE + COLA, FUNDO = PEDRA + COLA, REBOCO = 15, JUNTA = 8
 /** Os pontos da inclinação ficam ao meio milímetro, para o desenho se partilhar e refazer sem diferenças. */
 const meio = (v: number) => Math.round(v * 2) / 2, pontos = (l: P[]) => l.map(([x, y]): P => [meio(x), meio(y)])
-const area = (m: string, l: P[]) => poligono(m, pontos(l)), rotura = (...l: [P, P]) => quebra(...(pontos(l) as [P, P]))
-const pavimento = (betonilha: number): [string, number][] => [['pedra-natural', 20], ['cimento-cola', 5], ['betonilha', betonilha], ['banda-resiliente', 5]]
+export const area = (m: string, l: P[]) => poligono(m, pontos(l))
+export const rotura = (...l: [P, P]) => quebra(...(pontos(l) as [P, P]))
+export const pavimento = (betonilha: number): [string, number][] => [['pedra-natural', 20], ['cimento-cola', 5], ['betonilha', betonilha], ['banda-resiliente', 5]]
+/** Arco do focinho, com a face em `x` e o topo em `y`. */
+export const focinho = (x: number, y: number) => [90, 67.5, 45, 22.5, 0].map((g): P => [x + RAIO - RAIO * Math.sin((g * Math.PI) / 180), y - RAIO + RAIO * Math.cos((g * Math.PI) / 180)])
 
 /** Degraus numerados a partir de 0. `x0` é a face do espelho 0 e `base` o piso de onde ele sai. */
 function lanco({ espelho: E, cobertor: C, garganta }: MedidasEscada, x0: number, base: number) {
@@ -21,8 +24,8 @@ function lanco({ espelho: E, cobertor: C, garganta }: MedidasEscada, x0: number,
   /** Pedra e cola de um degrau; `de` só no que a rotura corta, sem espelho nem focinho. */
   const degrau = (j: number, ate = face(j + 1) + FACE, de?: number): Objeto[] => {
     const a = face(j), t = topo(j), i = de ?? a
-    const focinho: P[] = de === undefined ? [90, 67.5, 45, 22.5, 0].map((g): P => [a + RAIO - RAIO * Math.sin((g * Math.PI) / 180), t - RAIO + RAIO * Math.cos((g * Math.PI) / 180)]) : [[i, t]]
-    return [area('pedra-natural', [[i, t - PEDRA], ...focinho, [ate, t], [ate, t - PEDRA]]), ret('cimento-cola', de ?? a + FACE, t - FUNDO, ate, t - PEDRA),
+    const canto: P[] = de === undefined ? focinho(a, t) : [[i, t]]
+    return [area('pedra-natural', [[i, t - PEDRA], ...canto, [ate, t], [ate, t - PEDRA]]), ret('cimento-cola', de ?? a + FACE, t - FUNDO, ate, t - PEDRA),
       ...(de === undefined ? [ret('faixa-antiderrapante', a + 10, t - 3, a + 50, t)] : [])]
   }
   const espelho = (j: number, folga = 0) => [ret('pedra-natural', face(j), topo(j - 1) + folga, face(j) + FRENTE, topo(j) - PEDRA), ret('cimento-cola', face(j) + FRENTE, topo(j - 1) + folga, face(j) + FACE, topo(j) - PEDRA)]
@@ -32,10 +35,10 @@ function lanco({ espelho: E, cobertor: C, garganta }: MedidasEscada, x0: number,
   const medir = (j: number): [P, P] => { const px = face(j) + FACE, py = topo(j - 1) - FUNDO; return [[px, py], [px + (garganta * E) / C / h, py - garganta / h]] }
   return { y, x, topo, face, degrau, espelho, dentes, medir }
 }
-/** Medida da garganta: a chamada atravessa-a e segue na horizontal até `ate`, onde começa o texto. */
-const cotaGarganta = (t: T, g: number, [[ax, ay], [bx, by]]: [P, P], ate: number): Objeto[] => {
+/** Medida na perpendicular à inclinação: a chamada atravessa a peça e segue na horizontal até `ate`, onde começa o texto. */
+export const cotaInclinada = (nome: string, g: number, [[ax, ay], [bx, by]]: [P, P], ate: number): Objeto[] => {
   const k = 45 / g, x = meio(bx + (bx - ax) * k), y = meio(by + (by - ay) * k)
-  return [chamada([meio(ax), meio(ay)], [x, y], [ate, y]), texto(t.textos.garganta.replace('{n}', String(g)), ate + 15, y - 10)]
+  return [chamada([meio(ax), meio(ay)], [x, y], [ate, y]), texto(nome.replace('{n}', String(g)), ate + 15, y - 10)]
 }
 
 export function modeloEscadaArranque(v: MedidasEscada, t: T) {
@@ -49,7 +52,7 @@ export function modeloEscadaArranque(v: MedidasEscada, t: T) {
     area('banda-resiliente', [[e.x(0, g), 0], [R, 0], [R, 5], [e.x(5, g), 5]]), area('banda-resiliente', [[e.x(5, g), 5], [e.x(5, g) + 16, 5], [e.x(piso, g) + 16, piso], [e.x(piso, g), piso]]),
     sob('betonilha', 5, piso - 25), sob('cimento-cola', piso - 25, piso - 20), sob('pedra-natural', piso - 20, piso),
     ...e.espelho(0, 5), ...e.espelho(1), ...e.espelho(2), ...e.degrau(0), ...e.degrau(1), ...e.degrau(2, R),
-    ...cotaGarganta(t, g, e.medir(2), R + 40), rotura([X, -l - REBOCO], [X, piso]), rotura([R, -l - REBOCO], [R, piso]), rotura([R, e.y(R, G)], [R, e.topo(2)]),
+    ...cotaInclinada(t.textos.garganta, g, e.medir(2), R + 40), rotura([X, -l - REBOCO], [X, piso]), rotura([R, -l - REBOCO], [R, piso]), rotura([R, e.y(R, G)], [R, e.topo(2)]),
     ...cotasV(-170, -8, [piso, piso + E, piso + 2 * E]), ...cotasH(e.topo(2) + 60, e.topo(2) + 5, [C, 2 * C]), ...cotasV(X - 75, X, [-l, 0]), ...cotasV(X - 75, X, [5, piso - 25]),
     etiqueta(C * 0.6, e.topo(0) - 15, C * 0.6, e.topo(2) + 60), etiqueta(30, e.topo(0) - 1.5, 30, e.topo(2) + 60), etiqueta(C * 0.35, e.topo(0) - PEDRA - 2.5, C * 0.35, e.topo(2) + 60), etiqueta(12, piso + 2.5, -75, piso + 70),
     etiqueta(-300, 2.5, -300, piso + 70), etiqueta(-245, piso / 2, -245, piso + 70), etiqueta(230, -l - 7, 230, -l - 90), etiqueta(150, -l / 2, 150, -l - 90),
@@ -64,7 +67,7 @@ export function modeloEscadaChegada(v: MedidasEscada, t: T) {
     area('reboco', [[X, e.y(X, G)], [X, e.y(X, g)], [e.x(-l, g), -l], [R, -l], [R, -l - REBOCO], [e.x(-l - REBOCO, G), -l - REBOCO]]),
     laje('Pavimento', C + JUNTA, R, piso, pavimento(v.betonilha)), ret('banda-resiliente', C, 0, C + JUNTA, piso - 20), ret('silicone', C, piso - 20, C + JUNTA, piso),
     ...e.espelho(1), ...e.espelho(2), ...e.degrau(0, -C + FACE, X), ...e.degrau(1), ...e.degrau(2, C),
-    ...cotaGarganta(t, g, e.medir(1), 60), rotura([X, e.y(X, G)], [X, e.topo(0)]), rotura([R, -l - REBOCO], [R, piso]),
+    ...cotaInclinada(t.textos.garganta, g, e.medir(1), 60), rotura([X, e.y(X, G)], [X, e.topo(0)]), rotura([R, -l - REBOCO], [R, piso]),
     ...cotasV(X - 75, X, [e.topo(0), e.topo(1), piso]), ...cotasH(piso + 60, piso + 5, [-C, 0, C]), ...cotasV(R + 75, R, [-l, 0]), ...cotasV(R + 75, R, [5, piso - 25]),
     etiqueta(-C * 0.35, e.topo(1) - 15, -C * 0.35, piso + 170), etiqueta(30, piso - 1.5, 30, piso + 170), etiqueta(-C * 0.7, e.topo(1) - PEDRA - 2.5, -C * 0.7, piso + 170), etiqueta(C + 4, piso - 10, C + 4, piso + 170),
     etiqueta(C + 90, 2.5, C + 90, piso + 170), etiqueta(C + 160, piso / 2, C + 160, piso + 170), etiqueta(R - 60, -l / 2, R - 60, -l - 90), etiqueta(R - 130, -l - 7, R - 130, -l - 90),

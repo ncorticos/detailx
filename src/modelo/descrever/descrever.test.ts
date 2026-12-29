@@ -97,8 +97,15 @@ describe('regras', () => {
       ['primeiro degrau da escada com degraus de 17 cm de altura e 29 cm de cobertor', 'escadaArranque', { espelho: 170, cobertor: 290 }], ['topo da escada com garganta de 18 cm e laje de 22 cm', 'escadaChegada', { garganta: 180, laje: 220 }], ['base da escada em pedra', 'escadaArranque', {}]] as const) {
       const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, propor(i, t).faltas], f).toEqual([[], [], []])
     }
-    expect(lerDescricao('escada interior')).toEqual({ qual: ['escadaArranque', 'escadaChegada'] }); expect(propor(ler('arranque da escada com espelho de 20 cm'), t).faltas).toMatchObject([{ motivo: 'limites', min: 160, max: 180 }]); expect(propor(ler('arranque da escada em madeira'), t).faltas).toMatchObject([{ motivo: 'material' }])
+    expect(lerDescricao('escada interior')).toEqual({ qual: ['escadaArranque', 'escadaChegada'] }); expect(propor(ler('arranque da escada com espelho de 20 cm'), t).faltas).toMatchObject([{ motivo: 'limites', min: 160, max: 180 }]); expect(propor(ler('arranque da escada em cortiça'), t).faltas).toMatchObject([{ motivo: 'material' }])
     for (const f of ['parede para a caixa de escada', 'corrimão da escada', 'rampa e escada', 'fachada com capoto junto à escada', 'chuveiro sem degrau']) expect(JSON.stringify(lerDescricao(f)), f).not.toContain('escadaArranque')
+  })
+  it('lê a escada de madeira', () => {
+    for (const [f, m, medidas] of [['arranque da escada em madeira', 'escadaMadeiraArranque', {}], ['chegada da escada de madeira ao piso, com degraus de 17,5 x 28 cm', 'escadaMadeiraChegada', { espelho: 175, cobertor: 280 }], ['base da escada de madeira com pernas de 30 cm e pranchas de 5 cm', 'escadaMadeiraArranque', { perna: 300, prancha: 50 }]] as const) {
+      const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, i.perguntas, propor(i, t).faltas], f).toEqual([[], [], [], []])
+    }
+    expect(lerDescricao('escada de madeira')).toEqual({ qual: ['escadaMadeiraArranque', 'escadaMadeiraChegada'] }); expect(ler('arranque da escada de betão').modelo.valor).toBe('escadaArranque')
+    expect(propor(ler('arranque da escada com degraus de madeira'), t).faltas).toMatchObject([{ motivo: 'material' }])
   })
   it('lê a guarda da escada, em alçado ou em corte', () => {
     for (const [f, m, medidas] of [['guarda da escada', 'escadaGuarda', {}], ['guarda metálica da escada com degraus de 17,5 x 28 cm', 'escadaGuarda', { espelho: 175, cobertor: 280 }], ['guarda-corpos da escada em aço com corrimão de madeira', 'escadaGuarda', {}], ['guarda da escada com altura do corrimão de 90 cm', 'escadaGuarda', { alturaCorrimao: 900 }],

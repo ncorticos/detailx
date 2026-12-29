@@ -115,6 +115,22 @@ describe('regras de construção', () => {
       expect(calcularTermica(d, d.linhas![1])!.camadas.map((c) => c.material?.id)).toEqual(['reboco-armado', 'xps', 'membrana-betuminosa', 'betao-armado', 'reboco'])
     }
   })
+  it('escada de madeira: degraus do DL 163/2006, nunca encostada ao betão nem apoiada na betonilha', () => {
+    for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const prancha of [30, 50]) for (const perna of [260, 300]) {
+      for (const [id, x0, base] of [['escadaMadeiraArranque', 0, 90], ['escadaMadeiraChegada', -2 * cobertor, 90 - 3 * espelho]] as const) {
+        const d = criar(id, { espelho, cobertor, prancha, perna }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
+        for (const j of [1, 2]) {
+          const f = x0 + j * cobertor, y = base + j * espelho
+          expect(em(f + 5, y + 10)).toBe('madeira'); expect(em(f + 60, y + espelho - 1)).toBe('madeira'); expect(em(f + 60, y + espelho - prancha + 1)).toBe('madeira'); expect(em(f + 30, y + espelho - 1)).toBe('faixa-antiderrapante')
+        }
+        // A perna passa por baixo do canto de dentro dos degraus
+        const x = x0 + cobertor + 20; expect(em(x - 1, base + espelho - prancha - 1), `${espelho} ${cobertor} ${prancha} ${perna}`).toBe('madeira-lamelada')
+      }
+      const a = criar('escadaMadeiraArranque', { prancha }), c = criar('escadaMadeiraChegada', { prancha }), ma = (x: number, y: number) => pecaEm(a.objetos, { x, y })?.materialId, mc = (x: number, y: number) => pecaEm(c.objetos, { x, y })?.materialId
+      for (const x of [25, 95]) { expect(ma(x, 3)).toBe('banda-resiliente'); expect(ma(x, 8)).toBe('madeira-lamelada'); expect(ma(x, -3)).toBe('betao-armado') }
+      for (const y of [-190, -10]) { expect(mc(97, y)).toBe('madeira-lamelada'); expect(mc(102, y)).toBe('banda-resiliente'); expect(mc(108, y)).toBe('betao-armado') }
+    }
+  })
   it('escada: degraus iguais ao DL 163/2006, garganta certa na perpendicular e betonilha sempre separada do betão', () => {
     for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const garganta of [150, 200]) {
       for (const [id, x0, base] of [['escadaArranque', 0, 90], ['escadaChegada', -2 * cobertor, 90 - 3 * espelho]] as const) {
