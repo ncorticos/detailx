@@ -101,7 +101,7 @@ describe('pela IA', () => {
   const a = lerAtual(criar('parede'), t)!
   it('leva só este pormenor', () => { const p = escreverPedidoAlteracao('mais 2 cm', a, t); expect(p).toContain('"isolamento" (Isolamento'); expect(p).toContain(': 80; pode ir de 60 a 160'); expect(p).not.toMatch(/objetos|pecas|sapata|Casa de exemplo/) })
   it('aceita o resultado de uma conta e assinala o inventado', () => {
-    const ia = (r: string, f: string) => { const l = lerResposta(r, f); if (!('interpretacao' in l)) throw new Error('ilegível'); return conferirIA(l.interpretacao, f, a) }
+    const ia = (r: string, f: string) => { const l = lerResposta(r, f, t); if (!('interpretacao' in l)) throw new Error('ilegível'); return conferirIA(l.interpretacao, f, a) }
     const i = ia('{"modelo":"parede","medidas":{"isolamento":100,"laje":250}}', 'mais 2 cm de isolamento'); expect(i.faltas).toEqual([]); expect(diferencas(i, a).linhas.map((l) => [l.id, l.duvidosa])).toEqual([['isolamento', false], ['laje', true]])
   })
 })

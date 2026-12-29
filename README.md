@@ -16,6 +16,7 @@ Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app
 - `src/modelo/lerDxf.ts` e `fundo.ts`: leitura de um DXF e desenho de fundo. O fundo fica no JSON do projeto, só guia, e não entra na legenda, nas contas nem nas exportações. Limite: 60 000 números (cerca de 15 000 linhas).
 - `src/entrada` e `index.html`: página de entrada, com três exemplos (`src/modelo/exemplos.ts`) desenhados e calculados pela app. `app/#exemplo=parede` abre um exemplo; se houver trabalho por guardar, junta-se a ele.
 - `src/opiniao` e `opiniao/`: página com quatro perguntas a quem experimenta a app. Só copia as respostas, não envia nada.
+- `src/modelo/descrever/desenhoLivre.ts`: pormenor desenhado de raiz por uma IA, em JSON. Lê a lista de peças, recusa o que não existe, avisa do que está mal e faz as contas da app. O formato explica-se em `t.descrever.livre.pedido` e em `exemploDesenho.ts`, que vai no pedido (`pedidoIA.ts`). Um tipo de peça novo tem de entrar nos dois.
 - `src/partilha`: ligação e QR. O detalhe vai compactado na parte da ligação depois do #, que não chega ao servidor. Só se partilha uma versão guardada, e só o que se vê no desenho. O endereço publicado está em `ligacao.ts`.
 - `src/obra` e `v/`: página para ver o detalhe em obra, sem React. `ligar.ts` também vai por extenso na página que se descarrega, por isso não pode usar nada de fora.
 - `src/modelo/termica.ts`: camadas atravessadas pela linha de cálculo e U-value. Valores genéricos em `materiais.ts`, fontes em `fontes.ts`.

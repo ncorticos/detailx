@@ -1,5 +1,4 @@
 // Pedido para uma IA de conversa e leitura do que ela responde. A resposta só vale depois de verificada contra os modelos.
-import { material } from '../materiais'
 import { modelos, type NomeModelo, type NomeParametro, type NomeParte } from '../modelos'
 import type { Atual } from '../modelos/remodelar'
 import type { Textos } from '../../textos/pt'
@@ -7,6 +6,10 @@ import { ligacoes, LIMITES, type NomeEixo } from '../catalogo'
 import { limitesDe, modeloDe, type Interpretacao } from './interpretacao'
 import { opcoesDe, type LeituraSituacao } from './situacoes'
 import { medidasDe } from './regras'
+import { CLIMAS } from '../clima'
+import { material, materiais } from '../materiais'
+import { lerDesenhoLivre, type DesenhoLivre, type Problema } from './desenhoLivre'
+import { escreverExemplo } from './exemploDesenho'
 
 export function escreverPedido(frase: string, t: Textos): string {
   const x = t.modelos
@@ -17,20 +20,24 @@ export function escreverPedido(frase: string, t: Textos): string {
   ].join('\n')).join('\n')
   const dizer = (k: NomeEixo, v: string) => t.catalogo.opcoes[k]?.[v] ?? material(v, []).nome
   const situacoes = ligacoes.map((l) => [`- "${l.id}": ${t.catalogo.lista[l.id].nome}`, ...[...opcoesDe(l)].map(([k, o]) => { const m = LIMITES(k, {}); return `  "${k}" (${t.catalogo.eixos[k]}): ${m ? `${t.descrever.pedido.de} ${m[0]} ${t.descrever.pedido.a} ${m[1]}` : o.map((v) => `"${v}" = ${dizer(k, v)}`).join(' | ')}` })].join('\n')).join('\n')
-  const nomes = [...new Set(modelos.flatMap((m) => m.partes.flatMap((p) => p.opcoes)))].map((id) => `"${id}" = ${material(id, []).nome}`).join('; ')
   return `${t.descrever.pedido.inicio}
 
 {"modelo": "parede", "medidas": {"isolamento": 80}, "materiais": {"isolamento": "cortica"}, "duvidas": []}
 
 ${t.descrever.pedido.regras}
 
+${t.descrever.livre.pedido.regras.replace('{locais}', CLIMAS.map((c) => c.id).join(', '))}
+
+${t.descrever.livre.pedido.exemplo}
+${escreverExemplo()}
+
+${t.descrever.livre.pedido.materiais} ${materiais.map((m) => `"${m.id}" = ${m.nome}`).join('; ')}
+
 ${t.descrever.pedido.modelos}
 ${lista}
 
 ${t.descrever.pedido.situacoes}
 ${situacoes}
-
-${t.descrever.pedido.materiais} ${nomes}
 
 ${t.descrever.pedido.frase}
 """
@@ -63,13 +70,15 @@ ${frase.trim()}
 }
 
 export type ErroResposta = 'ilegivel' | 'modelo' | 'medida' | 'limites' | 'material'
-export type LeituraResposta = { situacao: LeituraSituacao; duvidas: string[] } | { interpretacao: Interpretacao; duvidas: string[] } | { nenhum: true; duvidas: string[] } | { erro: ErroResposta; onde?: string; min?: number; max?: number }
+/** Limite do texto colado: um desenho grande cabe bem. */
+const MAX_RESPOSTA = 200_000
+export type LeituraResposta = { desenho: DesenhoLivre; duvidas: string[] } | { problemas: Problema[] } | { situacao: LeituraSituacao; duvidas: string[] } | { interpretacao: Interpretacao; duvidas: string[] } | { nenhum: true; duvidas: string[] } | { erro: ErroResposta; onde?: string; min?: number; max?: number }
 const objeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
 /** Aceita texto à volta e blocos de código: procura o objeto que traz «modelo». */
 function extrair(texto: string): Record<string, unknown> | null {
   for (let de = texto.indexOf('{'); de >= 0; de = texto.indexOf('{', de + 1)) for (let ate = texto.lastIndexOf('}'), n = 0; ate > de && n < 50; ate = texto.lastIndexOf('}', ate - 1), n++) {
-    try { const v: unknown = JSON.parse(texto.slice(de, ate + 1)); if (objeto(v) && ('modelo' in v || 'ligacao' in v)) return v } catch { /* tenta um troço mais curto */ }
+    try { const v: unknown = JSON.parse(texto.slice(de, ate + 1)); if (objeto(v) && ('modelo' in v || 'ligacao' in v || 'desenho' in v)) return v } catch { /* tenta um troço mais curto */ }
   }
   return null
 }
@@ -92,10 +101,11 @@ function lerLigacao(id: string, escolha: unknown, frase: string, duvidas: string
   return { situacao: i, duvidas }
 }
 
-export function lerResposta(texto: string, frase: string): LeituraResposta {
-  const r = extrair(texto.slice(0, 20000).replace(/[“”]/g, '"'))
+export function lerResposta(texto: string, frase: string, t: Textos): LeituraResposta {
+  const r = extrair(texto.slice(0, MAX_RESPOSTA).replace(/[“”]/g, '"'))
   if (!r) return { erro: 'ilegivel' }
   const duvidas = Array.isArray(r.duvidas) ? r.duvidas.filter((d): d is string => typeof d === 'string' && !!d.trim()).slice(0, 5).map((d) => d.trim().slice(0, 300)) : []
+  if (r.desenho != null) { const l = lerDesenhoLivre(r.desenho, frase, t); return 'desenho' in l ? { ...l, duvidas } : l }
   if (typeof r.ligacao === 'string') return lerLigacao(r.ligacao, r.escolha, frase, duvidas)
   if (r.modelo === null || r.modelo === 'nenhum') return { nenhum: true, duvidas }
   const m = modelos.find((x) => x.id === r.modelo)

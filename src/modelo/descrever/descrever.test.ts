@@ -178,15 +178,15 @@ describe('pedido e resposta da IA', () => {
     for (const m of modelos) { expect(p).toContain(`"${m.id}"`); for (const x of m.parametros) expect(p).toContain(`"${x.id}"`); for (const x of m.partes) for (const o of x.opcoes) expect(p).toContain(`"${o}"`) }
   })
   it('lê a resposta com texto e bloco de código à volta', () => {
-    for (const r of [boa, `Claro {ok}! Aqui vai:\n\`\`\`json\n${boa}\n\`\`\`\nDiz-me se {queres} mais.`, boa.replaceAll('"', '”')]) expect(lerResposta(r, frase)).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'ia' } }, medidas: { isolamento: { valor: 120, origem: { tipo: 'ia' } } }, faltas: [] } })
+    for (const r of [boa, `Claro {ok}! Aqui vai:\n\`\`\`json\n${boa}\n\`\`\`\nDiz-me se {queres} mais.`, boa.replaceAll('"', '”')]) expect(lerResposta(r, frase, t)).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'ia' } }, medidas: { isolamento: { valor: 120, origem: { tipo: 'ia' } } }, faltas: [] } })
   })
   it('assinala medidas inventadas e medidas esquecidas', () => {
-    const r = lerResposta('{"modelo":"parede","medidas":{"laje":250},"materiais":{}}', frase); if (!('interpretacao' in r)) throw new Error()
+    const r = lerResposta('{"modelo":"parede","medidas":{"laje":250},"materiais":{}}', frase, t); if (!('interpretacao' in r)) throw new Error()
     expect(r.interpretacao.medidas.laje?.origem).toEqual({ tipo: 'ia', duvidosa: true }); expect(r.interpretacao.faltas).toEqual([{ trecho: '12 cm', motivo: 'solto' }])
   })
   it.each<[string, object]>([
     ['olá', { erro: 'ilegivel' }], ['', { erro: 'ilegivel' }], ['{"modelo":"parede"', { erro: 'ilegivel' }], ['{"modelo":"escada"}', { erro: 'modelo', onde: 'escada' }], ['{"modelo":"parede","medidas":[1]}', { erro: 'ilegivel' }],
     ['{"modelo":"parede","medidas":{"sapataAltura":300}}', { erro: 'medida', onde: 'sapataAltura' }], ['{"modelo":"parede","medidas":{"isolamento":12}}', { erro: 'limites', min: 60, max: 160 }], ['{"modelo":"parede","medidas":{"isolamento":"120"}}', { erro: 'limites' }],
     ['{"modelo":"parede","materiais":{"isolamento":"aerogel"}}', { erro: 'material', onde: 'isolamento: aerogel' }], ['{"modelo":"parede","materiais":{"__proto__x":"eps"}}', { erro: 'material' }], ['{"modelo":null,"duvidas":["É uma varanda."]}', { nenhum: true, duvidas: ['É uma varanda.'] }],
-  ])('recusa ou explica: %s', (r, esperado) => { expect(lerResposta(r, frase)).toMatchObject(esperado) })
+  ])('recusa ou explica: %s', (r, esperado) => { expect(lerResposta(r, frase, t)).toMatchObject(esperado) })
 })

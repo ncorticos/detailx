@@ -42,9 +42,9 @@ export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f
   const ver = (f: string) => setR({ doc, tipo: 'leitura', i: lerAlteracao(f, atual), duvidas: [] })
   const mudar = (f: string) => { aoMudarFrase(f); setR(null) }
   const ler = (resposta: string) => {
-    const l = lerResposta(resposta, frase)
+    const l = lerResposta(resposta, frase, t)
     if ('erro' in l) setR({ doc, tipo: 'erro', texto: textoErro(l) })
-    else if ('nenhum' in l || 'situacao' in l || l.interpretacao.modelo.valor !== atual.id) setR({ doc, tipo: 'erro', texto: 'nenhum' in l && l.duvidas.length ? l.duvidas.join(' ') : x.outroModelo })
+    else if ('nenhum' in l || 'situacao' in l || 'desenho' in l || 'problemas' in l || l.interpretacao.modelo.valor !== atual.id) setR({ doc, tipo: 'erro', texto: 'nenhum' in l && l.duvidas.length ? l.duvidas.join(' ') : x.outroModelo })
     else setR({ doc, tipo: 'leitura', i: conferirIA(l.interpretacao, frase, atual), duvidas: l.duvidas })
   }
   const aplicar = (novo: Documento) => {

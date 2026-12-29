@@ -14,9 +14,23 @@ import { t } from '../textos'
 import { dizerOpcao, Ficha } from './EscolherSituacao'
 import { PorIA, textoErro, type Quem } from './PorIA'
 import { Previsao } from './Previsao'
+import { DesenhoDaIA, DesenhoRecusado } from './DesenhoDaIA'
+import type { DesenhoLivre, Problema } from '../modelo/descrever/desenhoLivre'
 
 const x = t.descrever, m = t.modelos
-type Resultado = { tipo: 'situacao'; i: LeituraSituacao; duvidas: string[] } | { tipo: 'proposta'; i: Interpretacao; duvidas: string[] } | { tipo: 'fora'; trecho: string | null; duvidas: string[] } | { tipo: 'qual'; ids: NomeModelo[] } | { tipo: 'erro'; texto: string }
+type Resultado = { tipo: 'desenho'; d: DesenhoLivre; duvidas: string[] } | { tipo: 'recusado'; problemas: Problema[] } | { tipo: 'situacao'; i: LeituraSituacao; duvidas: string[] } | { tipo: 'proposta'; i: Interpretacao; duvidas: string[] } | { tipo: 'fora'; trecho: string | null; duvidas: string[] } | { tipo: 'qual'; ids: NomeModelo[] } | { tipo: 'erro'; texto: string }
+
+type Modo = keyof typeof x.modos
+type QuemIA = Exclude<Quem, 'regras'>
+const MODOS: Modo[] = ['ia', 'regras'], IAS: QuemIA[] = ['claude', 'chatgpt', 'outra']
+/** Fica no browser a última escolha, para não a repetir a cada pormenor. */
+const CHAVE = 'detalhes-construtivos:descrever'
+const lembrada = (): { modo: Modo; ia: QuemIA } => {
+  let g: unknown = null
+  try { g = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') } catch { /* fica a de partida */ }
+  const { modo, ia } = (g && typeof g === 'object' ? g : {}) as Record<string, unknown>
+  return { modo: MODOS.find((v) => v === modo) ?? 'ia', ia: IAS.find((v) => v === ia) ?? 'claude' }
+}
 
 const origem = (o: Origem) => (o.tipo === 'frase' ? `${x.origens.frase} «${o.trecho}»${o.lido ? `, ${x.origens.lidoEm} ${o.lido}` : ''}` : o.tipo === 'ia' && o.duvidosa ? x.origens.duvidosa : x.origens[o.tipo])
 const parte = (l: Linha) => (l.tipo === 'modelo' ? x.pormenor : l.tipo === 'medida' ? m.parametros[l.id] : x.partes[l.id])
@@ -26,19 +40,27 @@ export const motivo = (f: Falta) => x.motivos[f.motivo].replace('{min}', f.min =
 export function Descrever({ aoUsar }: { aoUsar(): void }) {
   const id = useId()
   const [frase, setFrase] = useState('')
-  const [quem, setQuem] = useState<Quem>('regras')
+  const [{ modo, ia }, setEscolha] = useState(lembrada), quem: Quem = modo === 'ia' ? ia : 'regras'
   const [r, setR] = useState<Resultado | null>(null)
   const vazia = !frase.trim()
-  const proposta = useMemo(() => (r?.tipo === 'proposta' ? propor(r.i, t) : null), [r]), situacao = useMemo(() => (r?.tipo === 'situacao' ? proporSituacao(r.i, t) : null), [r]), vista = proposta?.doc ?? situacao?.doc
+  const proposta = useMemo(() => (r?.tipo === 'proposta' ? propor(r.i, t) : null), [r]), situacao = useMemo(() => (r?.tipo === 'situacao' ? proporSituacao(r.i, t) : null), [r]), vista = proposta?.doc ?? situacao?.doc ?? (r?.tipo === 'desenho' ? r.d.doc : undefined)
 
   const regras = (texto: string, escolhido?: NomeModelo) => {
     const l = escolhido ? lerDescricao(texto, escolhido) : lerFrase(texto, t)
     setR('situacao' in l ? { tipo: 'situacao', i: l.situacao, duvidas: [] } : 'interpretacao' in l ? { tipo: 'proposta', i: l.interpretacao, duvidas: [] } : 'fora' in l ? { tipo: 'fora', trecho: l.fora, duvidas: [] } : { tipo: 'qual', ids: l.qual })
   }
+  const escolher = (e: Partial<{ modo: Modo; ia: QuemIA }>) => {
+    const nova = { modo, ia, ...e }
+    setEscolha(nova); setR(null)
+    try { localStorage.setItem(CHAVE, JSON.stringify(nova)) } catch { /* só não fica lembrada */ }
+  }
+  const pedirIA = modo === 'regras' ? () => escolher({ modo: 'ia' }) : undefined
   const mudarFrase = (texto: string) => { setFrase(texto); setR(null) }
   const ler = (resposta: string) => {
-    const l = lerResposta(resposta, frase)
-    if ('situacao' in l) setR({ tipo: 'situacao', i: l.situacao, duvidas: l.duvidas })
+    const l = lerResposta(resposta, frase, t)
+    if ('desenho' in l) setR({ tipo: 'desenho', d: l.desenho, duvidas: l.duvidas })
+    else if ('problemas' in l) setR({ tipo: 'recusado', problemas: l.problemas })
+    else if ('situacao' in l) setR({ tipo: 'situacao', i: l.situacao, duvidas: l.duvidas })
     else if ('interpretacao' in l) setR({ tipo: 'proposta', i: l.interpretacao, duvidas: l.duvidas })
     else if ('nenhum' in l) setR({ tipo: 'fora', trecho: null, duvidas: l.duvidas })
     else setR({ tipo: 'erro', texto: textoErro(l) })
@@ -48,12 +70,13 @@ export function Descrever({ aoUsar }: { aoUsar(): void }) {
   return (
     <div className="descrever">
       <div>
+        <div className="modos" role="group" aria-label={x.modo}>{MODOS.map((v) => <button key={v} aria-pressed={v === modo} onClick={() => { if (v !== modo) escolher({ modo: v }) }}>{x.modos[v]}</button>)}</div>
         <label htmlFor={`${id}-frase`}>{x.titulo}</label>
-        <textarea id={`${id}-frase`} rows={3} maxLength={1000} value={frase} placeholder={x.exemploCampo} onChange={(e) => mudarFrase(e.target.value)}
+        <textarea id={`${id}-frase`} rows={3} maxLength={1000} value={frase} placeholder={modo === 'ia' ? x.exemploCampoIA : x.exemploCampo} onChange={(e) => mudarFrase(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && quem === 'regras' && !e.nativeEvent.isComposing) { e.preventDefault(); if (!vazia) regras(frase) } }} />
-        <div className="linha"><label htmlFor={`${id}-quem`}>{x.quem}</label>
-          <select id={`${id}-quem`} value={quem} onChange={(e) => { setQuem(e.target.value as Quem); setR(null) }}>{(Object.keys(x.quems) as Quem[]).map((q) => <option key={q} value={q}>{x.quems[q]}</option>)}</select>
-          {quem === 'regras' && <button className="principal" disabled={vazia} onClick={() => regras(frase)}>{x.ver}</button>}
+        <div className="linha">{modo === 'ia' ? <><label htmlFor={`${id}-quem`}>{x.quemDesenha}</label>
+          <select id={`${id}-quem`} value={ia} onChange={(e) => escolher({ ia: e.target.value as QuemIA })}>{IAS.map((q) => <option key={q} value={q}>{x.quems[q]}</option>)}</select></>
+          : <button className="principal" disabled={vazia} onClick={() => regras(frase)}>{x.ver}</button>}
         </div>
         {quem === 'regras' ? <p className="nota">{x.regrasNota}</p> : (
           <PorIA key={quem} quem={quem} nota={x.iaNota} pedido={vazia ? null : escreverPedido(frase, t)} aoMudar={() => setR(null)} aoLer={ler} />
@@ -61,39 +84,42 @@ export function Descrever({ aoUsar }: { aoUsar(): void }) {
         <div aria-live="polite">
           {r?.tipo === 'erro' && <p className="erro">{r.texto}</p>}
           {r?.tipo === 'fora' && <div className="realce"><strong>{r.trecho ? x.fora : x.iaNenhum}</strong><p>{r.trecho ? x.foraTexto.replace('{x}', `«${r.trecho}»`) : r.duvidas.join(' ')}</p>
-            <div className="linha"><Escolher ids={modelos.map((o) => o.id)} aoEscolher={(o) => regras(frase, o)} /><button onClick={() => usar()}>{x.branco}</button></div></div>}
+            <div className="linha"><Escolher ids={modelos.map((o) => o.id)} aoEscolher={(o) => regras(frase, o)} /><button onClick={() => usar()}>{x.branco}</button>{pedirIA && <button className="principal" onClick={pedirIA}>{x.pedirIA}</button>}</div></div>}
+          {r?.tipo === 'recusado' && <DesenhoRecusado problemas={r.problemas} />}
+          {r?.tipo === 'desenho' && <DesenhoDaIA desenho={r.d} duvidas={r.duvidas} aoJuntar={() => usar(r.d.doc)} />}
           {r?.tipo === 'qual' && <div className="realce"><strong>{x.qual}</strong><p>{x.qualTexto}</p><div className="linha"><Escolher ids={r.ids.length ? r.ids : modelos.map((o) => o.id)} aoEscolher={(o) => regras(frase, o)} /></div></div>}
           {r?.tipo === 'proposta' && proposta && <>
             {r.i.perguntas.map((p, k) => <Perguntar key={k} i={r.i} p={p} aoResponder={(n) => setR({ ...r, i: responder(r.i, p, n) })} />)}
-            <NaoEntrou faltas={proposta.faltas} semUso={r.i.semUso} duvidas={r.duvidas} />
+            <NaoEntrou faltas={proposta.faltas} semUso={r.i.semUso} duvidas={r.duvidas} aoPedirIA={pedirIA} />
             <h2>{x.confirma}</h2>
             <table><thead><tr><th>{x.parte}</th><th>{x.percebeu}</th><th>{x.origem}</th></tr></thead>
               <tbody>{proposta.linhas.map((l) => <tr key={l.tipo + ('id' in l ? l.id : '')} className={l.origem.tipo === 'ia' && l.origem.duvidosa ? 'duvidosa' : undefined}><td>{parte(l)}</td><td><b>{valor(l)}</b></td><td>{origem(l.origem)}</td></tr>)}</tbody></table>
             <div className="linha"><button className="principal" onClick={() => usar(proposta.doc)}>{x.desenhar}</button><span className="nota">{x.mudar}</span></div>
           </>}
-          {r?.tipo === 'situacao' && situacao && <Situacao i={r.i} p={situacao} duvidas={r.duvidas} aoMudar={(i) => setR({ ...r, i })} aoTrocar={(l) => setR({ tipo: 'situacao', i: lerSituacaoDescrita(frase, ligacaoDe(l)!, { tipo: 'escolha' }), duvidas: [] })} aoUsar={() => usar(situacao.doc)} />}
+          {r?.tipo === 'situacao' && situacao && <Situacao i={r.i} p={situacao} duvidas={r.duvidas} aoPedirIA={pedirIA} aoMudar={(i) => setR({ ...r, i })} aoTrocar={(l) => setR({ tipo: 'situacao', i: lerSituacaoDescrita(frase, ligacaoDe(l)!, { tipo: 'escolha' }), duvidas: [] })} aoUsar={() => usar(situacao.doc)} />}
         </div>
-        {!r && <><h2>{x.exemplos}</h2><ul className="frases">{x.frases.map((f) => <li key={f}><button className="simples" onClick={() => { mudarFrase(f); if (quem === 'regras') regras(f) }}>{f}</button></li>)}</ul></>}
+        {!r && <><h2>{x.exemplos}</h2><ul className="frases">{(modo === 'ia' ? x.frasesIA : x.frases).map((f) => <li key={f}><button className="simples" onClick={() => { mudarFrase(f); if (quem === 'regras') regras(f) }}>{f}</button></li>)}</ul></>}
       </div>
       <div className="vista">{vista ? <><h2>{x.previsao}</h2><Previsao doc={vista} /></> : <p className="nota">{x.vazio}</p>}</div>
     </div>
   )
 }
 
-function NaoEntrou({ faltas, semUso, duvidas }: { faltas: Falta[]; semUso: string[]; duvidas: string[] }) {
+function NaoEntrou({ faltas, semUso, duvidas, aoPedirIA }: { faltas: Falta[]; semUso: string[]; duvidas: string[]; /** Só quando a leitura foi feita pelas regras. */ aoPedirIA?(): void }) {
   if (!faltas.length && !semUso.length && !duvidas.length) return null
   return <div className="realce">
     {faltas.length > 0 && <><strong>{x.naoEntrou}</strong><ul>{faltas.map((f, k) => <li key={k}>«{f.trecho}»: {motivo(f)}.</li>)}</ul></>}
     {semUso.length > 0 && <p>{x.semUso} {semUso.map((s) => `«${s}»`).join(', ')}.</p>}
     {duvidas.length > 0 && <p>{x.duvidas} {duvidas.join(' ')}</p>}
+    {aoPedirIA && faltas.some((f) => f.motivo === 'semDesenho') && <div className="linha"><button onClick={aoPedirIA}>{x.pedirIA}</button></div>}
   </div>
 }
 
 /** Proposta de uma situação do catálogo: cada linha muda-se logo ali, antes de desenhar. */
-function Situacao({ i, p, duvidas, aoMudar, aoTrocar, aoUsar }: { i: LeituraSituacao; p: ReturnType<typeof proporSituacao>; duvidas: string[]; aoMudar(i: LeituraSituacao): void; aoTrocar(l: NomeLigacao): void; aoUsar(): void }) {
+function Situacao({ i, p, duvidas, aoPedirIA, aoMudar, aoTrocar, aoUsar }: { i: LeituraSituacao; p: ReturnType<typeof proporSituacao>; duvidas: string[]; aoPedirIA?(): void; aoMudar(i: LeituraSituacao): void; aoTrocar(l: NomeLigacao): void; aoUsar(): void }) {
   const mudar = (k: NomeEixo, valor: string) => aoMudar({ ...i, escolha: { ...i.escolha, [k]: { valor, origem: { tipo: 'escolha' } } } })
   return <>
-    <NaoEntrou faltas={p.faltas} semUso={i.semUso} duvidas={duvidas} />
+    <NaoEntrou faltas={p.faltas} semUso={i.semUso} duvidas={duvidas} aoPedirIA={aoPedirIA} />
     <h2>{x.confirma}</h2>
     <table className="com-escolhas"><thead><tr><th>{x.parte}</th><th>{x.percebeu}</th><th>{x.origem}</th></tr></thead><tbody>
       <tr><td>{x.pormenor}</td><td><select aria-label={x.pormenor} value={i.ligacao.valor} onChange={(e) => aoTrocar(e.target.value as NomeLigacao)}>{ligacoes.map((l) => <option key={l.id} value={l.id}>{t.catalogo.lista[l.id].nome}</option>)}</select></td><td>{origem(i.ligacao.origem)}</td></tr>

@@ -56,10 +56,10 @@ describe('alterar uma situação', () => {
 describe('pedido e resposta da IA, com o catálogo', () => {
   it('o pedido leva todos os tipos, e o que não existe é recusado', () => {
     const p = escreverPedido('x', t); for (const l of ligacoes) expect(p).toContain(`"${l.id}"`)
-    const r = lerResposta('{"ligacao":"soleira","escolha":{"parede":"exterior","alvenaria":"bloco-betao","espessura":220,"isolamento":100},"duvidas":["Material do isolamento?"]}', NUNO); if (!('situacao' in r)) throw new Error(JSON.stringify(r))
+    const r = lerResposta('{"ligacao":"soleira","escolha":{"parede":"exterior","alvenaria":"bloco-betao","espessura":220,"isolamento":100},"duvidas":["Material do isolamento?"]}', NUNO, t); if (!('situacao' in r)) throw new Error(JSON.stringify(r))
     expect(proporSituacao(r.situacao, t).escolha).toEqual(ler(NUNO).p.escolha); expect(r.duvidas).toHaveLength(1); expect(r.situacao.faltas).toEqual([])
-    expect(lerResposta('{"ligacao":"escada"}', 'x')).toMatchObject({ erro: 'modelo' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"parede":"vidro"}}', 'x')).toMatchObject({ erro: 'material' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"isolamento":900}}', 'x')).toMatchObject({ erro: 'limites' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"cor":"azul"}}', 'x')).toMatchObject({ erro: 'medida' })
-    for (const l of ligacoes) for (const { escolha } of situacoesDe(l)) { const x = lerResposta(JSON.stringify({ ligacao: l.id, escolha }), ''); expect('situacao' in x && proporSituacao(x.situacao, t).escolha, l.id).toEqual(escolha) }
+    expect(lerResposta('{"ligacao":"escada"}', 'x', t)).toMatchObject({ erro: 'modelo' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"parede":"vidro"}}', 'x', t)).toMatchObject({ erro: 'material' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"isolamento":900}}', 'x', t)).toMatchObject({ erro: 'limites' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"cor":"azul"}}', 'x', t)).toMatchObject({ erro: 'medida' })
+    for (const l of ligacoes) for (const { escolha } of situacoesDe(l)) { const x = lerResposta(JSON.stringify({ ligacao: l.id, escolha }), '', t); expect('situacao' in x && proporSituacao(x.situacao, t).escolha, l.id).toEqual(escolha) }
     expect(ligacaoDe('soleira')).toBeTruthy()
   })
 })

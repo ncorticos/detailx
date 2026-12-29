@@ -423,11 +423,47 @@ export const pt = {
     },
   },
   descrever: {
+    modos: { ia: 'Pedir a uma IA', regras: 'Descrever um modelo pronto' }, modo: 'Como queres criar o pormenor',
     titulo: 'Descreve o pormenor', exemploCampo: 'Por exemplo: parede exterior com 8 cm de cortiça e tijolo de 22', ou: 'Ou escolhe um modelo',
     exemplos: 'Exemplos', frases: ['Fachada com capoto de EPS de 10 cm, tijolo de 15 e reboco por dentro', 'Cobertura plana invertida com 14 cm de XPS, brita por cima e platibanda de 30 cm', 'Sapata de 70 x 35 cm e pavimento térreo isolado com 10 cm de XPS', 'Parede com 8 de isolamento e tijolo de 22'],
-    quem: 'Quem interpreta', quems: { regras: 'Regras da app', claude: 'Claude, com a tua conta', chatgpt: 'ChatGPT, com a tua conta', outra: 'Outra IA' },
+    frasesIA: ['Pala em betão de 70 cm numa fachada de tijolo de 22 com capoto de 8 cm, em Lisboa', 'Muro de cave enterrado em betão de 25 cm, com isolamento, drenagem e impermeabilização', 'Remate de uma chaminé de tijolo numa cobertura inclinada de telha'],
+    exemploCampoIA: 'Por exemplo: pala em betão de 70 cm numa fachada com capoto', pedirIA: 'Pedir a uma IA',
+    livre: {
+      semNome: 'Pormenor desenhado por uma IA', aviso: 'Desenhado por uma IA. Ainda não está no teu projeto.', juntar: 'Juntar ao projeto', confirma: 'Confirma o que a IA escolheu', valor: 'Valor',
+      origens: { pedido: 'pediste', ia: 'escolha da IA', duvidosa: 'a IA diz que pediste, mas não está na tua frase' },
+      avaliacao: 'Avaliação feita pela app', semLinha: 'A IA não marcou por onde se faz a conta. Depois de juntares o pormenor, marca a linha em Relatórios.', contas: 'As contas, com a fonte de cada valor, ficam em Relatórios depois de juntares o pormenor.',
+      limite: 'A conta vale para a zona corrente. A ponte térmica (ψ) não é calculada pela app. Confirma a construção antes de usar: a IA pode errar.',
+      paraCorrigir: 'O que não está bem', paraCorrigirNota: 'Podes juntar assim e corrigir à mão, ou pedir à IA que corrija.', recusado: 'A app não conseguiu desenhar', recusadoNota: 'Pede à IA que corrija.', copiarCorrecao: 'Copiar para a IA corrigir', copiado: 'Copiado. Cola na mesma conversa e troca aqui a resposta pela nova.', naoCopiou: 'O browser não deixou copiar. Copia a lista à mão.',
+      mudar: 'Para mudar alguma coisa, pede-o na mesma conversa e cola aqui a nova resposta. Depois de juntares, tudo se edita à mão.',
+      peca: 'Peça', corrigir: 'Corrige o desenho e responde outra vez com o objeto JSON completo. A app encontrou isto:',
+      problemas: {
+        semPecas: 'O desenho não traz a lista "pecas".', demais: 'O desenho tem peças a mais. O máximo é {x}.', semMaterial: 'Nenhuma peça tem material.', tipoPeca: 'o tipo não existe. Usa um destes: «{x}».',
+        material: 'o material «{x}» não existe na lista.', materialParecido: 'o material «{x}») não existe na lista. Entre parênteses estão os mais parecidos.', numero: '«{x}» falta ou não é um número válido.', ponto: '«{x}» tem de ser um ponto [x, y].', pontos: 'são precisos pelo menos {x} pontos [x, y].',
+        camadas: '"camadas" tem de ser uma lista de pares ["material", espessura].', espessura: 'a espessura de «{x}» tem de ser maior do que zero.', semTamanho: 'a peça não tem tamanho.', cruzado: 'os lados do polígono cruzam-se.', semTexto: 'falta o texto.',
+        semEscala: 'A escala tem de ser 5, 10 ou 20. Ficou 1:10.', escala: 'O desenho não cabe na folha A4 nesta escala. Cabe a 1:{x}.', naoCabe: 'O desenho não cabe na folha A4 em nenhuma escala. Mostra um troço mais pequeno.', legenda: 'A legenda não cabe na folha A4. Usa menos materiais.',
+        etiquetaVazia: 'A etiqueta que aponta para {x} não toca em nenhum material.', numeroSobre: 'O número da etiqueta em {x} está em cima do desenho.', numerosJuntos: 'O número da etiqueta em {x} está encostado a outro.', textoSobre: 'O texto «{x}» está em cima do desenho.', cotaSobre: 'A cota em {x} está em cima do desenho.',
+        semEtiqueta: 'Faltam etiquetas para: «{x}».', sobrepostas: 'Há peças sobrepostas: «{x}».', calculo: 'A linha de cálculo não atravessa o desenho, ou não é horizontal nem vertical.', semEscolhas: 'A IA não disse o que escolheu por ti.',
+      },
+      pedido: {
+        regras: `Desenhar de raiz:
+Se nenhum modelo nem situação servir bem para o pedido, não forces: desenha o pormenor de raiz e responde {"desenho": {...}, "duvidas": []}. Só respondes com "modelo": null se o pedido não for um pormenor construtivo.
+- Coordenadas em milímetros reais, x para a direita e y para cima. É um corte vertical, com o exterior à esquerda e o interior à direita, salvo se o pedido disser outra coisa.
+- "escala": 5, 10 ou 20. O desenho todo, com cotas e números, tem de caber em 168 x 152 mm de papel: a 1:10 são 1680 x 1520 mm reais.
+- Peças com material: "parede" (camadas da esquerda para a direita, a partir de "x"), "laje" (camadas de cima para baixo, a partir de "topo"), "retangulo", "poligono" e "circulo" ("centro": [x, y], "raio"). Usa só os materiais da lista. Peças que vêm depois ficam por cima.
+- As peças encostam umas às outras, sem folgas nem sobreposições. Só varões, fixações e folhas finas atravessam outras peças. Uma caixa de ar é um espaço vazio.
+- Outras peças: "linha" ("pontos"), "rotura" onde o elemento continua, "texto", "cotaH" (linha de cota à altura "y", a partir de "de", nas posições "x"), "cotaV" (linha de cota na posição "x", a partir de "de", nas alturas "y").
+- Cada material leva pelo menos uma "etiqueta": "ponto" dentro do material e "numero" fora do desenho. O número é posto pela app. Os números ficam a mais de 5 mm de papel uns dos outros. Números, textos e cotas nunca ficam em cima do desenho.
+- Construção: isolamento, impermeabilização e estanquidade contínuos; pendente para fora na água da chuva; pingadeira de 10 x 10 mm, a começar a 20 mm da extremidade, em peças salientes; corte térmico quando o betão ou o metal atravessa o isolamento.
+- "calculo": uma linha horizontal ou vertical, de "fora" para "dentro", que atravessa a zona corrente do elemento. A app usa-a para calcular o U (EN ISO 6946) e as condensações (EN ISO 13788). "local" é um destes, se o pedido disser onde é: {locais}. Se houver caixa de ar ventilada, junta "ventilacao": "fraca" ou "forte".
+- Não escrevas valores de U, condutibilidades nem limites de regulamentos: quem calcula é a app, com fontes citadas.
+- "escolhas": as decisões principais, com "origem" "pedido" se estiver na frase, ou "ia" se foste tu a escolher.
+- Se eu pedir depois uma correção ou uma mudança, responde sempre com o objeto JSON completo.`,
+        exemplo: 'Exemplo de um desenho de raiz completo:', materiais: 'Materiais, "nome a usar" = o que é:',
+      },
+    },
+    quemDesenha: 'Quem desenha', quem: 'Quem interpreta', quems: { regras: 'Regras da app', claude: 'Claude, com a tua conta', chatgpt: 'ChatGPT, com a tua conta', outra: 'Outra IA' },
     regrasNota: 'Funciona sem internet e sem descarregar nada.', ver: 'Ver proposta',
-    iaNota: 'Não precisa de chave. A frase, a lista de modelos e a de materiais vão para a IA que escolheres. O teu projeto não vai.',
+    iaNota: 'Não precisa de chave. A frase, as regras de desenho e as listas de modelos e de materiais vão para a IA que escolheres. O teu projeto não vai.',
     copiar: 'Copiar o pedido', copiarEAbrir: 'Copiar o pedido e abrir o', abrir: 'Abrir o', copiado: 'Copiado. Cola-o na conversa com a IA.', naoCopiou: 'O browser não deixou copiar. Abre «Ver o que vai ser enviado» e copia o texto à mão.',
     enviado: 'Ver o que vai ser enviado', colar: 'Cola aqui a resposta', ler: 'Ler a resposta',
     fora: 'Ainda não sei desenhar este pormenor.', foraTexto: 'Percebi {x}, mas não há modelo. Podes escolher o mais parecido, ou começar em branco.', branco: 'Começar em branco',
@@ -453,16 +489,16 @@ export const pt = {
 - As medidas são em milímetros. Um número sem unidade costuma ser em centímetros.
 - Não inventes. O que a frase não disser fica de fora de "medidas" e de "materiais".
 - Se uma situação do catálogo servir melhor do que um modelo, responde {"ligacao": "soleira", "escolha": {"parede": "exterior", "isolamento": 100}, "duvidas": []}. Usa só os nomes e valores da lista das situações, e escreve em "escolha" só o que a frase disser.
-- Se faltar informação, escolhe o pormenor mais parecido e diz em "duvidas" o que falta. Só se nada servir, responde {"modelo": null, "medidas": {}, "materiais": {}, "duvidas": ["porquê"]}.
+- Se faltar informação, completa com o mais corrente em Portugal e diz em "duvidas" o que falta.
 - Em "duvidas" escreve, em português de Portugal, o que ficou por perceber.`,
-      modelos: 'Modelos, com os limites de cada medida em mm:', situacoes: 'Situações do catálogo, com as escolhas de cada uma. Nem todas as combinações existem:', de: 'de', a: 'a', materiais: 'Nomes dos materiais:', frase: 'Frase:',
+      modelos: 'Modelos, com os limites de cada medida em mm:', situacoes: 'Situações do catálogo, com as escolhas de cada uma. Nem todas as combinações existem:', de: 'de', a: 'a', frase: 'Frase:',
     },
   },
   alterar: {
     titulo: 'Pede uma alteração', exemploCampo: 'Por exemplo: passa o isolamento para 12 cm', ver: 'Ver alterações', confirma: 'Confirma antes de alterar', parte: 'Parte', antes: 'Antes', depois: 'Depois',
     aplicar: 'Aplicar', cancelar: 'Cancelar', feito: 'Alterado. «Anular» repõe o que estava.', nada: 'Nada muda no desenho com este pedido.', naoEntrou: 'Não percebi ou não consigo', qualMedida: 'que medida queres mudar?', previsao: 'Como fica',
     iaNota: 'Não precisa de chave. Vão para a IA a frase, o nome deste pormenor, as medidas e os materiais dele. O desenho e o resto do projeto não vão.', confere: 'não está na tua frase',
-    semModelo: 'Só consigo alterar por pedido os detalhes criados a partir de um modelo ou de uma descrição. Este muda-se com as ferramentas do desenho.',
+    semModelo: 'Só consigo alterar por pedido os detalhes criados a partir de um modelo ou de uma descrição. Este muda-se com as ferramentas do desenho. Se foi uma IA que o desenhou, também podes pedir a mudança na mesma conversa e trazer o novo desenho.',
     mexidas: ['1 peça foi mexida à mão e fica como está. Confere o desenho antes de aplicar.', '{n} peças foram mexidas à mão e ficam como estão. Confere o desenho antes de aplicar.'],
     acrescentados: ['1 objeto que acrescentaste não sai do sítio.', '{n} objetos que acrescentaste não saem do sítio.'], bloqueado: 'Há um layer bloqueado com peças que iam mudar. Desbloqueia-o para aplicar.',
     perde: 'O que mexeste à mão neste desenho perde-se: ele é refeito. Podes anular.', exemplosSituacao: ['Passa o isolamento para 12 cm', 'Troca o tijolo por bloco de betão'],
