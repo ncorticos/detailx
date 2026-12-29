@@ -178,14 +178,18 @@ describe('regras de construção', () => {
       expect(em(afastamento + 1, 0)).toBe('madeira'); expect(em(afastamento + diametro - 1, 0)).toBe('madeira'); expect(em(3, -r - 76)).toBe('aco-inox')
     }
   })
-  it('claraboia: membrana contínua até 200 mm acima da brita, isolamento sem falhas até ao aro e as duas contas completas', () => {
+  it('claraboia: membrana contínua até 200 mm acima da brita, isolamento sem falhas até ao aro, sem metal para dentro, e as duas contas completas', () => {
     for (const isolamentoCobertura of [80, 160]) for (const murete of [200, 300]) for (const isolamentoMurete of [40, 80]) {
       const d = criar('claraboia', { isolamentoCobertura, murete, isolamentoMurete }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, brita = 117 + isolamentoCobertura, topo = brita + murete
       for (let x = -745; x < -150; x += 10) expect(em(x, 62), `${x}`).toBe('membrana-betuminosa')
       for (let y = 65; y < topo; y += 5) expect(em(-152, y), `${y}`).toBe('membrana-betuminosa')
       for (let x = -149; x < 0; x += 10) expect(em(x, topo - 2), `${x}`).toBe('membrana-betuminosa')
-      for (let y = 66; y < topo + 40; y += 5) expect(em(-156, y), `${y}`).toBe('xps')
-      for (let x = -149; x < 0; x += 10) expect(em(x, topo + 20), `${x}`).toBe('xps')
+      for (let y = 66; y < topo + 98; y += 5) expect(em(-156, y), `${y}`).toBe('xps')
+      // Contra a condensação: aro com isolamento em toda a largura do murete, aba por baixo do vidro duplo e nenhum metal do lado de dentro
+      for (let x = -143; x < 9; x += 10) expect(em(x, topo + 15), `${x}`).toBe('pir')
+      for (let x = -140; x < -52; x += 10) expect(em(x, topo + 80), `${x}`).toBe('pir')
+      expect(em(100, topo + 40)).toBe('vidro'); expect(em(-29, topo + 52)).toBe('poliamida')
+      for (let x = -149; x < 330; x += 3) for (let y = -210; y < topo + 160; y += 3) expect(em(x, y), `${x},${y}`).not.toBe('aluminio')
       expect(d.linhas).toHaveLength(2); for (const l of d.linhas!) { const r = calcularTermica(d, l)!; expect(r.faltam).toEqual([]); expect(r.camadas.map((c) => c.material?.id)).toContain('xps') }
       expect(calcularTermica(d, d.linhas![1])!.camadas.map((c) => c.material?.id)).toEqual(['reboco-armado', 'xps', 'membrana-betuminosa', 'betao-armado', 'reboco'])
     }
