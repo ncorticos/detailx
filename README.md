@@ -27,6 +27,7 @@ Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app
 - `modelos/escadaMadeira.ts`: escada interior de madeira, com degraus entre duas pernas, no arranque e na chegada. Os limites dos degraus são os do DL 163/2006; as secções da madeira são de partida.
 - `modelos/escadaMetalica.ts`: escada interior de aço, com chapa dobrada entre duas pernas e cobertores de madeira, no arranque e na chegada. Os limites dos degraus são os do DL 163/2006; as secções do aço são de partida.
 - `modelos/guardaEscadaPernas.ts`: a mesma guarda nas escadas de madeira e de aço, em alçado e em corte pela fixação à perna.
+- `modelos/guardaPatamar.ts`: guarda do patamar, de aço ou de vidro, presa à frente da laje. Serve as três escadas.
 - `modelos/guardaEscadaVidro.ts`: painéis e fixações da guarda em vidro, usados nas escadas de betão, de madeira e de aço.
 - `modelos/guardaEscada.ts`: guarda metálica do lado aberto da escada, em alçado e em corte pela fixação. As alturas, 1000 e 1100 mm, vêm de um resumo da NP 4491:2009; falta confirmá-las na norma.
 - `modelos/escada.ts`: escada interior de betão forrada a pedra, no arranque e na chegada. Os limites do espelho, do cobertor e do focinho são os do DL 163/2006, secção 2.4.3.

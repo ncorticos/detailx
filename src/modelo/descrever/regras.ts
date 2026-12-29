@@ -2,7 +2,7 @@
 import { simplificar } from '../materiais'
 import type { NomeModelo, NomeParametro, NomeParte } from '../modelos'
 import { limitesDe as limitesDoModelo, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
-import { AJARDINADA, ALVENARIAS, CLARABOIA, COMUNS, CORRIMAO, CORRIMAOS, DITADO, ESCADA, ESCADA_MADEIRA, ESCADA_METALICA, ESCADAS, EXTENSO, FORA, GUARDA, GUARDA_CORTE, GUARDA_MADEIRA, GUARDA_METALICA, GUARDAS, ISOLANTES, MATERIAIS, MODELOS, NAO_ESCADA, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
+import { AJARDINADA, ALVENARIAS, CLARABOIA, COMUNS, CORRIMAO, CORRIMAOS, DITADO, ESCADA, ESCADA_MADEIRA, ESCADA_METALICA, ESCADAS, EXTENSO, FORA, GUARDA, GUARDA_CORTE, GUARDA_MADEIRA, GUARDA_METALICA, GUARDA_PATAMAR, GUARDAS, ISOLANTES, MATERIAIS, MODELOS, NAO_ESCADA, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
 
 /** Texto sem acentos, com o mesmo comprimento do original. */
 export const simples = (s: string) => s.split('').map((c) => simplificar(c).charAt(0) || ' ').join('')
@@ -37,12 +37,12 @@ export function medidasDe(frase: string): Medida[] {
 const mencoesEm = (s: string) => semSobrepor<Mencao>([...PALAVRAS.flatMap(([palavra, re]) => achar(s, re).map((x) => ({ ...x, palavra }))), ...MATERIAIS.flatMap(([material, re]) => achar(s, re).map((x) => ({ ...x, material })))])
 export const mencoesDe = (frase: string) => mencoesEm(corrigida(frase.normalize('NFC')).s)
 /** A guarda, quando a frase é sobre ela: em «varanda com guarda», o desenho é o da varanda. */
-const guardaEm = (s: string): Trecho | undefined => { const [g] = achar(s, GUARDA), v = s.search(/varandas?/); return g && !/escadas?|rampas?/.test(s) && (v < 0 || g.de < v) ? g : undefined }
+const guardaEm = (s: string): Trecho | undefined => { const [g] = achar(s, GUARDA), v = s.search(/varandas?/); return g && !/escadas?|rampas?|patamar/.test(s) && (v < 0 || g.de < v) ? g : undefined }
 const escadaEm = (s: string): Trecho | undefined => (NAO_ESCADA.test(s) || !/escadas?/.test(s) ? undefined : achar(s, ESCADA)[0])
 /** O corrimão, quando a frase é sobre ele: em «escada com corrimão», o desenho é o da escada. */
 const corrimaoEm = (s: string): Trecho | undefined => { const [c] = achar(s, CORRIMAO), e = s.search(/escadas?|paredes?|fachadas?/); return c && !/varandas?|guardas?|rampas?/.test(s) && (e < 0 || c.de < e || /suportes?|fixacao/.test(s.slice(0, c.de))) ? c : undefined }
 /** A guarda da escada. «Escada com guarda» continua a ser a escada. */
-const guardaEscadaEm = (s: string): Trecho | undefined => { const [g] = achar(s, GUARDA), e = s.search(/escadas?|degraus?|lancos?/); return g && e > g.de && !/varandas?|rampas?|paredes?|fachadas?/.test(s) ? g : undefined }
+const guardaEscadaEm = (s: string): Trecho | undefined => { const [g] = achar(s, GUARDA), e = s.search(/escadas?|degraus?|lancos?|patamar/); return g && (e > g.de || (/patamar/.test(s) && !/escadas?/.test(s))) && !/varandas?|rampas?|paredes?|fachadas?/.test(s) ? g : undefined }
 const daGuarda = (id?: NomeModelo) => /^escada(Madeira|Metalica)?Guarda/.test(id ?? '')
 const temDegraus = (id: NomeModelo) => id.startsWith('escada') || id === 'corrimaoEscada'
 /** O que a frase pede e nenhum modelo sabe desenhar. */
@@ -63,7 +63,7 @@ function modeloDa(s: string, trecho: (x: Trecho) => string): { id: NomeModelo; t
     return l.length === 1 ? { id: l[0].id, t: { de: Math.min(proprio.de, l[0].x.de), ate: Math.max(proprio.ate, l[0].x.ate) } } : { qual: [...pontas.map(([id]) => id), ...(guarda && !l.length && !/varandas?/.test(s) ? [/vidros?/.test(s) ? 'escadaGuardaVidro' as const : 'escadaGuarda' as const] : [])] }
   }
   const deEscada = guardaEscadaEm(s)
-  if (deEscada) { const [e] = achar(s, ESCADA), [c] = achar(s, GUARDA_CORTE), de = achar(s, GUARDA_METALICA).length ? 'escadaMetalica' : achar(s, GUARDA_MADEIRA).length ? 'escadaMadeira' : 'escada'; return { id: `${de}Guarda${/vidros?/.test(s) ? 'Vidro' : ''}${c ? 'Corte' : ''}` as NomeModelo, t: { de: deEscada.de, ate: Math.max(deEscada.ate, e?.ate ?? 0) } } }
+  if (deEscada) { const [e] = achar(s, ESCADA), [c] = achar(s, GUARDA_CORTE), de = achar(s, GUARDA_METALICA).length ? 'escadaMetalica' : achar(s, GUARDA_MADEIRA).length ? 'escadaMadeira' : 'escada'; if (achar(s, GUARDA_PATAMAR).some((x) => s.slice(x.de, x.ate).includes('patamar')) || (/patamar/.test(s) && !/escadas?/.test(s))) { const [p] = achar(s, /patamar(es)?/g); return { id: /vidros?/.test(s) ? 'escadaGuardaPatamarVidro' : 'escadaGuardaPatamar', t: { de: deEscada.de, ate: Math.max(deEscada.ate, p.ate) } } } return { id: `${de}Guarda${/vidros?/.test(s) ? 'Vidro' : ''}${c ? 'Corte' : ''}` as NomeModelo, t: { de: deEscada.de, ate: Math.max(deEscada.ate, e?.ate ?? 0) } } }
   const corrimao = corrimaoEm(s)
   if (corrimao) {
     const l = CORRIMAOS.flatMap(([id, re]) => achar(s, re).slice(0, 1).map((x) => ({ id, x })))
@@ -162,7 +162,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   const alvo = (g: Mencao): NomeParametro | null => {
     if (g.palavra === 'corteTermico' || g.palavra === 'caixaAr' || g.palavra === 'terra' || g.palavra === 'espelho' || g.palavra === 'cobertor' || g.palavra === 'garganta' || g.palavra === 'murete' || g.palavra === 'prancha' || g.palavra === 'perna' || g.palavra === 'chapa' || g.palavra === 'diametro' || g.palavra === 'afastamento' || g.palavra === 'isolamentoMurete') return g.palavra
     if (g.palavra === 'degrau') return 'espelho'
-    if (g.material === 'vidro' && id.endsWith('GuardaVidroCorte')) return 'vidro'
+    if (g.material === 'vidro' && /Guarda(VidroCorte|PatamarVidro)$/.test(id)) return 'vidro'
     // Nestes, o XPS é a faixa à frente do betão
     if ((id === 'pilar' || id === 'viga') && g.material === 'xps') return 'isolamentoBetao'
     if (g.palavra === 'isolamentoCobertura' || g.palavra === 'isolamentoPavimento') return g.palavra
@@ -233,6 +233,8 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
     }
     // O corrimão é sempre de madeira; de metal só há o suporte
     if (id.startsWith('corrimao') && /^(aco|aluminio)/.test(g.material) && !/(suportes?|bracos?)( d[oe] corrima(o|os))?\s+(d[eo]|em)?\s*$/.test(s.slice(0, g.de))) { i.faltas.push({ trecho: trecho(g), motivo: 'material' }); continue }
+    // No patamar, o material da escada não muda o desenho
+    if (id.startsWith('escadaGuardaPatamar') && g.material && /(escadas?|lancos?)( interior(es)?)?( (de|em))?\s*$/.test(s.slice(0, g.de))) continue
     // A guarda da escada é de aço; de madeira só há o corrimão
     if (daGuarda(id) && g.material === 'madeira' && !(!id.startsWith('escadaGuarda') && g.palavra && DA_ESCADA.has(g.palavra)) && !(id.startsWith('escadaGuarda') ? /corrima(o|os)\s+(de|em)?\s*$/ : /(corrima(o|os)|escadas?|lancos?|interior(es)?|degraus?|cobertor(es)?|pranchas?|pernas?)\s+(de|em)?\s*$/).test(s.slice(0, g.de))) { i.faltas.push({ trecho: trecho(g), motivo: 'material' }); continue }
     // Nas escadas de madeira e de aço os degraus são de madeira; a pedra é a do pavimento
@@ -249,7 +251,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   // Uma pergunta por parte, e só se o material não estiver noutro sítio da frase
   i.perguntas = i.perguntas.filter((p, k, l) => (p.tipo === 'material' ? !i.materiais[p.parte] : true) && l.findIndex((q) => JSON.stringify(q) === JSON.stringify(p)) === k)
 
-  const lidos: Trecho[] = [...grupos, ...juntos, ...medidas, ...[...MODELOS.map(([, re]) => re), ...(id.startsWith('guarda') ? [GUARDA, ...GUARDAS.map(([, re]) => re)] : id.startsWith('escada') ? [ESCADA, ...(id.startsWith('escadaMetalica') ? [ESCADA_METALICA] : []), ...(daGuarda(id) ? [/vidros?( laminad[oa]s?| temperad[oa]s?| e| de)*/g, GUARDA, GUARDA_CORTE, CORRIMAO] : ESCADAS.map(([, re]) => re))] : id.startsWith('corrimao') ? [CORRIMAO, ESCADA, ...CORRIMAOS.map(([, re]) => re)] : id === 'claraboia' ? [CLARABOIA] : id === 'coberturaAjardinada' ? [AJARDINADA] : id.startsWith('ventilada') ? REMATES.map(([, re]) => re) : [])].flatMap((re) => achar(s, re))]
+  const lidos: Trecho[] = [...grupos, ...juntos, ...medidas, ...[...MODELOS.map(([, re]) => re), ...(id.startsWith('guarda') ? [GUARDA, ...GUARDAS.map(([, re]) => re)] : id.startsWith('escada') ? [ESCADA, ...(id.startsWith('escadaMetalica') ? [ESCADA_METALICA] : []), ...(daGuarda(id) ? [/vidros?( laminad[oa]s?| temperad[oa]s?| e| de)*/g, GUARDA, GUARDA_CORTE, GUARDA_PATAMAR, ...(id.startsWith('escadaGuardaPatamar') ? [/patamar(es)?/g] : []), CORRIMAO] : ESCADAS.map(([, re]) => re))] : id.startsWith('corrimao') ? [CORRIMAO, ESCADA, ...CORRIMAOS.map(([, re]) => re)] : id === 'claraboia' ? [CLARABOIA] : id === 'coberturaAjardinada' ? [AJARDINADA] : id.startsWith('ventilada') ? REMATES.map(([, re]) => re) : [])].flatMap((re) => achar(s, re))]
   i.semValor = grupos.filter((g) => g.palavra && !g.material && !usados.has(g) && !negados.has(g) && !['parede', 'pavimento', 'cobertura', 'degrau'].includes(g.palavra)).map(trecho)
   i.semUso = [...new Set([...s.matchAll(/[a-z][a-z0-9]{2,}/g)].filter((m) => !COMUNS.has(m[0]) && !lidos.some((x) => m.index >= x.de && m.index < x.ate)).map((m) => trecho({ de: m.index, ate: m.index + m[0].length })))]
   return i

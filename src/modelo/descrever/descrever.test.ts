@@ -128,6 +128,13 @@ describe('regras', () => {
     }
     expect(lerDescricao('guarda em vidro')).toEqual({ qual: ['guardaFrente', 'guardaTopo', 'escadaGuardaVidro'] }); expect(propor(ler('fixação da guarda da escada em vidro 5+5'), t).faltas).toMatchObject([{ motivo: 'limites' }])
   })
+  it('lê a guarda do patamar', () => {
+    for (const [f, m, medidas] of [['guarda no patamar', 'escadaGuardaPatamar', {}], ['guarda do patamar da escada à frente da laje, com laje de 22 cm', 'escadaGuardaPatamar', { laje: 220 }], ['fixação da guarda metálica no patamar da escada, com betonilha de 8 cm', 'escadaGuardaPatamar', { betonilha: 80 }],
+      ['guarda em vidro no patamar', 'escadaGuardaPatamarVidro', {}], ['guarda da escada no patamar em vidro 8+8', 'escadaGuardaPatamarVidro', { vidro: 17.5 }], ['guarda no patamar da escada de madeira', 'escadaGuardaPatamar', {}], ['guarda em vidro no patamar da escada metálica', 'escadaGuardaPatamarVidro', {}], ['patamar com guarda', 'escadaGuardaPatamar', {}]] as const) {
+      const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, i.perguntas, propor(i, t).faltas], f).toEqual([[], [], [], []])
+    }
+    expect(ler('patamar superior da escada').modelo.valor).toBe('escadaChegada'); expect(ler('guarda da escada').modelo.valor).toBe('escadaGuarda')
+  })
   it('lê a guarda da escada, em alçado ou em corte', () => {
     for (const [f, m, medidas] of [['guarda da escada', 'escadaGuarda', {}], ['guarda metálica da escada com degraus de 17,5 x 28 cm', 'escadaGuarda', { espelho: 175, cobertor: 280 }], ['guarda-corpos da escada em aço com corrimão de madeira', 'escadaGuarda', {}], ['guarda da escada com altura do corrimão de 90 cm', 'escadaGuarda', { alturaCorrimao: 900 }],
       ['fixação da guarda da escada, com garganta de 18 cm', 'escadaGuardaCorte', { garganta: 180 }], ['corte pela guarda do lanço de escada', 'escadaGuardaCorte', {}]] as const) {

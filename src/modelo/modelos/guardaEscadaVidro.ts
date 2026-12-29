@@ -20,9 +20,9 @@ export function vidroEmAlcado(v: MedidasLanco, R: number, pe: (x1: number, x2: n
   ]
 }
 
-/** Corte pelos pontos de fixação `ys`. `dentro` é a face do vidro do lado da escada, `F` a linha dos focinhos, `pe` o fundo do vidro e `ate` onde acaba o parafuso. */
-export function vidroCortado(vidro: number, dentro: number, F: number, pe: number, cx: number, cy: number, r: number, ys: number[], ate: number): Objeto[] {
-  const fora = dentro - vidro, topo = F + ALTURA_DEGRAUS, c = (fora + dentro) / 2, yb = cy - r - 76
+/** Corte pelos pontos de fixação `ys`. `dentro` é a face do vidro do lado da escada, `F` a linha dos focinhos ou o piso, `pe` o fundo do vidro e `ate` onde acaba o parafuso. */
+export function vidroCortado(vidro: number, dentro: number, F: number, pe: number, cx: number, cy: number, r: number, ys: number[], ate: number, altura = ALTURA_DEGRAUS): Objeto[] {
+  const fora = dentro - vidro, topo = F + altura, c = (fora + dentro) / 2, yb = cy - r - 76
   const furo = (y: number) => ret('epdm', fora, y - 9, dentro, y + 9)
   /** Manga de borracha no furo, disco e anilha por fora, casquilho entre o vidro e a escada, e o parafuso que os atravessa. */
   const ponto = (y: number) => [

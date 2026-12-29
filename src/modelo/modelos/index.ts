@@ -13,6 +13,7 @@ import { modeloMetalicaArranque, modeloMetalicaChegada, type MedidasMetalica } f
 import { modeloFundacao } from './fundacao'
 import { modeloGuardaFrente, modeloGuardaTopo } from './guarda'
 import { modeloEscadaGuarda, modeloEscadaGuardaVidro, modeloEscadaGuardaCorte } from './guardaEscada'
+import { modeloGuardaPatamar } from './guardaPatamar'
 import { modeloMadeiraGuarda, modeloMadeiraGuardaCorte, modeloMadeiraGuardaVidro, modeloMadeiraGuardaVidroCorte, modeloMetalicaGuarda, modeloMetalicaGuardaCorte, modeloMetalicaGuardaVidro, modeloMetalicaGuardaVidroCorte } from './guardaEscadaPernas'
 import { modeloParede } from './parede'
 import { modeloParedeBloco, modeloParedeNaoUtil } from './paredeBloco'
@@ -44,7 +45,7 @@ const PARTES: Record<NomeModelo, Parte[]> = {
   caixilho: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }],
   fundacao: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   ventilada: DA_VENTILADA, ventiladaArranque: DA_VENTILADA, ventiladaTopo: DA_VENTILADA, ventiladaPeitoril: DA_VENTILADA, ventiladaPadieira: DA_VENTILADA, ventiladaOmbreira: DA_VENTILADA,
-  claraboia: [], guardaFrente: [], guardaTopo: [], escadaArranque: [], escadaChegada: [], escadaMadeiraArranque: [], escadaMadeiraChegada: [], escadaMetalicaArranque: [], escadaMetalicaChegada: [], corrimaoEscada: [], escadaGuarda: [], escadaGuardaCorte: [], escadaMadeiraGuarda: [], escadaMadeiraGuardaCorte: [], escadaMetalicaGuarda: [], escadaMetalicaGuardaCorte: [], escadaGuardaVidro: [], escadaGuardaVidroCorte: [], escadaMadeiraGuardaVidro: [], escadaMadeiraGuardaVidroCorte: [], escadaMetalicaGuardaVidro: [], escadaMetalicaGuardaVidroCorte: [],
+  claraboia: [], guardaFrente: [], guardaTopo: [], escadaArranque: [], escadaChegada: [], escadaMadeiraArranque: [], escadaMadeiraChegada: [], escadaMetalicaArranque: [], escadaMetalicaChegada: [], corrimaoEscada: [], escadaGuarda: [], escadaGuardaCorte: [], escadaMadeiraGuarda: [], escadaMadeiraGuardaCorte: [], escadaMetalicaGuarda: [], escadaMetalicaGuardaCorte: [], escadaGuardaPatamar: [], escadaGuardaPatamarVidro: [], escadaGuardaVidro: [], escadaGuardaVidroCorte: [], escadaMadeiraGuardaVidro: [], escadaMadeiraGuardaVidroCorte: [], escadaMetalicaGuardaVidro: [], escadaMetalicaGuardaVidroCorte: [],
   corrimaoParede: [{ id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }],
   paredeBloco: [{ id: 'isolamento', inicial: 'xps', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'bloco-termico', opcoes: ['bloco-termico', 'bloco-termoacustico', 'tijolo-termico', 'bloco-leve', 'tijolo'] }],
   paredeNaoUtil: [{ id: 'isolamento', inicial: 'la-mineral', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
@@ -120,6 +121,7 @@ export const modelos: Modelo[] = [
   definir('escadaMadeiraGuardaCorte', modeloMadeiraGuardaCorte, { alturaCorrimao: [870, [850, 870, 900]], prancha: MADEIRA.prancha, perna: MADEIRA.perna, espelho: ESCADA.espelho, cobertor: ESCADA.cobertor }),
   definir('escadaMetalicaGuarda', modeloMetalicaGuarda, { alturaCorrimao: [870, [850, 870, 900]], diametro: DIAMETRO, espelho: ESCADA.espelho, cobertor: ESCADA.cobertor, chapa: METALICA.chapa, prancha: METALICA.prancha, perna: METALICA.perna, betonilha: ESCADA.betonilha }),
   definir('escadaMetalicaGuardaCorte', modeloMetalicaGuardaCorte, { alturaCorrimao: [870, [850, 870, 900]], chapa: METALICA.chapa, prancha: METALICA.prancha, perna: METALICA.perna, espelho: ESCADA.espelho, cobertor: ESCADA.cobertor }),
+  definir('escadaGuardaPatamar', modeloGuardaPatamar, { alturaCorrimao: [870, [850, 870, 900]], laje: ESCADA.laje, betonilha: ESCADA.betonilha }), definir('escadaGuardaPatamarVidro', modeloGuardaPatamar, { alturaCorrimao: [870, [850, 870, 900]], laje: ESCADA.laje, betonilha: ESCADA.betonilha, vidro: VIDRO }),
   definir('escadaGuardaVidro', modeloEscadaGuardaVidro, { alturaCorrimao: [870, [850, 870, 900]], diametro: DIAMETRO, espelho: ESCADA.espelho, cobertor: ESCADA.cobertor, betonilha: ESCADA.betonilha }),
   definir('escadaGuardaVidroCorte', modeloEscadaGuardaCorte, { alturaCorrimao: [870, [850, 870, 900]], pedraCobertor: [30, [20, 30, 40]], espelho: ESCADA.espelho, cobertor: ESCADA.cobertor, garganta: ESCADA.garganta, vidro: VIDRO }),
   definir('escadaMadeiraGuardaVidro', modeloMadeiraGuardaVidro, { alturaCorrimao: [870, [850, 870, 900]], diametro: DIAMETRO, espelho: ESCADA.espelho, cobertor: ESCADA.cobertor, prancha: MADEIRA.prancha, perna: MADEIRA.perna, betonilha: ESCADA.betonilha }),

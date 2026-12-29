@@ -123,6 +123,15 @@ describe('regras de construção', () => {
       }
     }
   })
+  it('guarda do patamar: 1100 mm acima do piso, presa ao betão, e a banda a separar a pedra do reboco', () => {
+    for (const laje of [180, 220]) for (const betonilha of [50, 80]) for (const id of ['escadaGuardaPatamar', 'escadaGuardaPatamarVidro'] as const) {
+      const d = criar(id, { laje, betonilha }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, piso = betonilha + 30, vidro = id.endsWith('Vidro')
+      expect(em(-45, piso + 1098)).toBe(vidro ? 'aco-inox' : 'aco'); expect(em(-45, piso + 1102)).toBeUndefined(); expect(em(-45, piso + 400)).toBe(vidro ? 'vidro' : 'aco'); expect(em(35, piso + 868)).toBe('madeira'); expect(em(35, piso + 872)).toBeUndefined()
+      for (const y of [-60, 60 - laje]) { expect(em(60, y)).toBe('aco-inox'); expect(em(130, y)).toBe('betao-armado') }
+      for (let x = -14; x < 500; x += 40) expect(em(x, 2.5), `${x}`).toBe('banda-resiliente')
+      expect(em(-20, piso - 10)).toBe('pedra-natural'); expect(em(-30, piso - 10)).toBeUndefined(); expect(em(-8, 20)).toBe('pedra-natural'); expect(em(-5, -laje - 5)).toBe('reboco')
+    }
+  })
   it('corrimão: altura, prolongamentos e folgas do DL 163/2006 em todas as medidas', () => {
     for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const alturaCorrimao of [850, 900]) for (const diametro of [35, 50]) {
       const d = criar('corrimaoEscada', { espelho, cobertor, alturaCorrimao, diametro }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, topo = 5 * espelho + alturaCorrimao
