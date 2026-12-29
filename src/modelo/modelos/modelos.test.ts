@@ -90,7 +90,7 @@ describe('regras de construção', () => {
     for (const espelho of [160, 180]) for (const cobertor of [280, 290, 320]) {
       const d = criar('escadaGuarda', { espelho, cobertor }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, U = 4 * cobertor, Z = 5 * espelho
       for (const x of [cobertor, 2 * cobertor, 3 * cobertor]) { const y = espelho * (x / cobertor + 1) + 1000; expect(em(x, y - 5)).toBe('aco'); expect(em(x, y + 5)).toBeUndefined() }
-      for (const x of [U + 10, 6 * cobertor - 5]) { expect(em(x, Z + 1095)).toBe('aco'); expect(em(x, Z + 1105)).toBeUndefined() }
+      for (const x of [U + (100 * cobertor) / espelho + 10, 6 * cobertor - 5]) { expect(em(x, Z + 1095)).toBe('aco'); expect(em(x, Z + 1105)).toBeUndefined() }
       // Vão livre à altura do joelho, ao longo de toda a guarda
       let vao = 0, maior = 0; for (let x = cobertor / 6; x < 6 * cobertor - 60; x++) { const y = (Math.min(Math.floor(x / cobertor), 4) + 1) * espelho + 300; if (em(x, y) === 'aco') vao = 0; else maior = Math.max(maior, ++vao) }
       expect(maior).toBeLessThanOrEqual(90); expect(maior).toBeGreaterThan(50)
@@ -133,6 +133,14 @@ describe('regras de construção', () => {
         expect(ec(35, F + alturaCorrimao - 2)).toBe('madeira'); for (let x = -34; x < 15; x += 3) expect(ec(x, F + alturaCorrimao - 20)).toBeUndefined()
         for (const y of id === 'escada' ? [-140, -240] : [-85, -165]) { expect(ec(-33.5, y + 15)).toBe('epdm'); expect(ec(-35 - vidro - 1.5, y + 15)).toBe('epdm'); expect(ec(-45, y + 7.5)).toBe('epdm'); expect(ec(-20, y + 15)).toBe('aco-inox'); expect(ec(5, y)).toBe('aco-inox') }
       }
+    }
+  })
+  it('o remate das guardas é uma só peça e passa do lanço ao patamar sem salto', () => {
+    for (const id of ['escadaGuarda', 'escadaMadeiraGuarda', 'escadaMetalicaGuarda', 'escadaGuardaVidro', 'escadaMadeiraGuardaVidro', 'escadaMetalicaGuardaVidro'] as const) for (const espelho of [160, 180]) for (const cobertor of [280, 320]) {
+      const d = criar(id, { espelho, cobertor }), material = id.endsWith('Vidro') ? 'aco-inox' : 'aco', topo = 5 * espelho + 1100
+      expect(d.objetos.filter((o) => o.tipo === 'polilinha' && o.materialId === material && o.pontos.length === 6 && o.pontos.some((q) => q.y === topo))).toHaveLength(1)
+      // Nunca menos do que 1000 mm acima dos focinhos nem do que 1000 mm no patamar, e 1100 mm onde deixa de subir
+      for (let x = cobertor / 6 + 5; x < 6 * cobertor; x += 25) { const y = Math.min(espelho * (x / cobertor + 1) + 1000, topo); expect(pecaEm(d.objetos, { x, y: y - 5 })?.materialId, `${id} ${x}`).toBe(material); expect(pecaEm(d.objetos, { x, y: y + 5 })).toBeNull() }
     }
   })
   it('as fibras da madeira seguem a perna e a trave', () => {

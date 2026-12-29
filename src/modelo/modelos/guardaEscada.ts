@@ -21,16 +21,22 @@ export function corrimaoEAlturas(v: MedidasLanco, R: number, xs: number[]): Obje
   ]
 }
 
+/** Remate de cima com `T` de altura: segue a inclinação dos focinhos até chegar à altura do patamar, em `D`, e só aí dobra. Assim não há salto. */
+export function remateContinuo({ espelho: E, cobertor: C }: MedidasLanco, T: number) {
+  const h = Math.hypot(1, E / C), topo = 5 * E + ALTURA_PATAMAR, D = meio(((topo - ALTURA_DEGRAUS - E) * C) / E), dobra = meio(D - ((T * h - T) * C) / E)
+  const cima = (x: number) => (x >= D ? topo : meio(E + (x * E) / C + ALTURA_DEGRAUS)), baixo = (x: number) => (x >= dobra ? topo - T : meio(E + (x * E) / C + ALTURA_DEGRAUS - T * h))
+  return { D, topo, cima, baixo, remate: (material: string, a: number, R: number) => area(material, [[a, baixo(a)], [dobra, topo - T], [R, topo - T], [R, topo], [D, topo], [a, cima(a)]]) }
+}
+
 /** Prumos, varões e travessas, com os suportes e o corrimão à frente. `pe(k, x)` é onde começa a ver-se a peça `k` em `x`, no lanço. */
 export function guardaEmAlcado(v: MedidasLanco, R: number, pe: (k: number, x: number) => number): Objeto[] {
-  const { espelho: E, cobertor: C } = v, Z = 5 * E, passo = C / 3, topo = Z + ALTURA_PATAMAR
-  const h = Math.hypot(1, E / C), cima = (x: number) => meio(E + (x * E) / C + ALTURA_DEGRAUS), baixo = (x: number) => meio(E + (x * E) / C + ALTURA_DEGRAUS - TRAVESSA * h)
+  const Z = 5 * v.espelho, passo = v.cobertor / 3, { topo, cima, baixo, remate } = remateContinuo(v, TRAVESSA)
   /** Eixo do varão `k`: três por degrau, nunca sobre um espelho. */
   const eixo = (k: number) => meio((k + 0.5) * passo), PRUMOS = [0, 6, 11, 15], m = eixo(11), a = eixo(0) - PRUMO / 2
-  const barra = (k: number, l: number) => { const [x1, x2] = [eixo(k) - l / 2, eixo(k) + l / 2], alto = (x: number) => (k < 11 ? baixo(x) : topo - TRAVESSA), p = (x: number) => (k > 11 ? Z : meio(pe(k, x))); return area('aco', [[x1, p(x1)], [x2, p(x2)], [x2, alto(x2)], [x1, alto(x1)]]) }
+  const barra = (k: number, l: number) => { const [x1, x2] = [eixo(k) - l / 2, eixo(k) + l / 2], p = (x: number) => (k > 11 ? Z : meio(pe(k, x))); return area('aco', [[x1, p(x1)], [x2, p(x2)], [x2, baixo(x2)], [x1, baixo(x1)]]) }
   return [
     ...Array.from({ length: 18 }, (_, k) => k).filter((k) => !PRUMOS.includes(k)).map((k) => barra(k, VARAO)), ...PRUMOS.map((k) => barra(k, PRUMO)),
-    area('aco', [[a, baixo(a)], [m - 20, baixo(m - 20)], [m - 20, cima(m - 20)], [a, cima(a)]]), ret('aco', m - 20, topo - TRAVESSA, R, topo),
+    remate('aco', a, R),
     ...corrimaoEAlturas(v, R, [eixo(0), eixo(6), m]), ...cotasH(topo + 120, topo + 15, [eixo(13) + VARAO / 2, eixo(14) - VARAO / 2]),
     etiqueta(eixo(8), cima(eixo(8)) - 15, eixo(8) - 190, cima(eixo(8)) + 230),
   ]

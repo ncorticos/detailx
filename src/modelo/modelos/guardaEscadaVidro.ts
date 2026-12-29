@@ -1,22 +1,21 @@
 // Peças da guarda de vidro das escadas: painéis em alçado e corte do vidro com as fixações por pontos. Servem as escadas de betão, de madeira e de aço.
 import type { Objeto } from '../tipos'
 import { corrimaoCortado, meio, type MedidasLanco } from './corrimao'
-import { ALTURA_DEGRAUS, ALTURA_PATAMAR, corrimaoEAlturas } from './guardaEscada'
+import { ALTURA_DEGRAUS, corrimaoEAlturas, remateContinuo } from './guardaEscada'
 import { area, cotasV, etiqueta, ret, traco } from './pecasModelo'
 
 type P = [x: number, y: number]
 /** Altura do perfil que remata o vidro em cima, junta entre painéis e anilha de borracha. */
 const REMATE = 25, FOLGA = 10, ANILHA = 3
 
-/** Três painéis, com juntas verticais. `pe(x1, x2)` é o bordo de baixo que se vê entre `x1` e `x2`. */
+/** Três painéis, com juntas verticais, a última onde o remate dobra. `pe(x1, x2)` é o bordo de baixo que se vê entre `x1` e `x2`. */
 export function vidroEmAlcado(v: MedidasLanco, R: number, pe: (x1: number, x2: number) => P[]): Objeto[] {
-  const { espelho: E, cobertor: C } = v, Z = 5 * E, topo = Z + ALTURA_PATAMAR, a = meio(C / 6), m = meio((11.5 * C) / 3), j = FOLGA / 2
-  const h = Math.hypot(1, E / C), cima = (x: number) => meio(E + (x * E) / C + ALTURA_DEGRAUS), baixo = (x: number) => meio(E + (x * E) / C + ALTURA_DEGRAUS - REMATE * h)
-  const painel = (x1: number, x2: number, plano = false) => area('vidro', [...pe(x1, x2).map(([x, y]): P => [meio(x), meio(y)]), [x2, plano ? topo - REMATE : baixo(x2)], [x1, plano ? topo - REMATE : baixo(x1)]])
+  const C = v.cobertor, a = meio(C / 6), j = FOLGA / 2, { D, cima, baixo, remate } = remateContinuo(v, REMATE)
+  const painel = (x1: number, x2: number) => area('vidro', [...pe(x1, x2).map(([x, y]): P => [meio(x), meio(y)]), [x2, baixo(x2)], [x1, baixo(x1)]])
   return [
-    painel(a, 2 * C - j), painel(2 * C + j, m - j), painel(m + j, R, true),
-    area('aco-inox', [[a, baixo(a)], [m - j, baixo(m - j)], [m - j, cima(m - j)], [a, cima(a)]]), ret('aco-inox', m + j, topo - REMATE, R, topo),
-    ...corrimaoEAlturas(v, R, [meio(0.6 * C), meio(1.6 * C), meio(2.4 * C), meio(3.4 * C), 4 * C + 150]), etiqueta(2.8 * C, cima(2.8 * C) - 75, 2.8 * C - 190, cima(2.8 * C) + 230),
+    painel(a, 2 * C - j), painel(2 * C + j, D - j), painel(D + j, R),
+    remate('aco-inox', a, R),
+    ...corrimaoEAlturas(v, R, [meio(0.6 * C), meio(1.6 * C), meio(2.4 * C), meio(3.4 * C), 4 * C + 250]), etiqueta(2.8 * C, cima(2.8 * C) - 75, 2.8 * C - 190, cima(2.8 * C) + 230),
   ]
 }
 
