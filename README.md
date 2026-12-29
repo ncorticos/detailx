@@ -6,6 +6,7 @@ Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app
 
 - `npm install` instala; `npm run dev` abre em http://localhost:5188 (a app em /app/); `npm test` corre os testes.
 - `src/modelo`: geometria, camadas, cotas, materiais, tramas, legenda e vista (funções puras, com testes).
+- `docs/normas.md`: normas e legislação já usadas, com a versão lida e os números, e as que faltam, por ordem de utilidade.
 - `src/estado`: documento, histórico, seleção e layers.
 - `src/exportar`: PDF, SVG e DXF, todos a partir das formas de `src/modelo/desenho.ts`. `layersDxf.ts` decide os layers do DXF: por arte, por arte e material, ou como no desenho.
 - `src/modelo/modelos`: modelos de partida. `pontesTermicas.ts` tem seis ligações onde a estrutura se aproxima do exterior, desenhadas para esta app; a medida de cada uma é o isolamento que a corrige. Uma peça que as medidas não pedem vem a `null` e guarda o lugar, para `remodelar.ts` a poder pôr e tirar.
@@ -32,9 +33,9 @@ Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app
 - `modelos/guardaEscadaPernas.ts`: a mesma guarda nas escadas de madeira e de aço, em alçado e em corte pela fixação à perna.
 - `modelos/guardaPatamar.ts`: guarda do patamar, de aço ou de vidro, presa à frente da laje. Serve as três escadas.
 - `modelos/guardaEscadaVidro.ts`: painéis e fixações da guarda em vidro, usados nas escadas de betão, de madeira e de aço.
-- `modelos/guardaEscada.ts`: guarda metálica do lado aberto da escada, em alçado e em corte pela fixação. As alturas, 1000 e 1100 mm, vêm de um resumo da NP 4491:2009; falta confirmá-las na norma.
+- `modelos/guardaEscada.ts`: guarda metálica do lado aberto da escada, em alçado e em corte pela fixação. As alturas, 1000 e 1100 mm, vêm do projeto da norma, prNP 4491:2009; falta confirmá-las na versão final (ver `docs/normas.md`).
 - `modelos/escada.ts`: escada interior de betão forrada a pedra, no arranque e na chegada. Os limites do espelho, do cobertor e do focinho são os do DL 163/2006, secção 2.4.3.
-- `modelos/guarda.ts`: guarda de varanda à face da laje ou por cima dela. A altura é a da NP 4491:2009.
+- `modelos/guarda.ts`: guarda de varanda à face da laje ou por cima dela. A altura é a do projeto da norma, prNP 4491:2009.
 - `src/modelo/balancoAnual.ts`: água que condensa e seca em cada mês, pela EN ISO 13788:2012. Os testes comparam com os exemplos dos anexos C e D. O texto e o gráfico estão em `relatorioBalanco.ts`.
 - `src/modelo/carbono.ts`: carbono incorporado (A1 a A3) por camada. Fatores da ÖKOBAUDAT 2024-III em `registosCarbono.ts`; quase todos são válidos até 2026 e a app avisa quando passam de validade.
 - `src/modelo/som.ts`: estimativa grosseira do isolamento ao som aéreo (RA) pela lei da massa do CTE DB-HR, só com a folha mais pesada. As massas volúmicas genéricas vêm dos mesmos registos da ÖKOBAUDAT.

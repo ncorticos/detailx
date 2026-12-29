@@ -93,7 +93,7 @@ describe('regras de construção', () => {
       for (const x of [U + (100 * cobertor) / espelho + 10, 6 * cobertor - 5]) { expect(em(x, Z + 1095)).toBe('aco'); expect(em(x, Z + 1105)).toBeUndefined() }
       // Vão livre à altura do joelho, ao longo de toda a guarda
       let vao = 0, maior = 0; for (let x = cobertor / 6; x < 6 * cobertor - 60; x++) { const y = (Math.min(Math.floor(x / cobertor), 4) + 1) * espelho + 300; if (em(x, y) === 'aco') vao = 0; else maior = Math.max(maior, ++vao) }
-      expect(maior).toBeLessThanOrEqual(90); expect(maior).toBeGreaterThan(50)
+      expect(maior).toBeLessThan(90); expect(maior).toBeGreaterThan(50)
     }
     for (const alturaCorrimao of [850, 900]) for (const pedraCobertor of [20, 40]) {
       const d = criar('escadaGuardaCorte', { alturaCorrimao, pedraCobertor }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
@@ -108,7 +108,7 @@ describe('regras de construção', () => {
       for (const x of [cobertor, 3 * cobertor]) { const y = espelho * (x / cobertor + 1) + 1000; expect(em(x, y - 5)).toBe('aco'); expect(em(x, y + 5)).toBeUndefined() }
       expect(em(6 * cobertor - 5, Z + 1095)).toBe('aco'); expect(em(6 * cobertor - 5, Z + 1105)).toBeUndefined()
       let vao = 0, maior = 0; for (let x = cobertor / 6; x < 6 * cobertor - 60; x += 2) { const y = Math.min((x / cobertor + 1) * espelho, Z) + 300; if (em(x, y) === 'aco') vao = 0; else maior = Math.max(maior, vao += 2) }
-      expect(maior).toBeLessThanOrEqual(90); expect(maior).toBeGreaterThan(50)
+      expect(maior).toBeLessThan(90); expect(maior).toBeGreaterThan(50)
       // Os varões nascem logo acima da perna, sem vão
       const x = 4.5 / 3 * cobertor, y = espelho * (x / cobertor + 1) + (id === 'escadaMadeira' ? 40 : 30); expect(em(x, y - 5)).toBe(material); expect(em(x, y + 5)).toBe('aco')
       for (const alturaCorrimao of [850, 900]) for (const prancha of id === 'escadaMadeira' ? [30, 50] : [30, 40]) {
@@ -154,6 +154,15 @@ describe('regras de construção', () => {
       for (const y of [-60, 60 - laje]) { expect(em(60, y)).toBe('aco-inox'); expect(em(130, y)).toBe('betao-armado') }
       for (let x = -14; x < 500; x += 40) expect(em(x, 2.5), `${x}`).toBe('banda-resiliente')
       expect(em(-20, piso - 10)).toBe('pedra-natural'); expect(em(-30, piso - 10)).toBeUndefined(); expect(em(-8, 20)).toBe('pedra-natural'); expect(em(-5, -laje - 5)).toBe('reboco')
+    }
+  })
+  it('guardas presas por fora: a 50 mm do bordo do pavimento, no máximo (prNP 4491, 3.1.2 e 3.2.2)', () => {
+    // [modelo, altura do bordo do pavimento, altura onde se mede a guarda, material dela]
+    for (const [id, bordo, y, material] of [['guardaFrente', 60, 400, 'aco'], ['escadaGuardaPatamar', 75, 400, 'aco'], ['escadaGuardaPatamarVidro', 75, 400, 'vidro'], ['escadaGuardaCorte', -10, 400, 'aco'], ['escadaGuardaVidroCorte', -10, 400, 'vidro'], ['escadaMadeiraGuardaCorte', 10, 400, 'aco'], ['escadaMadeiraGuardaVidroCorte', 10, 400, 'vidro'], ['escadaMetalicaGuardaCorte', 10, 400, 'aco'], ['escadaMetalicaGuardaVidroCorte', 10, 400, 'vidro']] as const) {
+      const d = criar(id, {}), em = (x: number, h: number) => pecaEm(d.objetos, { x, y: h })?.materialId
+      let face = -120, pavimento = 100; for (let x = -120; x < 0; x++) if (em(x + 0.5, y) === material) face = x + 1
+      for (let x = 100; x > face; x--) if (em(x - 0.5, bordo)) pavimento = x - 1
+      expect(face, id).toBeGreaterThan(-120); expect(pavimento - face, id).toBeGreaterThanOrEqual(0); expect(pavimento - face, id).toBeLessThanOrEqual(50)
     }
   })
   it('corrimão: altura, prolongamentos e folgas do DL 163/2006 em todas as medidas', () => {
@@ -240,10 +249,10 @@ describe('regras de construção', () => {
       }
     }
   })
-  it('guarda: 1100 mm acima do pavimento, vão por baixo do vidro até 90 mm e membrana furada só no modelo sobre a laje', () => {
+  it('guarda: 1100 mm acima do pavimento, vão por baixo do vidro com menos de 90 mm e membrana furada só no modelo sobre a laje', () => {
     for (const id of ['guardaFrente', 'guardaTopo']) for (const betonilha of [50, 80]) {
       const d = criar(id, { betonilha }), piso = betonilha + 19, r = d.objetos.flatMap((o) => (o.tipo === 'retangulo' ? [o] : [])), topo = Math.max(...r.map((o) => o.y + o.altura)), vidro = r.find((o) => o.materialId === 'vidro')!
-      expect(topo - piso).toBe(1100); expect(vidro.y - piso).toBeLessThanOrEqual(90)
+      expect(topo - piso).toBe(1100); expect(vidro.y - piso).toBeLessThan(90)
       const membrana = (x: number) => pecaEm(d.objetos, { x, y: 2 })?.materialId === 'membrana-betuminosa'
       const continua = [...Array(59)].every((_, k) => membrana(3 + k * 10)); expect(continua).toBe(id === 'guardaFrente')
       if (id === 'guardaTopo') for (const x of [73, 127]) expect(pecaEm(d.objetos, { x, y: piso + 95 })?.materialId).toBe('membrana-betuminosa')

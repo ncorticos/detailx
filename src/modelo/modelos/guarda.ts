@@ -4,7 +4,7 @@ import type { Objeto } from '../tipos'
 import { cotasV, etiqueta, laje, montar, ret, rotura, texto } from './pecasModelo'
 
 type T = Textos['modelos']
-/** Altura da guarda acima do pavimento acabado, a da NP 4491:2009. */
+/** Altura da guarda acima do pavimento acabado, a do projeto da norma (prNP 4491:2009, 3.1.1). */
 export const ALTURA_GUARDA = 1100
 const PRUMO = 50, CORRIMAO = 30, L = 600, FORA = -150
 
