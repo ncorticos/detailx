@@ -1,24 +1,31 @@
 // Exigências legais portuguesas para um elemento: U máximo, som e reação ao fogo. Só números e referências dos diplomas.
 import { CLIMAS } from './clima'
+import { NUTS, nutsDe, type Referencia } from './concelhos'
 import { VAPOR_INICIAL } from './condensacao'
 import type { Termica } from './termica'
 import type { Altura, Legal, LinhaCalculo, Zona } from './tipos'
 
 export const LEGAL_INICIAL: Legal = { edificio: 'habitacao', altura: 'baixa' }
 
-/** Manual SCE, tabela 9: altitude de referência (m), graus-dias a essa altitude (°C) e declive (°C/km), por NUTS III. A NUTS de cada cidade é a da tabela 116. */
-const GRAUS_DIAS: Record<string, [z: number, gd: number, a: number]> = {
-  aveiro: [50, 1337, 1100], beja: [178, 1068, 1000], braga: [171, 1491, 1300], braganca: [680, 2015, 1400], 'castelo-branco': [328, 1274, 1800], coimbra: [67, 1304, 1000], evora: [221, 1150, 1100],
-  faro: [145, 987, 1800], funchal: [380, 818, 1500], guarda: [717, 1924, 1000], leiria: [126, 1323, 1900], lisboa: [109, 1071, 1700], 'ponta-delgada': [10, 604, 1500], portalegre: [246, 1221, 1200],
-  porto: [94, 1250, 1600], santarem: [73, 1135, 2700], setubal: [47, 1045, 1500], 'viana-do-castelo': [268, 1629, 1500], 'vila-real': [579, 1764, 1400], viseu: [497, 1702, 1900],
+export interface Lugar {
+  concelho: string; nuts: string
+  /** m. Null enquanto falta escrever a do edifício. */
+  altitude: number | null
+  /** A altitude é a da cidade do clima, e não a do edifício. */
+  daCidade: boolean
 }
-export interface ZonaInverno { zona: Zona; gd: number; z: number; ref: [z: number, gd: number, a: number] }
-/** Zona climática de inverno à altitude do local. Null se o local não for da lista. */
-export function zonaDe(local: string): ZonaInverno | null {
-  const c = CLIMAS.find((x) => x.id === local), ref = GRAUS_DIAS[local]
-  if (!c || !ref) return null
-  const gd = ref[1] + (ref[2] * (c.altitude - ref[0])) / 1000
-  return { zona: gd <= 1300 ? 1 : gd <= 1800 ? 2 : 3, gd, z: c.altitude, ref }
+/** Concelho e altitude escolhidos. Sem eles, valem os da cidade do clima. */
+export function lugarDe(local: string, { concelho, altitude }: Pick<Legal, 'concelho' | 'altitude'> = {}): Lugar | null {
+  const cidade = CLIMAS.find((c) => c.id === local), nome = concelho ?? cidade?.nome, nuts = nome === undefined ? null : nutsDe(nome)
+  if (nome === undefined || nuts === null) return null
+  return { concelho: nome, nuts, altitude: altitude ?? (cidade?.nome === nome ? cidade.altitude : null), daCidade: altitude === undefined && cidade?.nome === nome }
+}
+export interface ZonaInverno { zona: Zona; gd: number; z: number; ref: Referencia }
+/** Zona climática de inverno: graus-dias da NUTS III corrigidos para a altitude do edifício (Manual SCE, equação 2 e tabelas 7 e 9). */
+export function zonaDe(lugar: Lugar | null): ZonaInverno | null {
+  if (!lugar || lugar.altitude === null) return null
+  const { ref } = NUTS[lugar.nuts], z = lugar.altitude, gd = ref[1] + (ref[2] * (z - ref[0])) / 1000
+  return { zona: gd <= 1300 ? 1 : gd <= 1800 ? 2 : 3, gd, z, ref }
 }
 
 type Tres = [I1: number, I2: number, I3: number]
@@ -54,7 +61,7 @@ const FOGO: Record<CasoFogo, [onde: string, baixa: string, media: string, alta: 
 const COLUNA: Record<Altura, 1 | 2 | 3> = { baixa: 1, media: 2, alta: 3 }
 
 export interface Exigencias {
-  legal: Legal; local: string; inverno: ZonaInverno | null
+  legal: Legal; lugar: Lugar | null; inverno: ZonaInverno | null
   /** A escolhida à mão ou a do local. Null se faltar escolher. */
   zona: Zona | null
   U: number | null; terreno: boolean; entreEspacos: boolean; vertical: boolean
@@ -65,14 +72,14 @@ export interface Exigencias {
 }
 
 export function calcularExigencias(r: Termica, linha: LinhaCalculo, passos: number | null = null): Exigencias {
-  const legal = linha.legal ?? LEGAL_INICIAL, { edificio, altura } = legal, local = (linha.vapor ?? VAPOR_INICIAL).local, inverno = zonaDe(local), zona = legal.zona ?? inverno?.zona ?? null
+  const legal = linha.legal ?? LEGAL_INICIAL, { edificio, altura } = legal, local = (linha.vapor ?? VAPOR_INICIAL).local, lugar = lugarDe(local, legal), inverno = zonaDe(lugar), zona = legal.zona ?? inverno?.zona ?? null
   const casa = edificio !== 'servicos', vertical = r.fluxo === 'horizontal', { U, terreno, entreEspacos } = r, porExcesso = r.faltam.length > 0, lista: Exigencia[] = []
   const comparar = (max: number): Estado => (U === null ? 'porConfirmar' : Number(U.toFixed(2)) <= max ? 'cumpre' : porExcesso ? 'porConfirmar' : 'naoCumpre')
   const som = (...casos: CasoSom[]) => lista.push(...casos.map((caso): Exigencia => ({ tipo: 'som', caso, dB: CASOS_SOM[caso], ...(passos !== null && caso.startsWith('passos') ? { estimativa: passos } : {}) })))
   const fogo = (...casos: CasoFogo[]) => lista.push(...casos.map((caso): Exigencia => ({ tipo: 'fogo', caso, classe: FOGO[caso][COLUNA[altura]], onde: FOGO[caso][0] })))
   if (!terreno) {
     if (zona) {
-      const l = limites(casa, local === 'ponta-delgada', vertical), i = zona - 1
+      const l = limites(casa, lugar?.nuts === 'RA dos Açores', vertical), i = zona - 1
       const u = (caso: CasoU, max: number, estado = comparar(max)) => lista.push({ tipo: 'U', caso, max, tabela: l.tabela, estado })
       u(entreEspacos ? 'espacoFrio' : 'exterior', l.exterior[i])
       if (entreEspacos && l.interior) u('espacoTemperado', l.interior[i])
@@ -88,5 +95,5 @@ export function calcularExigencias(r: Termica, linha: LinhaCalculo, passos: numb
     } else if (r.fluxo === 'ascendente') fogo('terraco', 'inclinada')
   }
   const principal = lista.find((e) => e.tipo === 'U')
-  return { legal, local, inverno, zona, U, terreno, entreEspacos, vertical, porExcesso, lista, comConforto: casa && !entreEspacos && principal?.estado === 'naoCumpre' && Number(U!.toFixed(2)) <= U_COM_CONFORTO }
+  return { legal, lugar, inverno, zona, U, terreno, entreEspacos, vertical, porExcesso, lista, comConforto: casa && !entreEspacos && principal?.estado === 'naoCumpre' && Number(U!.toFixed(2)) <= U_COM_CONFORTO }
 }

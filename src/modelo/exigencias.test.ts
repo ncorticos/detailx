@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { t } from '../textos'
 import { CLIMAS } from './clima'
-import { calcularExigencias, zonaDe, type Exigencias } from './exigencias'
+import { CONCELHOS, NUTS, nutsDe } from './concelhos'
+import { calcularExigencias, lugarDe, zonaDe, type Exigencias } from './exigencias'
 import { documentoVazio } from './exemplo'
 import { escreverProjeto, lerProjeto } from './ficheiro'
 import { comporRelatorios } from './folhaRelatorios'
@@ -20,10 +21,31 @@ const us = (r: Exigencias) => r.lista.flatMap((e) => (e.tipo === 'U' ? [[e.caso,
 
 describe('exigências legais', () => {
   it('todos os locais têm zona, com contas feitas à parte', () => {
-    for (const c of CLIMAS) expect(zonaDe(c.id), c.id).not.toBeNull()
-    expect(zonaDe('lisboa')!.gd).toBeCloseTo(994.5, 1); expect(zonaDe('lisboa')!.zona).toBe(1)
-    expect(zonaDe('guarda')!.gd).toBeCloseTo(2201, 0); expect(zonaDe('guarda')!.zona).toBe(3)
-    expect(zonaDe('viseu')!.gd).toBeCloseTo(1648.8, 1); expect(zonaDe('viseu')!.zona).toBe(2); expect(zonaDe('outro')).toBeNull()
+    const z = (local: string, l = {}) => zonaDe(lugarDe(local, l))
+    for (const c of CLIMAS) expect(z(c.id), c.id).not.toBeNull()
+    expect(z('lisboa')!.gd).toBeCloseTo(994.5, 1); expect(z('lisboa')!.zona).toBe(1); expect(z('guarda')!.gd).toBeCloseTo(2201, 0); expect(z('guarda')!.zona).toBe(3)
+    expect(z('viseu')!.gd).toBeCloseTo(1648.8, 1); expect(z('viseu')!.zona).toBe(2); expect(z('outro')).toBeNull()
+  })
+  it('a zona vem da NUTS III do concelho e da altitude do edifício', () => {
+    const z = (concelho: string, altitude?: number) => zonaDe(lugarDe('lisboa', { concelho, altitude }))
+    // Sintra, Grande Lisboa: 1071 + 1700 × (z - 109) / 1000. Passa de 1300 acima de 243,7 m
+    expect(z('Sintra', 200)!.gd).toBeCloseTo(1225.7, 6); expect(z('Sintra', 243)!.zona).toBe(1); expect(z('Sintra', 245)!.zona).toBe(2)
+    // Seia, Serra da Estrela: 1851 + 1600 × (700 - 553) / 1000 = 2086,2. Montalegre, Alto Trás-os-Montes, a 966 m: 2415,4
+    expect(z('Seia', 700)).toMatchObject({ zona: 3 }); expect(z('Seia', 700)!.gd).toBeCloseTo(2086.2, 6); expect(z('Montalegre', 966)!.gd).toBeCloseTo(2415.4, 6)
+    expect(z('Sintra')).toBeNull(); expect(z('Lisboa')!.z).toBe(64); expect(zonaDe(lugarDe('outro', { concelho: 'Faro', altitude: 0 }))!.zona).toBe(1); expect(zonaDe(lugarDe('lisboa', { altitude: 300 }))!.zona).toBe(2)
+  })
+  it('308 concelhos em 30 regiões, sem repetir, com as cidades do clima', () => {
+    expect(CONCELHOS).toHaveLength(308); expect(new Set(CONCELHOS).size).toBe(308); expect(Object.keys(NUTS)).toHaveLength(30); for (const c of CLIMAS) expect(CONCELHOS).toContain(c.nome)
+    expect([nutsDe('Lagoa (Algarve)'), nutsDe('Lagoa (Açores)'), nutsDe('Calheta (Madeira)'), nutsDe('Figueira de Castelo Rodrigo'), nutsDe('Mafra')]).toEqual(['Algarve', 'RA dos Açores', 'RA da Madeira', 'Beira Interior Norte', 'Grande Lisboa'])
+  })
+  it('falta de altitude pede-a, e nos Açores vale a tabela 3', () => {
+    const x = t.relatorios.exigencias, com = (l: object) => conta(doc(80), { legal: { edificio: 'habitacao', altura: 'baixa', ...l } }), av = (l: object) => relatorioExigencias(com(l), t).avisos
+    expect(av({ concelho: 'Sintra' })).toContain(x.semAltitude); expect(us(com({ concelho: 'Sintra' }))).toEqual([]); expect(av({}).join()).toContain('cidade de Lisboa'); expect(av({ altitude: 80 }).join()).not.toContain('cidade de Lisboa')
+    expect(us(com({ concelho: 'Horta', altitude: 40 }))[0][1]).toBe(1.75); expect(relatorioExigencias(com({ concelho: 'Sintra', altitude: 245 }), t).formula[0]).toContain('Sintra, NUTS III Grande Lisboa, 245 m')
+  })
+  it('concelho e altitude guardam-se; valores estranhos recusam-se', () => {
+    const l = { edificio: 'habitacao' as const, altura: 'baixa' as const, concelho: 'Sintra', altitude: 245 }, s = escreverProjeto(projetoDe({ ...doc(80), linhas: [{ id: 'l', a: { x: -50, y: 100 }, b: { x: 900, y: 100 }, legal: l }] })), r = lerProjeto(s)
+    expect('projeto' in r && r.projeto.detalhes[0].linhas![0].legal).toEqual(l); expect(lerProjeto(s.replace('"Sintra"', '"Atlântida"'))).toHaveProperty('erro'); expect(lerProjeto(s.replace('"altitude": 245', '"altitude": 9000'))).toHaveProperty('erro')
   })
   it('U máximo por zona, edifício e região', () => {
     expect(us(conta())[0].slice(0, 2)).toEqual(['exterior', 0.5]); expect(us(conta(doc(80), vapor('guarda')))[0][1]).toBe(0.35)

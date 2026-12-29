@@ -145,9 +145,10 @@ export const pt = {
     exigencias: {
       titulo: 'Exigências legais', semComparacao: 'U por comparar', resultados: { cumpre: 'U dentro do máximo', naoCumpre: 'U acima do máximo', porConfirmar: 'U por comparar', depende: 'Depende do espaço ao lado' }, paraMaximo: 'para um máximo de',
       edificio: 'Edifício', edificios: { habitacao: 'Habitação', isolada: 'Moradia isolada', servicos: 'Comércio e serviços' }, altura: 'Altura do edifício', alturas: { baixa: 'Até 9 m', media: 'De 9 a 28 m', alta: 'Mais de 28 m' },
-      zona: 'Zona climática de inverno', doLocal: 'Do local', escolher: 'Escolher', aMao: 'escolhida à mão', zonaPorEscolher: 'Zona climática por escolher',
-      notaEscolhas: 'A zona vem do clima escolhido no separador «Térmica», à altitude dessa cidade. Se a obra ficar noutro concelho ou a outra altitude, escolhe a zona aqui. A altura conta até ao pavimento do último piso ocupado.',
-      terreno: 'Este elemento toca no terreno. As tabelas 1 a 4 da portaria não o abrangem e o U calcula-se por outra norma, a EN ISO 13370.', semZona: 'Escolhe a zona climática para comparar o U.', semU: 'Sem o U não há comparação. Preenche os valores que faltam no separador «Térmica».',
+      zona: 'Zona climática de inverno', doLocal: 'Pela altitude', escolher: 'Escolher', concelho: 'Concelho (NUTS III)', daCidade: 'Do clima', altitude: 'Altitude do edifício, m', aMao: 'escolhida à mão', zonaPorEscolher: 'Zona climática por escolher',
+      notaEscolhas: 'A zona calcula-se com a região NUTS III do concelho e a altitude do edifício. São as NUTS III de 2008, que o Manual SCE usa, e não as atuais. A altura conta até ao pavimento do último piso ocupado.',
+      semAltitude: 'Escreve a altitude do edifício para saber a zona climática.', altitudeDaCidade: 'A altitude é a da cidade de {c}. Escreve a do edifício: pode mudar a zona climática.',
+      terreno: 'Este elemento toca no terreno. As tabelas 1 a 4 da portaria não o abrangem e o U calcula-se por outra norma, a EN ISO 13370.', semZona: 'Escolhe o concelho e escreve a altitude para comparar o U.', semU: 'Sem o U não há comparação. Preenche os valores que faltam no separador «Térmica».',
       porExcesso: 'Faltam valores de camadas, por isso o U real é mais baixo do que o comparado.', comConforto: 'Em habitação, a portaria aceita até 0,90 W/(m²·°C) se o edifício cumprir os requisitos de conforto térmico (1.2, alíneas b e c). Isso só se vê no cálculo do edifício inteiro.',
       espacos: 'O máximo só se aplica se o outro espaço não for climatizado. bztu mede quanto esse espaço se aproxima da temperatura exterior: calcula-se pelo Manual SCE.',
       casos: {

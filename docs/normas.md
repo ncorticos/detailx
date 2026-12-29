@@ -20,7 +20,7 @@ Regras:
 | ITE 50, do LNEC | Condutibilidades térmicas | Publicação |
 | CTE, código espanhol: DB HS 1, DB SUA 1 e DB SUA 2 | Impermeabilização, guardas e vidro, onde não há regra portuguesa conhecida | Documentos oficiais. Não obriga em Portugal |
 | Portaria 138-I/2021, anexo I, 1.2 | U máximo por zona climática, separador «Exigências» (`exigencias.ts`) | Texto do Diário da República, tabelas 1 a 6. Só as tabelas 1 a 4 estão na app |
-| Manual SCE, versão publicada em sce.pt em fevereiro de 2024 | Zonas climáticas (tabelas 7, 9 e 116) e ψ por defeito (tabela 34, só em texto) | As tabelas usadas são iguais às da versão de 2021 |
+| Manual SCE, versão publicada em sce.pt em fevereiro de 2024 | Zonas climáticas de inverno pela NUTS III do concelho e pela altitude do edifício (tabelas 7, 9 e 116, equação 2; `concelhos.ts`). As NUTS III são as do DL 68/2008, que o Manual usa, e não as atuais e ψ por defeito (tabela 34, só em texto) | As tabelas usadas são iguais às da versão de 2021 |
 | RRAE (DL 129/2002), redação do DL 96/2008 | Índices de som pedidos, artigos 5.º e 6.º | Texto do Diário da República. O DL 95/2019 só muda o n.º 8 do artigo 5.º, para a reabilitação |
 | RT-SCIE (Portaria 1532/2008), redação da Portaria 135/2020 | Reação ao fogo: artigo 7.º, quadros III a V, e artigo 10.º, n.os 11 e 12 | Texto do Diário da República. As alturas (9, 28 e 50 m) são do anexo I |
 | RGEU (DL 38 382/1951), artigo 46.º | Degraus em habitação coletiva: até 193 mm de espelho e desde 250 mm de cobertor; 175 e 280 mm com três a cinco pisos sem elevador. Regra dada à IA | Cópia da Câmara de Viseu. Em vigor à data, segundo o Diário da República; a revogação foi adiada |

@@ -1,6 +1,5 @@
 // Põe as exigências legais em palavras: o que pede cada diploma e o que a app consegue comparar.
 import type { Textos } from '../textos/pt'
-import { CLIMAS } from './clima'
 import type { Exigencia, Exigencias, ExigenciaU } from './exigencias'
 import { ligacaoDe, MANUAL_ZONAS, PORTARIA_138I, RRAE, RT_SCIE } from './fontes'
 import { estadoPassos } from './passos'
@@ -8,12 +7,13 @@ import { decimal, type LinhaRelatorio, type Relatorio } from './relatorio'
 
 export function relatorioExigencias(r: Exigencias, t: Textos): Relatorio {
   const x = t.relatorios.exigencias, us = r.lista.filter((e): e is ExigenciaU => e.tipo === 'U' && e.caso !== 'plana'), [principal, outro] = us, avisos: string[] = [], u = r.U === null ? null : decimal(r.U, 2)
-  const nomeLocal = CLIMAS.find((c) => c.id === r.local)?.nome ?? t.relatorios.condensacao.outroLocal
+  const l = r.lugar, sitio = l && `${l.concelho}, NUTS III ${l.nuts}${l.altitude === null ? '' : `, ${decimal(l.altitude, 0)} m`}`
   const estado = !principal ? null : principal.estado === 'naoCumpre' && outro?.estado === 'cumpre' ? 'depende' : principal.estado
   if (r.terreno) avisos.push(x.terreno)
-  else if (!r.zona) avisos.push(x.semZona)
+  else if (!r.zona) avisos.push(l ? x.semAltitude : x.semZona)
   else if (r.U === null) avisos.push(x.semU)
   else if (r.porExcesso) avisos.push(x.porExcesso)
+  if (l?.daCidade && !r.terreno && !r.legal.zona) avisos.push(x.altitudeDaCidade.replace('{c}', l.concelho))
   if (r.comConforto) avisos.push(x.comConforto)
   if (r.entreEspacos && us.length) avisos.push(x.espacos)
   const fonte = (e: Exigencia) => (e.tipo === 'U' ? `${PORTARIA_138I}, ${e.tabela.includes(' ') ? 'tabelas' : 'tabela'} ${e.tabela}` : e.tipo === 'som' ? `${RRAE}, artigo ${r.legal.edificio === 'servicos' ? '6.º' : '5.º'}` : `${RT_SCIE}, artigo ${e.onde}`)
@@ -27,8 +27,8 @@ export function relatorioExigencias(r: Exigencias, t: Textos): Relatorio {
   return {
     titulo: x.titulo, resultado: r.terreno ? x.semComparacao : estado ? x.resultados[estado] : x.semComparacao, avisos,
     nota: principal && u ? `${u} ${x.paraMaximo} ${decimal((estado === 'depende' ? outro : principal).max, 2)} W/(m²·°C)` : '',
-    complemento: `${x.edificios[r.legal.edificio]}, ${x.alturas[r.legal.altura].toLowerCase()}. ${r.zona ? `${x.zona} I${r.zona}${aMao || !i ? `, ${x.aMao}` : `, ${nomeLocal}`}` : x.zonaPorEscolher}.`,
-    formula: i ? [`${x.grausDias} ${nomeLocal}, ${i.z} m: ${i.ref[1]} ${sinal} ${i.ref[2]} × ${decimal(Math.abs(i.z - i.ref[0]) / 1000, 3)} km = ${decimal(i.gd, 0)} °C, ${x.zona.toLowerCase()} I${i.zona}`, x.limitesZona] : [x.limitesZona],
+    complemento: `${x.edificios[r.legal.edificio]}, ${x.alturas[r.legal.altura].toLowerCase()}. ${r.zona ? `${x.zona} I${r.zona}${aMao || !i ? `, ${x.aMao}` : `: ${sitio}`}` : x.zonaPorEscolher}.`,
+    formula: i ? [`${x.grausDias} ${sitio}: ${i.ref[1]} ${sinal} ${i.ref[2]} × ${decimal(Math.abs(i.z - i.ref[0]) / 1000, 3)} km = ${decimal(i.gd, 0)} °C, ${x.zona.toLowerCase()} I${i.zona}`, x.limitesZona] : [x.limitesZona],
     fonteFormula: { texto: MANUAL_ZONAS, ligacao: ligacaoDe(MANUAL_ZONAS)! },
     dados: x.dados, colunaNome: x.coluna, colunas: [[x.pede, ''], [x.detalhe, ''], [x.resultado, '']], linhas: r.lista.map(linha),
     total: x.comparadas, totais: ['', '', `${comparadas} ${t.relatorios.carbono.de} ${r.lista.length}`], exclusoes: x.exclusoes,

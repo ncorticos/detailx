@@ -6,6 +6,7 @@ import type { Arte } from './materiais'
 import { modelos, type Medidas, type Trocas } from './modelos'
 import { projetoDe } from './projeto'
 import { CLIMAS } from './clima'
+import { ALTITUDE_MAX, CONCELHOS } from './concelhos'
 import { VOLUME } from './passos'
 import { ALTURAS, CIMAS, EDIFICIOS, PAREDES_QUARTO, USOS, VENTILACOES, ZONAS } from './tipos'
 import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, Legal, LinhaCalculo, Objeto, Passos, Projeto, Psi, Vapor, Versao } from './tipos'
@@ -98,8 +99,9 @@ function lerVapor(v: unknown, onde: string): Vapor {
   return { local, uso, outro: { ...(o.temperatura === undefined ? {} : { temperatura: numero(o.temperatura, `${em}.temperatura`) }), ...(humidade === undefined ? {} : { humidade }), ...(o.fonte === undefined ? {} : { fonte: texto(o.fonte, `${em}.fonte`) }) } }
 }
 function lerLegal(v: unknown, em: string): Legal {
-  const l = objeto(v, em)
-  return { edificio: um(l.edificio, EDIFICIOS, `${em}.edificio`), altura: um(l.altura, ALTURAS, `${em}.altura`), ...(l.zona === undefined ? {} : { zona: um(l.zona, ZONAS, `${em}.zona`) }) }
+  const l = objeto(v, em), altitude = l.altitude === undefined ? undefined : numero(l.altitude, `${em}.altitude`)
+  if (altitude !== undefined && (altitude < 0 || altitude > ALTITUDE_MAX)) falhar(`${em}.altitude`)
+  return { edificio: um(l.edificio, EDIFICIOS, `${em}.edificio`), altura: um(l.altura, ALTURAS, `${em}.altura`), ...(l.zona === undefined ? {} : { zona: um(l.zona, ZONAS, `${em}.zona`) }), ...(l.concelho === undefined ? {} : { concelho: um(l.concelho, CONCELHOS, `${em}.concelho`) }), ...(altitude === undefined ? {} : { altitude }) }
 }
 function lerPassos(v: unknown, em: string): Passos {
   const p = objeto(v, em), positivo = (n: unknown, onde: string, max: number) => { const r = medida(n, onde); if (r > max) falhar(onde); return r }

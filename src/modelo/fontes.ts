@@ -9,7 +9,7 @@ export const GUIA = (pagina: number) => `Guia SCE, Parâmetros de Cálculo, p. $
 export const ITE50 = (quadro: string, pagina: string) => `ITE 50 do LNEC (versão atualizada de 2006), quadro ${quadro}, p. ${pagina}`
 export const MANUAL = 'Manual SCE, p. 48 a 50 (EN ISO 6946)'
 export const MANUAL_VENTILADA = 'Manual SCE, p. 48, 51 e 52 (EN ISO 6946)'
-export const MANUAL_ZONAS = 'Manual SCE, p. 32 a 34, tabelas 7 e 9'
+export const MANUAL_ZONAS = 'Manual SCE, p. 32 a 34, tabelas 7 e 9, e anexo II, tabela 116'
 export const PORTARIA_138I = 'Portaria 138-I/2021, anexo I, 1.2'
 export const RRAE = 'RRAE (DL 129/2002, redação do DL 96/2008)'
 export const RT_SCIE = 'RT-SCIE (Portaria 1532/2008, redação da Portaria 135/2020)'
