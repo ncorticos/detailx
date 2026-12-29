@@ -114,6 +114,12 @@ Recebidos do Nuno em 29/12/2026. Nenhum é norma nem traz os quadros da EN ISO 1
 | B. Fengler e outros, artigo da Giner (ID163) | Num edifício real no Brasil, a EN 12354:2000 e a ISO 12354:2017 deram a mesma percussão, com 1 dB de diferença no máximo. Medido: 79 dB; calculado: 80 dB pelas duas |
 | J. Pietilä, tese de mestrado, Universidade Aalto, 2022 | Compara cálculo e medição da percussão com o método detalhado. Não traz valores para a app |
 | F. Couto, resumo alargado | Som abaixo de 200 Hz. Fora do que a app calcula |
+| J. Pérez-Bella e outros, Energy and Buildings, 2015 (versão publicada do artigo de Saragoça) | Coeficientes da EN ISO 10456 para corrigir λ. Temperatura: 0,0026 a 0,0069 por K nos isolantes, 0,001 a 0,003 em alvenaria e betão. Humidade em volume: 1,8 a 5,0 nos isolantes, 4 a 10 em alvenaria e betão (p. 156 e 157). São intervalos, não o quadro por material |
+| A. Nassiri, trabalho final, Arcada, 2019 | Fórmula da correção da humidade e o coeficiente da lã mineral: 4 (p. 17 e 18) |
+| T. Schoch e O. Kreft, Xella, 2011 | Betão celular: coeficiente 4 kg/kg, da DIN EN 1745. Com muita humidade a fórmula da norma exagera (p. 45 e 46) |
+| A. Castro, dissertação da FEUP, 2017 | Escolha de isolantes e regras contra condensações. Sem quadros da EN ISO 10456 |
+| M. El Assaad e outros, artigos de 2023 e 2024 | Medição de λ em isolantes húmidos. Sem quadros da norma |
+| E. Latif, [Materials 17(2) 486, 2024](https://www.mdpi.com/1996-1944/17/2/486) | Isolantes de cânhamo: valores medidos pela autora, não os da norma |
 
 Se a app passar a estimar o som entre compartimentos, usar o método detalhado e mostrar a margem de 2 dB.
 
@@ -144,6 +150,11 @@ Procura feita em 29/12/2026. Servem para programar o cálculo; num projeto, a no
 | EN ISO 10456, μ a seco e húmido | [RIBuild, 2020](https://zenodo.org/records/3834308), licença CC BY 4.0: λ e μ de sistemas de isolamento e de materiais de edifícios antigos, por produto | Em parte: são valores de produtos, não os da norma |
 | EN 12354-2, piso flutuante (ΔLw) | [Catálogo do CTE](https://www.codigotecnico.org/pdf/Programas/CEC/CAT-EC-v06.3_marzo_10.pdf), 4.5.1 (p. 115 a 117 do PDF): ΔLw com 50 mm de argamassa sobre lã mineral, polietileno e EPS elastificado. O [DB-HR](https://www.codigotecnico.org/pdf/Documentos/HR/DBHR.pdf), A.26, dá também Ln,w = 164 − 35·log(m) e pede que a laje pese pelo menos o dobro do piso flutuante | Sim |
 | EN 13969 | Nenhuma tese ou artigo aberto com os requisitos; só fichas de produto | Não. Usos: tipo A contra a humidade do solo, tipo T contra a água no terreno |
+| EN ISO 10077-1:2017, o que mudou | [Amostra oficial](https://cdn.standards.iteh.ai/samples/67090/185929fb4c224b98be141992677c3e89/ISO-10077-1-2017.pdf): o prefácio chama-lhe revisão menor da de 2006. A fórmula de Uw passou a contar as travessas do vidro; alguns valores foram arredondados a dois algarismos | Sim: a edição de 2006 chega para estimar |
+| EN ISO 10077-2:2017, caixas de ar | [Amostra oficial](https://cdn.standards.iteh.ai/samples/64995/9230537d19e742a981d750afde502240/ISO-10077-2-2017.pdf), 5.2: o método da condutibilidade equivalente é igual ao da edição de 2012; o da radiosidade é novo. Validação: L2D a menos de 3% dos casos de teste. Há uma [emenda de 2024](https://www.buildwise.be/en/standards-and-regulations/standards-regulations/en-iso-10077-2-a1-en/) que corrige figuras e valores de referência | Sim para o método. Confirmar os casos de teste na emenda |
+| EN ISO 12354-2:2017 | [Amostra oficial](https://cdn.standards.iteh.ai/samples/70243/e695085879664879a6bc43f695fb6c0a/ISO-12354-2-2017.pdf): mantém um modelo simplificado (4.3), mas a amostra acaba antes das fórmulas | Em parte: não se confirma que o quadro de K continue. A fórmula da app é a da edição de 2000 |
+| EN 13969:2004 | [Amostra oficial](https://cdn.standards.iteh.ai/samples/12766/1eae10a6fdc54dffa5dc432df429c5f3/SIST-EN-13969-2005.pdf): tipo A contra água sem pressão, tipo T contra água sob pressão. [DA 139 do LNEC](https://www.imperalum.com/cms/wp-content/uploads/2020/01/CER-pt-LNEC-DA-139.pdf): sobreposição mínima de 0,10 m, primário, camada de proteção e drenagem. Era válido até 30/04/2026: ver no LNEC se foi renovado | Sim para desenhar. As pressões de ensaio (2 e 60 kPa) não estão confirmadas |
+| NP 4491:2009, referência | «Guardas para edifícios. Características dimensionais e métodos de ensaio», IPQ. A [Ordem dos Arquitetos](http://www.oasrn.org/comunicacao.php?pag=arq_detmensageiro&id1=387&id2=5376) anunciou a publicação | Sim para a bibliografia. As medidas da app citam o projeto da norma, que foi o texto lido |
 
 Comparação dos μ da app com os da EN 12524 nessa tese: iguais na lã mineral (1), na cortiça (5) e no PIR (60); dentro do intervalo que a app já indica no EPS (60), no XPS (150), na fibra de madeira (5) e na madeira (20 a 50). Nada a corrigir.
 
@@ -151,14 +162,14 @@ Aviso para a percussão: ensaios em edifícios portugueses deram cerca de 5 dB p
 
 ### Pagas: o que ainda falta
 
-Nenhuma impede o que a app faz hoje.
+Nenhuma impede o que a app faz ou vai fazer a seguir. Só valem a pena para citar num projeto ou confirmar um valor.
 
-| Prioridade | Documento | Para quê |
-|---|---|---|
-| 1 | EN ISO 10456:2007, completa | Comparar os λ e os μ que as teses não trazem |
-| 2 | EN ISO 12354-2:2017 (deixou de ser urgente) | Ver se o método simplificado mudou desde 2000. O artigo da Giner só viu 1 dB de diferença |
-| 3 | EN ISO 10077-1:2017 e EN ISO 10077-2:2017 | Confirmar os quadros e as caixas de ar na edição em vigor |
-| 3 | EN 13969 | Membranas betuminosas enterradas |
-| 3 | NP 4491:2009, versão final | Só para a citar diretamente |
+| Documento | O que ficava por confirmar |
+|---|---|
+| EN ISO 10456:2007, completa | Os quadros de λ e μ por material. A app já usa valores com fonte: LNEC, Guia SCE e catálogo do CTE |
+| EN ISO 12354-2:2017 | Se o quadro de K do método simplificado se mantém |
+| EN ISO 10077-1 e 10077-2:2017 | Os quadros revistos e os casos de teste com a emenda de 2024, só se a app passar a calcular caixilhos |
+| EN 13969 | As pressões do ensaio de estanquidade |
+| NP 4491:2009, versão final | Se as medidas são iguais às do projeto da norma |
 
 Não fazem falta: EN ISO 13370 e EN ISO 14683 (o Manual SCE cobre o que a app usa) e os Eurocódigos 2, 3 e 5 (a app não verifica estruturas). As edições indicadas vêm de memória, salvo as de documentos recebidos: confirmar no IPQ.
