@@ -129,12 +129,16 @@ Procura feita em 29/12/2026. Servem para programar o cálculo; num projeto, a no
 
 | Norma | O que se encontrou | Fecha a falta? |
 |---|---|---|
-| EN ISO 10077-2 | [Relatório LNEC 238/2019](https://repositorio.lnec.pt/bitstream/123456789/1011734/2/Rel%20238_2019%20dspace.pdf): fórmulas de Uf e Ψ, condições de fronteira, λ dos materiais e intervalos aceites nos dez casos de teste da edição de 2017. Avisa que os desenhos dos casos 6 e 10 dessa edição não batem certo com os resultados | Quase: falta a fórmula das caixas de ar, que está no rascunho de 2000 já recebido |
+| EN ISO 10077-2 | [Relatório LNEC 238/2019](https://repositorio.lnec.pt/bitstream/123456789/1011734/2/Rel%20238_2019%20dspace.pdf): fórmulas de Uf e Ψ, condições de fronteira, λ dos materiais e intervalos aceites nos dez casos de teste da edição de 2017. Avisa que os desenhos dos casos 6 e 10 dessa edição não batem certo com os resultados | Sim para o método, com a linha seguinte |
+| EN ISO 10077-2, caixas de ar | [Artigo sobre o SPHinXsys, 2025](https://arxiv.org/pdf/2501.08795), p. 9 a 12: condutibilidade equivalente das caixas fechadas (com 1,57 e 2,11 W/(m²·K)), retângulo equivalente, e o dobro para as pouco ventiladas (abertura de 2 a 10 mm). Segue a edição de 2012 e bate certo com os casos D2, D4 e D7. [Artigo de 2015](https://iopscience.iop.org/article/10.1088/1742-6596/655/1/012025/pdf): a fórmula da radiação, com aviso de erro maior em superfícies pouco emissivas | Sim; a constante 0,025 vem do rascunho de 2000 |
 | EN ISO 10077-1 | [Relatório de estágio de A. Amaral, IPP, 2017](https://recipp.ipp.pt/bitstreams/ecb6783f-4e0f-4908-b13d-23b906f9ca2b/download): fórmula de Uw. A [edição de 2006 adotada pela Etiópia](https://archive.org/details/et.iso.10077.1.2006), publicada como ato oficial, traz os anexos com Ug, Uf e Ψg | Sim para o método; os quadros são da edição de 2006 |
-| EN ISO 12354-2 | Fórmula simplificada em G. Lopes (IST, 2009): L = 164 − 35·log(m′) + K − ΔLw. Vale para lajes de betão de 100 a 600 kg/m² ([FEUP](https://repositorio-aberto.up.pt/bitstream/10216/127988/2/410010.pdf), p. 43 do PDF) | Em parte: é a edição de 2000 e falta o quadro de K (de 0 a 6 dB) |
+| EN ISO 12354-2 | Fórmula simplificada em G. Lopes (IST, 2009): L = 164 − 35·log(m′) + K − ΔLw. Vale para lajes de betão de 100 a 600 kg/m² ([FEUP](https://repositorio-aberto.up.pt/bitstream/10216/127988/2/410010.pdf), p. 43 do PDF) | Sim, com a linha seguinte; é a edição de 2000 |
+| EN 12354-2, quadro de K | [Dissertação da FEUP, 2016](https://repositorio-aberto.up.pt/bitstream/10216/85449/2/144117.pdf), quadro 5.19, p. 87 (p. 111 do PDF): K de 0 a 6 dB, para pavimentos de 100 a 900 kg/m² e paredes de 100 a 500 kg/m². A dissertação chama-lhe «excerto» | Sim |
 | NP 4491 | Dissertações da FEUP de 2021 e 2024 | Sim, para as medidas que a app usa |
-| EN ISO 10456 | Nenhuma tese encontrada reproduz os quadros | Não. A app já tem λ do ITE 50 e do CTE, e μ de fonte citada: serve só para comparar |
-| EN 13969 | Só fichas de produto | Não. Usos: tipo A contra a humidade do solo, tipo T contra a água no terreno |
+| EN ISO 10456 | [Tese de C. Mesquita, UPM, 2012](https://oa.upm.es/14898/1/CARLOS_ALEXANDRE_COUTINHO_MESQUITA.pdf), quadros 2-25, 2-27 e 2-29 (p. 97 a 103): Sd de películas e μ de isolantes, pedra e madeira da EN 12524:2000, a norma anterior. [Artigo de Saragoça, 2014](https://zaguan.unizar.es/record/150616/files/texto_completo.pdf): o método de correção de λ pela temperatura e pela humidade | Em parte: faltam λ, betões, tijolos, membranas e a coluna a seco. A app já tem λ do ITE 50 e do CTE, e μ de fonte citada |
+| EN 13969 | Nenhuma tese ou artigo aberto com os requisitos; só fichas de produto | Não. Usos: tipo A contra a humidade do solo, tipo T contra a água no terreno |
+
+Comparação dos μ da app com os da EN 12524 nessa tese: iguais na lã mineral (1), na cortiça (5) e no PIR (60); dentro do intervalo que a app já indica no EPS (60), no XPS (150), na fibra de madeira (5) e na madeira (20 a 50). Nada a corrigir.
 
 Aviso para a percussão: ensaios em edifícios portugueses deram cerca de 5 dB pior do que a fórmula simplificada. D. Mateus e P. Santos ([Universidade de Coimbra, 2008](https://www.sea-acustica.es/archivo/publicaciones/Coimbra08_id114.pdf)) aconselham trocar 164 por 169. Se a app passar a fazer esta conta, usar 169 e dizer porquê.
 
@@ -144,8 +148,8 @@ Nenhuma impede o que a app faz hoje.
 
 | Prioridade | Documento | Para quê |
 |---|---|---|
-| 1 | EN ISO 12354-2:2017 | Quadro de K e edição em vigor, para o som de percussão |
-| 2 | EN ISO 10456:2007, completa | Comparar os λ e μ da app |
+| 1 | EN ISO 10456:2007, completa | Comparar os λ e os μ que as teses não trazem |
+| 2 | EN ISO 12354-2:2017 | Ver se o método simplificado mudou desde 2000 |
 | 3 | EN ISO 10077-1:2017 e EN ISO 10077-2:2017 | Confirmar os quadros e as caixas de ar na edição em vigor |
 | 3 | EN 13969 | Membranas betuminosas enterradas |
 | 3 | NP 4491:2009, versão final | Só para a citar diretamente |
