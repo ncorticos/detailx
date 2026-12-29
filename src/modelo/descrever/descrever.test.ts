@@ -99,6 +99,12 @@ describe('regras', () => {
     expect(lerDescricao('escada interior')).toEqual({ qual: ['escadaArranque', 'escadaChegada'] }); expect(propor(ler('arranque da escada com espelho de 20 cm'), t).faltas).toMatchObject([{ motivo: 'limites', min: 160, max: 180 }]); expect(propor(ler('arranque da escada em madeira'), t).faltas).toMatchObject([{ motivo: 'material' }])
     for (const f of ['parede para a caixa de escada', 'corrimão da escada', 'rampa e escada', 'fachada com capoto junto à escada', 'chuveiro sem degrau']) expect(JSON.stringify(lerDescricao(f)), f).not.toContain('escadaArranque')
   })
+  it('lê a claraboia, com o murete e o isolamento dele', () => {
+    for (const [f, medidas] of [['claraboia na cobertura plana', {}], ['claraboia em cobertura invertida com murete de 25 cm e 12 cm de XPS na cobertura', { murete: 250, isolamentoCobertura: 120 }], ['clarabóia com isolamento do murete de 8 cm', { isolamentoMurete: 80 }], ['claraboia com murete de 30 cm de altura', { murete: 300 }]] as const) {
+      const i = ler(f); expect(i.modelo.valor, f).toBe('claraboia'); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, i.perguntas, propor(i, t).faltas], f).toEqual([[], [], [], []])
+    }
+    expect(propor(ler('claraboia com murete de 10 cm'), t).faltas).toMatchObject([{ motivo: 'limites', min: 200, max: 300 }])
+  })
   it('lê a guarda de varanda e pergunta onde se fixa', () => {
     for (const [f, m, medidas] of [['guarda de varanda em vidro à face da laje, laje de 20 cm', 'guardaFrente', { laje: 200 }], ['guarda da varanda fixada por cima da laje', 'guardaTopo', {}], ['guarda-corpos sobre a laje com betonilha de 5 cm', 'guardaTopo', { betonilha: 50 }]] as const) {
       const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, propor(i, t).faltas], f).toEqual([[], [], []])

@@ -74,6 +74,18 @@ describe('regras de construção', () => {
     expect(r.faltam).toEqual([]); expect(r.total).toBeCloseTo(3.294, 2); expect(r.U).toBeCloseTo(0.304, 3)
     for (const local of ['lisboa', 'guarda', 'braganca'] as const) { const g = calcularCondensacao(r, { vapor: { local, uso: 55 } }); expect(g.estado).toBe('feito'); expect(g.risco, local).toEqual([]); expect(g.riscoNoMaximo, local).toBe(false) }
   })
+  it('claraboia: membrana contínua até 200 mm acima da brita, isolamento sem falhas até ao aro e as duas contas completas', () => {
+    for (const isolamentoCobertura of [80, 160]) for (const murete of [200, 300]) for (const isolamentoMurete of [40, 80]) {
+      const d = criar('claraboia', { isolamentoCobertura, murete, isolamentoMurete }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, brita = 117 + isolamentoCobertura, topo = brita + murete
+      for (let x = -745; x < -150; x += 10) expect(em(x, 62), `${x}`).toBe('membrana-betuminosa')
+      for (let y = 65; y < topo; y += 5) expect(em(-152, y), `${y}`).toBe('membrana-betuminosa')
+      for (let x = -149; x < 0; x += 10) expect(em(x, topo - 2), `${x}`).toBe('membrana-betuminosa')
+      for (let y = 66; y < topo + 40; y += 5) expect(em(-156, y), `${y}`).toBe('xps')
+      for (let x = -149; x < 0; x += 10) expect(em(x, topo + 20), `${x}`).toBe('xps')
+      expect(d.linhas).toHaveLength(2); for (const l of d.linhas!) { const r = calcularTermica(d, l)!; expect(r.faltam).toEqual([]); expect(r.camadas.map((c) => c.material?.id)).toContain('xps') }
+      expect(calcularTermica(d, d.linhas![1])!.camadas.map((c) => c.material?.id)).toEqual(['reboco-armado', 'xps', 'membrana-betuminosa', 'betao-armado', 'reboco'])
+    }
+  })
   it('escada: degraus iguais ao DL 163/2006, garganta certa na perpendicular e betonilha sempre separada do betão', () => {
     for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const garganta of [150, 200]) {
       for (const [id, x0, base] of [['escadaArranque', 0, 90], ['escadaChegada', -2 * cobertor, 90 - 3 * espelho]] as const) {

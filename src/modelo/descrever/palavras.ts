@@ -20,6 +20,7 @@ export const NAO_ESCADA = /(paredes?|fachadas?|portas?|janelas?|caixas?|guardas?
 export const ESCADAS: [NomeModelo, RegExp][] = [
   ['escadaArranque', /arranque|primeiros? degraus?|inicio|base|em baixo|(pe|parte de baixo) da escada/g], ['escadaChegada', /chegada|ultimos? degraus?|topo|cimo|em cima|parte de cima|patamar( superior)?/g],
 ]
+export const CLARABOIA = /claraboias?|lanternins?/g
 /** Remates da fachada ventilada, quando a frase fala dela. */
 export const REMATES: [NomeModelo[], RegExp][] = [
   [['ventiladaTopo'], /platibandas?|topo(?! da laje)|coroamento|capeamento|rufo|coberturas?/g], [['ventiladaArranque'], /arranque|embasamento|fundac(ao|oes)|sapatas?|terreno|(pavimento|chao|piso) terreo/g],
@@ -38,12 +39,13 @@ export const MODELOS: [NomeModelo, RegExp][] = [
 /** O que ainda não há modelo para desenhar. */
 export const FORA = /corrima(o|os)|rampas?|floreiras?|poco de luz|estores?|palas?|guardas? (de|da)|juntas? de dilatacao|port(ao|oes)|pergulas?|isolamentos?( termicos?)? (pelo |por |no |do lado )?(interior|dentro)|divisorias?|paredes? (interior(es)?|divisorias?|duplas?|entre|que separa)|caixas? de ar|coberturas? inclinadas?|varandas?|escadas?|(?<!sem )degraus?|telhados?|claraboias?|chamines?|lareiras?|piscinas?|muros?|caves?|portas?|soleiras?|elevador(es)?|paredes? cortina|fachadas? cortina|caleiras?|algeroz(es)?|vigas?|pilar(es)?|tetos? falsos?/
 
-export type Palavra = 'isolamentoParede' | 'isolamentoCobertura' | 'isolamentoPavimento' | 'isolamento' | 'alvenaria' | 'parede' | 'laje' | 'sapata' | 'platibanda' | 'largura' | 'altura' | 'balanco' | 'pavimento' | 'cobertura' | 'corteTermico' | 'caixaAr' | 'terra' | 'espelho' | 'cobertor' | 'garganta' | 'degrau'
+export type Palavra = 'isolamentoParede' | 'isolamentoCobertura' | 'isolamentoPavimento' | 'isolamento' | 'alvenaria' | 'parede' | 'laje' | 'sapata' | 'platibanda' | 'largura' | 'altura' | 'balanco' | 'pavimento' | 'cobertura' | 'corteTermico' | 'caixaAr' | 'terra' | 'espelho' | 'cobertor' | 'garganta' | 'degrau' | 'murete' | 'isolamentoMurete'
 const ISOL = 'isolamentos?( termicos?)?( exterior| pelo exterior)?'
 export const PALAVRAS: [Palavra, RegExp][] = [
   ['isolamentoParede', new RegExp(`(${ISOL}|isolantes?) (d[ae] |na |das |nas |por fora da )?(paredes?|fachadas?|platibanda)|(paredes?|fachadas?) (exterior )?((com|tem|leva|de) )?(o |um )?(isolad[oa]s?|${ISOL})|capoto|etics`, 'g')],
   ['isolamentoCobertura', new RegExp(`(${ISOL}|isolantes?) (d[ae] |na )?cobertura|coberturas? isoladas?|(${ISOL}|isolantes?) (sobre|por cima|em cima) (d?[ao] )?(laje( de cobertura)?|tela|impermeabilizacao)`, 'g')],
   ['isolamentoPavimento', new RegExp(`(${ISOL}|isolantes?) (d[oe] |no )?(pavimento|chao|massame)( terreo)?|(pavimento|chao)( terreo)? isolado|(${ISOL}|isolantes?) (sob|por baixo|debaixo) (d?[ao] )?(chao|pavimento|massame|laje|betonilha)( terre[oa])?`, 'g')],
+  ['isolamentoMurete', new RegExp(`(${ISOL}|isolantes?) (d[eo] |no )?muretes?`, 'g')], ['murete', /(altura d[eo] )?muretes?/g],
   ['isolamento', new RegExp(`${ISOL}|isolantes?|isolad[oa]s?`, 'g')],
   ['alvenaria', /((parede|pano) de )?alvenarias?/g], ['parede', /paredes?|fachadas?/g], ['laje', /lajes?( de piso| macica| intermedia)?/g], ['sapata', /sapatas?/g], ['platibanda', /platibandas?|(altura ((da )?platibanda )?)?acima (da )?brita|altura (da )?platibanda/g],
   ['largura', /largura( da sapata)?|largo/g], ['altura', /altura( da sapata)?|alto/g], ['balanco', /balanco( (d[ae] )?(pedra|peitoril|capeamento))?|saliencia( da pedra)?|(pedra|peitoril|capeamento) (salientes?|a sair|sai)/g], ['pavimento', /pavimento( terreo)?|chao( terreo)?|piso/g], ['cobertura', /cobertura/g], ['corteTermico', /cortes? termicos?/g], ['espelho', /espelhos?( d[eo]s? degraus?)?|altura d[eo]s? (degraus?|espelhos?)/g], ['cobertor', /cobertor(es)?( d[eo]s? degraus?)?|(largura|profundidade) d[eo]s? (degraus?|cobertor(es)?)/g], ['garganta', /garganta( da escada)?|laje da escada|laje do lanco/g], ['degrau', /degraus?/g], ['terra', /(camada de )?(terra( vegetal)?|substrato)/g], ['caixaAr', /(caixas?|laminas?|camaras?) de ar( (muito )?ventiladas?)?/g],
