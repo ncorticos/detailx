@@ -26,6 +26,7 @@ Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app
 - `modelos/corrimao.ts`: corrimão de escada, no suporte à parede e ao longo de um lanço. A altura, os prolongamentos, o diâmetro e as folgas são do DL 163/2006, secções 2.4.9 e 4.11.
 - `modelos/escadaMadeira.ts`: escada interior de madeira, com degraus entre duas pernas, no arranque e na chegada. Os limites dos degraus são os do DL 163/2006; as secções da madeira são de partida.
 - `modelos/escadaMetalica.ts`: escada interior de aço, com chapa dobrada entre duas pernas e cobertores de madeira, no arranque e na chegada. Os limites dos degraus são os do DL 163/2006; as secções do aço são de partida.
+- `modelos/guardaEscadaPernas.ts`: a mesma guarda nas escadas de madeira e de aço, em alçado e em corte pela fixação à perna.
 - `modelos/guardaEscada.ts`: guarda metálica do lado aberto da escada, em alçado e em corte pela fixação. As alturas, 1000 e 1100 mm, vêm de um resumo da NP 4491:2009; falta confirmá-las na norma.
 - `modelos/escada.ts`: escada interior de betão forrada a pedra, no arranque e na chegada. Os limites do espelho, do cobertor e do focinho são os do DL 163/2006, secção 2.4.3.
 - `modelos/guarda.ts`: guarda de varanda à face da laje ou por cima dela. A altura é a da NP 4491:2009.

@@ -9,9 +9,10 @@ type T = Textos['modelos']
 type P = [x: number, y: number]
 export interface MedidasMetalica { espelho: number; cobertor: number; chapa: number; prancha: number; perna: number; laje: number; betonilha: number }
 /** Quanto a perna passa acima dos focinhos, banda entre a madeira e o aço, reboco do teto e parede do tubo. */
-const ACIMA = 30, BANDA = 5, REBOCO = 15, JUNTA = 8, TUBO = 6
+export const ACIMA = 30, BANDA = 5
+const REBOCO = 15, JUNTA = 8, TUBO = 6
 
-function lanco({ espelho: E, cobertor: C, prancha: T, perna: D, chapa: s }: MedidasMetalica, x0: number, base: number) {
+export function lanco({ espelho: E, cobertor: C, prancha: T, perna: D, chapa: s }: MedidasMetalica, x0: number, base: number) {
   const i = inclinacao(E, C, D, ACIMA, x0, base), { topo, face } = i, chapa = (j: number) => topo(j) - T - BANDA
   const cobertor = (j: number, ate = face(j + 1)): Objeto[] => [area('madeira', [[face(j), topo(j) - T], ...focinho(face(j), topo(j)), [ate, topo(j)], [ate, topo(j) - T]]), ret('banda-resiliente', face(j), chapa(j), ate, chapa(j) + BANDA), ret('faixa-antiderrapante', face(j) + 10, topo(j) - 3, face(j) + 50, topo(j))]
   /** Chapa dobrada, do espelho `a` (que começa em `pe`) ao cobertor `b` (que acaba em `ate`). */

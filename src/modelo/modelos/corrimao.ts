@@ -34,26 +34,33 @@ export function modeloCorrimaoParede(v: { diametro: number; afastamento: number;
 }
 
 export interface MedidasLanco { espelho: number; cobertor: number; alturaCorrimao: number; diametro: number; betonilha: number }
-/** Lanço de cinco espelhos em corte, entre `X` e `R`, e o corrimão em alçado. x = 0 na face do primeiro espelho, y = 0 no pavimento de baixo. */
-export function lancoComCorrimao({ espelho: E, cobertor: C, alturaCorrimao: H, diametro: d, betonilha: b }: MedidasLanco, X: number, depois: number) {
-  const N = 5, LAJE = 200, GARGANTA = 150, FRENTE = 25, PISO = 35, MAIS = 300
-  const h = Math.hypot(1, E / C), U = (N - 1) * C, Z = N * E, F = U + MAIS, R = U + depois, baixo = -b - 20, alto = Z - b - 20
-  /** Onde a face de baixo da escada passa em `y`. */
-  const sob = (y: number) => meio(FRENTE + ((y + PISO + GARGANTA * h) * C) / E)
-  const dentes = Array.from({ length: N - 1 }, (_, j): P[] => [[FRENTE + j * C, (j + 1) * E - PISO], [FRENTE + (j + 1) * C, (j + 1) * E - PISO]]).flat()
+const N = 5
+/** Corrimão em alçado, num lanço de cinco espelhos. x = 0 na face do primeiro espelho, y = 0 no pavimento de baixo. */
+export function corrimaoDoLanco({ espelho: E, cobertor: C, alturaCorrimao: H, diametro: d }: MedidasLanco) {
+  const MAIS = 300, h = Math.hypot(1, E / C), U = (N - 1) * C, Z = N * E, F = U + MAIS
   /** Bordo de cima do corrimão, medido na vertical a partir da linha dos focinhos, e o bordo de baixo. */
   const cima = (x: number) => meio(Math.min(E + (x * E) / C, Z) + H), dobra = meio(U - ((d * h - d) * C) / E), fundo = (x: number) => (x >= dobra ? Z + H - d : meio(E + (x * E) / C + H - d * h))
   const suporte = (x: number) => { const y = fundo(x) - DESCIDA; return [ret('aco-inox', x - 6, y, x + 6, fundo(x)), ret('aco-inox', x - 30, y - 36, x + 30, y + 24)] }
+  // Segue a inclinação até um cobertor para lá do primeiro degrau; em cima, fica paralelo ao piso
+  const corrimao = area('madeira', [[-C, fundo(-C)], [dobra, Z + H - d], [F, Z + H - d], [F, Z + H], [U, Z + H], [-C, cima(-C)]])
+  return { U, Z, F, cima, fundo, suporte, corrimao }
+}
+
+/** O mesmo lanço em betão, em corte, entre `X` e `R`. */
+export function lancoComCorrimao(v: MedidasLanco, X: number, depois: number) {
+  const { espelho: E, cobertor: C, betonilha: b } = v, LAJE = 200, GARGANTA = 150, FRENTE = 25, PISO = 35, c = corrimaoDoLanco(v), { U, Z } = c
+  const h = Math.hypot(1, E / C), R = U + depois, baixo = -b - 20, alto = Z - b - 20
+  /** Onde a face de baixo da escada passa em `y`. */
+  const sob = (y: number) => meio(FRENTE + ((y + PISO + GARGANTA * h) * C) / E)
+  const dentes = Array.from({ length: N - 1 }, (_, j): P[] => [[FRENTE + j * C, (j + 1) * E - PISO], [FRENTE + (j + 1) * C, (j + 1) * E - PISO]]).flat()
   const escada = [
     area('betao-armado', [[X, baixo - LAJE], [X, baixo], [FRENTE, baixo], ...dentes, [FRENTE + U, alto], [R, alto], [R, alto - LAJE], [sob(alto - LAJE), alto - LAJE], [sob(baixo), baixo], [sob(baixo), baixo - LAJE]]),
     laje('Pavimento', X, FRENTE, 0, [['pedra-natural', 20], ['betonilha', b]]), laje('Patamar', U + FRENTE, R, Z, [['pedra-natural', 20], ['betonilha', b]]),
     ...Array.from({ length: N - 1 }, (_, j) => [ret('pedra-natural', j * C, j * E, j * C + FRENTE, (j + 1) * E - PISO), ret('pedra-natural', j * C, (j + 1) * E - PISO, (j + 1) * C + FRENTE, (j + 1) * E)]).flat(),
     ret('pedra-natural', U, Z - E, U + FRENTE, Z),
   ]
-  // Segue a inclinação até um cobertor para lá do primeiro degrau; em cima, fica paralelo ao piso
-  const corrimao = area('madeira', [[-C, fundo(-C)], [dobra, Z + H - d], [F, Z + H - d], [F, Z + H], [U, Z + H], [-C, cima(-C)]])
   const roturas = [rotura([X, baixo - LAJE], [X, 0]), rotura([sob(baixo), baixo - LAJE], [sob(baixo), baixo])]
-  return { U, Z, F, R, alto: alto - LAJE, cima, fundo, suporte, escada, corrimao, roturas }
+  return { ...c, R, alto: alto - LAJE, escada, roturas }
 }
 
 export function modeloCorrimaoEscada(v: MedidasLanco, t: T) {

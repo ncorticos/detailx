@@ -114,6 +114,13 @@ describe('regras', () => {
     expect(lerDescricao('escada metálica')).toEqual({ qual: ['escadaMetalicaArranque', 'escadaMetalicaChegada'] }); expect(ler('guarda metálica da escada').modelo.valor).toBe('escadaGuarda')
     expect(propor(ler('arranque da escada metálica com degraus de pedra'), t).faltas).toMatchObject([{ motivo: 'material' }]); expect(propor(ler('arranque da escada metálica com chapa de 2 cm'), t).faltas).toMatchObject([{ motivo: 'limites', min: 5, max: 8 }])
   })
+  it('lê a guarda das escadas de madeira e de aço', () => {
+    for (const [f, m, medidas] of [['guarda da escada de madeira', 'escadaMadeiraGuarda', {}], ['guarda metálica da escada de madeira, com pernas de 30 cm', 'escadaMadeiraGuarda', { perna: 300 }], ['fixação da guarda da escada de madeira, com corrimão de madeira', 'escadaMadeiraGuardaCorte', {}],
+      ['guarda da escada metálica com degraus de 17,5 x 28 cm', 'escadaMetalicaGuarda', { espelho: 175, cobertor: 280 }], ['corte pela guarda da escada de aço com chapa de 8 mm', 'escadaMetalicaGuardaCorte', { chapa: 8 }], ['guarda da escada metálica com altura do corrimão de 90 cm', 'escadaMetalicaGuarda', { alturaCorrimao: 900 }], ['guarda da escada em aço', 'escadaGuarda', {}], ['guarda da escada metálica com degraus de madeira', 'escadaMetalicaGuarda', {}]] as const) {
+      const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, i.perguntas, propor(i, t).faltas], f).toEqual([[], [], [], []])
+    }
+    expect(propor(ler('guarda em madeira da escada de madeira'), t).faltas).toMatchObject([{ motivo: 'material' }]); expect(ler('arranque da escada de madeira com guarda').modelo.valor).toBe('escadaMadeiraArranque')
+  })
   it('lê a guarda da escada, em alçado ou em corte', () => {
     for (const [f, m, medidas] of [['guarda da escada', 'escadaGuarda', {}], ['guarda metálica da escada com degraus de 17,5 x 28 cm', 'escadaGuarda', { espelho: 175, cobertor: 280 }], ['guarda-corpos da escada em aço com corrimão de madeira', 'escadaGuarda', {}], ['guarda da escada com altura do corrimão de 90 cm', 'escadaGuarda', { alturaCorrimao: 900 }],
       ['fixação da guarda da escada, com garganta de 18 cm', 'escadaGuardaCorte', { garganta: 180 }], ['corte pela guarda do lanço de escada', 'escadaGuardaCorte', {}]] as const) {

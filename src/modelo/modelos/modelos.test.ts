@@ -90,6 +90,24 @@ describe('regras de construção', () => {
       expect(em(-30, -10)).toBeUndefined(); expect(em(-20, -pedraCobertor + 1)).toBe('pedra-natural'); expect(em(60, -140)).toBe('aco-inox')
     }
   })
+  it('guarda nas escadas de madeira e de aço: alturas, vãos e parafusos por baixo do cobertor', () => {
+    for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const [id, material] of [['escadaMadeira', 'madeira-lamelada'], ['escadaMetalica', 'aco']] as const) {
+      const d = criar(`${id}Guarda`, { espelho, cobertor }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, Z = 5 * espelho
+      for (const x of [cobertor, 3 * cobertor]) { const y = espelho * (x / cobertor + 1) + 1000; expect(em(x, y - 5)).toBe('aco'); expect(em(x, y + 5)).toBeUndefined() }
+      expect(em(6 * cobertor - 5, Z + 1095)).toBe('aco'); expect(em(6 * cobertor - 5, Z + 1105)).toBeUndefined()
+      let vao = 0, maior = 0; for (let x = cobertor / 6; x < 6 * cobertor - 60; x += 2) { const y = Math.min((x / cobertor + 1) * espelho, Z) + 300; if (em(x, y) === 'aco') vao = 0; else maior = Math.max(maior, vao += 2) }
+      expect(maior).toBeLessThanOrEqual(90); expect(maior).toBeGreaterThan(50)
+      // Os varões nascem logo acima da perna, sem vão
+      const x = 4.5 / 3 * cobertor, y = espelho * (x / cobertor + 1) + (id === 'escadaMadeira' ? 40 : 30); expect(em(x, y - 5)).toBe(material); expect(em(x, y + 5)).toBe('aco')
+      for (const alturaCorrimao of [850, 900]) for (const prancha of id === 'escadaMadeira' ? [30, 50] : [30, 40]) {
+        const c = criar(`${id}GuardaCorte`, { alturaCorrimao, prancha, espelho, cobertor, perna: 260 }), ec = (a: number, b: number) => pecaEm(c.objetos, { x: a, y: b })?.materialId, F = (40 * espelho) / cobertor, e = id === 'escadaMadeira' ? 60 : 10
+        expect(ec(-55, F + 998)).toBe('aco'); expect(ec(-55, F + 1002)).toBeUndefined(); expect(ec(35, F + alturaCorrimao - 2)).toBe('madeira'); expect(ec(35, F + alturaCorrimao + 2)).toBeUndefined()
+        for (let a = -34; a < 15; a += 3) expect(ec(a, F + alturaCorrimao - 20)).toBeUndefined()
+        for (const b of [-85, -165]) { expect(ec(e / 2, b)).toBe('aco-inox'); expect(ec(e + 8, b)).toBe('aco-inox') }
+        expect(ec(e + 8, -72)).toBeUndefined(); expect(ec(e / 2, -180)).toBe(material); expect(ec(200, -prancha + 1)).toBe('madeira')
+      }
+    }
+  })
   it('corrimão: altura, prolongamentos e folgas do DL 163/2006 em todas as medidas', () => {
     for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const alturaCorrimao of [850, 900]) for (const diametro of [35, 50]) {
       const d = criar('corrimaoEscada', { espelho, cobertor, alturaCorrimao, diametro }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, topo = 5 * espelho + alturaCorrimao

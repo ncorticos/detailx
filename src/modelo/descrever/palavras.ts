@@ -19,6 +19,9 @@ export const ESCADA = /escadas?( interior(es)?)?|lancos?( d[ae] escadas?)?|degra
 /** A escada toda de madeira. «Degraus de madeira» pode ser só o forro de uma escada de betão. */
 export const ESCADA_MADEIRA = /(escadas?|lancos?)( interior(es)?)?( (toda|feita))? (de|em) madeira/
 export const ESCADA_METALICA = /(escadas?|lancos?)( interior(es)?)?( (toda|feita))? (metalicas?|(de|em) (aco|ferro|metal|chapa( de aco)?))/g
+/** Na guarda só conta «escada de madeira»: em «guarda da escada em madeira», a madeira é a da guarda. */
+export const GUARDA_MADEIRA = /(escadas?|lancos?)( interior(es)?)? de madeira/g
+export const GUARDA_METALICA = /(escadas?|lancos?)( interior(es)?)? (metalicas?|de (aco|ferro|metal|chapa))/g
 export const NAO_ESCADA = /(paredes?|fachadas?|portas?|janelas?|caixas?|guardas?|guarda-?corpos?|corrima(o|os)|corrimoes)\b.*escadas?|escadas? comu(m|ns)|escadas? (rolantes?|exterior(es)?)|rampas?/
 export const ESCADAS: [NomeModelo, RegExp][] = [
   ['escadaArranque', /arranque|primeiros? degraus?|inicio|base|em baixo|(pe|parte de baixo) da escada/g], ['escadaChegada', /chegada|ultimos? degraus?|topo|cimo|em cima|parte de cima|patamar( superior)?/g],
