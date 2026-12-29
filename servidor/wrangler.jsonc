@@ -1,0 +1,9 @@
+{
+  // Publicar: npm run servidor:publicar (pede a conta Cloudflare do dono da app)
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "detalhes-construtivos",
+  "main": "entrada.ts",
+  "compatibility_date": "2026-12-01",
+  // Regista só que houve pedidos e erros. O código nunca escreve o que vem neles
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

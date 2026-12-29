@@ -11,7 +11,8 @@ import { material, materiais } from '../materiais'
 import { lerDesenhoLivre, type DesenhoLivre, type Problema } from './desenhoLivre'
 import { escreverExemplo } from './exemploDesenho'
 
-export function escreverPedido(frase: string, t: Textos): string {
+/** Modelos e situações do catálogo, com os nomes e os limites que a app aceita. */
+export function escreverModelos(t: Textos): string {
   const x = t.modelos
   const lista = modelos.map((m) => [
     `- "${m.id}": ${x.lista[m.id].nome}`,
@@ -20,24 +21,32 @@ export function escreverPedido(frase: string, t: Textos): string {
   ].join('\n')).join('\n')
   const dizer = (k: NomeEixo, v: string) => t.catalogo.opcoes[k]?.[v] ?? material(v, []).nome
   const situacoes = ligacoes.map((l) => [`- "${l.id}": ${t.catalogo.lista[l.id].nome}`, ...[...opcoesDe(l)].map(([k, o]) => { const m = LIMITES(k, {}); return `  "${k}" (${t.catalogo.eixos[k]}): ${m ? `${t.descrever.pedido.de} ${m[0]} ${t.descrever.pedido.a} ${m[1]}` : o.map((v) => `"${v}" = ${dizer(k, v)}`).join(' | ')}` })].join('\n')).join('\n')
+  return `${t.descrever.pedido.modelos}
+${lista}
+
+${t.descrever.pedido.situacoes}
+${situacoes}`
+}
+
+/** Como se desenha de raiz. `inicio` diz por onde se entrega o desenho. */
+export const escreverRegras = (inicio: string, t: Textos) => { const p = t.descrever.livre.pedido; return `${inicio}
+${p.regras.replace('{locais}', CLIMAS.map((c) => c.id).join(', '))}
+
+${p.exemplo}
+${escreverExemplo()}
+
+${p.materiais} ${materiais.map((m) => `"${m.id}" = ${m.nome}`).join('; ')}` }
+
+export function escreverPedido(frase: string, t: Textos): string {
   return `${t.descrever.pedido.inicio}
 
 {"modelo": "parede", "medidas": {"isolamento": 80}, "materiais": {"isolamento": "cortica"}, "duvidas": []}
 
 ${t.descrever.pedido.regras}
 
-${t.descrever.livre.pedido.regras.replace('{locais}', CLIMAS.map((c) => c.id).join(', '))}
+${escreverRegras(t.descrever.livre.pedido.inicio, t)}
 
-${t.descrever.livre.pedido.exemplo}
-${escreverExemplo()}
-
-${t.descrever.livre.pedido.materiais} ${materiais.map((m) => `"${m.id}" = ${m.nome}`).join('; ')}
-
-${t.descrever.pedido.modelos}
-${lista}
-
-${t.descrever.pedido.situacoes}
-${situacoes}
+${escreverModelos(t)}
 
 ${t.descrever.pedido.frase}
 """
@@ -103,7 +112,11 @@ function lerLigacao(id: string, escolha: unknown, frase: string, duvidas: string
 
 export function lerResposta(texto: string, frase: string, t: Textos): LeituraResposta {
   const r = extrair(texto.slice(0, MAX_RESPOSTA).replace(/[“”]/g, '"'))
-  if (!r) return { erro: 'ilegivel' }
+  return r ? lerObjeto(r, frase, t) : { erro: 'ilegivel' }
+}
+
+/** O mesmo, quando a resposta já vem como objeto. */
+export function lerObjeto(r: Record<string, unknown>, frase: string, t: Textos): LeituraResposta {
   const duvidas = Array.isArray(r.duvidas) ? r.duvidas.filter((d): d is string => typeof d === 'string' && !!d.trim()).slice(0, 5).map((d) => d.trim().slice(0, 300)) : []
   if (r.desenho != null) { const l = lerDesenhoLivre(r.desenho, frase, t); return 'desenho' in l ? { ...l, duvidas } : l }
   if (typeof r.ligacao === 'string') return lerLigacao(r.ligacao, r.escolha, frase, duvidas)

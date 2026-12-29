@@ -15,6 +15,7 @@ import { dizerOpcao, Ficha } from './EscolherSituacao'
 import { PorIA, textoErro, type Quem } from './PorIA'
 import { Previsao } from './Previsao'
 import { DesenhoDaIA, DesenhoRecusado } from './DesenhoDaIA'
+import type { DaIA } from '../partilha/ligacaoIA'
 import type { DesenhoLivre, Problema } from '../modelo/descrever/desenhoLivre'
 
 const x = t.descrever, m = t.modelos
@@ -37,11 +38,23 @@ const parte = (l: Linha) => (l.tipo === 'modelo' ? x.pormenor : l.tipo === 'medi
 const valor = (l: Linha) => (l.tipo === 'modelo' ? m.lista[l.valor].nome : l.tipo === 'medida' ? (l.valor ? `${formatarMm(l.valor)} mm` : m.nenhum) : material(l.valor, []).nome)
 export const motivo = (f: Falta) => x.motivos[f.motivo].replace('{min}', f.min === undefined ? '' : formatarMm(f.min)).replace('{max}', f.max === undefined ? '' : formatarMm(f.max))
 
-export function Descrever({ aoUsar }: { aoUsar(): void }) {
+function resultadoDe(resposta: string, frase: string): Resultado {
+  const l = lerResposta(resposta, frase, t)
+  if ('desenho' in l) return { tipo: 'desenho', d: l.desenho, duvidas: l.duvidas }
+  if ('problemas' in l) return { tipo: 'recusado', problemas: l.problemas }
+  if ('situacao' in l) return { tipo: 'situacao', i: l.situacao, duvidas: l.duvidas }
+  if ('interpretacao' in l) return { tipo: 'proposta', i: l.interpretacao, duvidas: l.duvidas }
+  return 'nenhum' in l ? { tipo: 'fora', trecho: null, duvidas: l.duvidas } : { tipo: 'erro', texto: textoErro(l) }
+}
+
+/** `daIA` é o que veio numa ligação aberta a partir da conversa. */
+export function Descrever({ aoUsar, daIA }: { aoUsar(): void; daIA: DaIA | 'estragada' | null }) {
   const id = useId()
-  const [frase, setFrase] = useState('')
-  const [{ modo, ia }, setEscolha] = useState(lembrada), quem: Quem = modo === 'ia' ? ia : 'regras'
-  const [r, setR] = useState<Resultado | null>(null)
+  const [frase, setFrase] = useState(daIA && daIA !== 'estragada' ? daIA.frase : '')
+  const [{ modo, ia }, setEscolha] = useState(() => (daIA ? { ...lembrada(), modo: 'ia' as Modo } : lembrada())), quem: Quem = modo === 'ia' ? ia : 'regras'
+  const [r, setR] = useState<Resultado | null>(() => (!daIA ? null : daIA === 'estragada' ? { tipo: 'erro', texto: x.ligacaoEstragada } : resultadoDe(daIA.resposta, daIA.frase)))
+  /** Enquanto se vê o que veio da conversa, não é preciso copiar nem colar. */
+  const [veio, setVeio] = useState(!!daIA && daIA !== 'estragada')
   const vazia = !frase.trim()
   const proposta = useMemo(() => (r?.tipo === 'proposta' ? propor(r.i, t) : null), [r]), situacao = useMemo(() => (r?.tipo === 'situacao' ? proporSituacao(r.i, t) : null), [r]), vista = proposta?.doc ?? situacao?.doc ?? (r?.tipo === 'desenho' ? r.d.doc : undefined)
 
@@ -51,20 +64,12 @@ export function Descrever({ aoUsar }: { aoUsar(): void }) {
   }
   const escolher = (e: Partial<{ modo: Modo; ia: QuemIA }>) => {
     const nova = { modo, ia, ...e }
-    setEscolha(nova); setR(null)
+    setEscolha(nova); setR(null); setVeio(false)
     try { localStorage.setItem(CHAVE, JSON.stringify(nova)) } catch { /* só não fica lembrada */ }
   }
   const pedirIA = modo === 'regras' ? () => escolher({ modo: 'ia' }) : undefined
-  const mudarFrase = (texto: string) => { setFrase(texto); setR(null) }
-  const ler = (resposta: string) => {
-    const l = lerResposta(resposta, frase, t)
-    if ('desenho' in l) setR({ tipo: 'desenho', d: l.desenho, duvidas: l.duvidas })
-    else if ('problemas' in l) setR({ tipo: 'recusado', problemas: l.problemas })
-    else if ('situacao' in l) setR({ tipo: 'situacao', i: l.situacao, duvidas: l.duvidas })
-    else if ('interpretacao' in l) setR({ tipo: 'proposta', i: l.interpretacao, duvidas: l.duvidas })
-    else if ('nenhum' in l) setR({ tipo: 'fora', trecho: null, duvidas: l.duvidas })
-    else setR({ tipo: 'erro', texto: textoErro(l) })
-  }
+  const mudarFrase = (texto: string) => { setFrase(texto); setR(null); setVeio(false) }
+  const ler = (resposta: string) => setR(resultadoDe(resposta, frase))
   const usar = (doc?: Documento) => { useEditor.getState().novoDetalhe(doc); aoUsar() }
 
   return (
@@ -74,11 +79,11 @@ export function Descrever({ aoUsar }: { aoUsar(): void }) {
         <label htmlFor={`${id}-frase`}>{x.titulo}</label>
         <textarea id={`${id}-frase`} rows={3} maxLength={1000} value={frase} placeholder={modo === 'ia' ? x.exemploCampoIA : x.exemploCampo} onChange={(e) => mudarFrase(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && quem === 'regras' && !e.nativeEvent.isComposing) { e.preventDefault(); if (!vazia) regras(frase) } }} />
-        <div className="linha">{modo === 'ia' ? <><label htmlFor={`${id}-quem`}>{x.quemDesenha}</label>
+        <div className="linha">{veio ? null : modo === 'ia' ? <><label htmlFor={`${id}-quem`}>{x.quemDesenha}</label>
           <select id={`${id}-quem`} value={ia} onChange={(e) => escolher({ ia: e.target.value as QuemIA })}>{IAS.map((q) => <option key={q} value={q}>{x.quems[q]}</option>)}</select></>
           : <button className="principal" disabled={vazia} onClick={() => regras(frase)}>{x.ver}</button>}
         </div>
-        {quem === 'regras' ? <p className="nota">{x.regrasNota}</p> : (
+        {veio ? <p className="nota">{x.daLigacao}</p> : quem === 'regras' ? <p className="nota">{x.regrasNota}</p> : (
           <PorIA key={quem} quem={quem} nota={x.iaNota} pedido={vazia ? null : escreverPedido(frase, t)} aoMudar={() => setR(null)} aoLer={ler} />
         )}
         <div aria-live="polite">

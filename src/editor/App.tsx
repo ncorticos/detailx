@@ -23,6 +23,7 @@ import { PainelPonte } from './PainelPonte'
 import { PainelRevisao } from './PainelRevisao'
 import { Partilhar } from './Partilhar'
 import { Pergunta } from './Pergunta'
+import type { DaIA } from '../partilha/ligacaoIA'
 import { Relatorios, type Aba, type Preencher } from './Relatorios'
 
 const ferramentas: { id: Ferramenta; tecla: string; icone: string }[] = [
@@ -52,7 +53,9 @@ function EstadoFicheiro({ comAviso }: { comAviso: boolean }) {
   return <span className="nota">{copiaFalhou ? x.semCopia : recuperado ? x.recuperado : x.porGuardar}</span>
 }
 
-export function App({ inicial }: { inicial: Pagina }) {
+export function App({ inicial, daIA }: { inicial: Pagina; daIA: DaIA | 'estragada' | null }) {
+  /** Pormenor trazido por uma ligação: fica à vista até ser usado. */
+  const [porUsar, setPorUsar] = useState(daIA)
   const { doc, projeto, ativo, ferramenta, passado, futuro, selecao, abertura } = useEditor()
   const a = useEditor.getState()
   const daPonte = temPonte(doc)
@@ -153,7 +156,7 @@ export function App({ inicial }: { inicial: Pagina }) {
           {separador !== 'materiais' && separador !== 'pedir' && separador !== 'revisao' && separador !== 'ponte' && <Legenda aoEditar={() => setEditaArtes(true)} />}</div>
       </>}</aside>
       {pagina === 'detalhes' && <Detalhes aoAbrir={() => setPagina('desenho')} aoCriar={() => setPagina('modelos')} aoNovoProjeto={() => pedir('novo')} />}
-      {pagina === 'modelos' && <Modelos aoUsar={() => setPagina('desenho')} />}
+      {pagina === 'modelos' && <Modelos daIA={porUsar} aoUsar={() => { setPorUsar(null); setPagina('desenho') }} />}
       <Biblioteca visivel={pagina === 'biblioteca'} escolhido={materialAberto} aoEscolher={setMaterialAberto} preencher={preencher} aoPreencher={() => { setPreencher(null); setPagina('relatorios') }} />
       {pagina === 'relatorios' && <Relatorios aba={aba} aoMudarAba={setAba} aoPreencher={(p) => { setMaterialAberto(p.materialId); setPreencher(p); setPagina('biblioteca') }} />}
     </div>

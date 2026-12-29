@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite --port 5188 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "servidor:vista": "vite build --config servidor/vite.vista.ts",
+    "servidor": "npm run servidor:vista && npx wrangler@4.177.0 dev --config servidor/wrangler.jsonc --port 5190",
+    "servidor:publicar": "npm run servidor:vista && npx wrangler@4.177.0 deploy --config servidor/wrangler.jsonc"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -15,11 +18,15 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   }
 }

@@ -1,5 +1,7 @@
 node_modules
 dist
+servidor/gerado
+.wrangler
 treino
 .claude
 .DS_Store

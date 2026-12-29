@@ -90,17 +90,22 @@ async function passar(dados: Uint8Array<ArrayBuffer>, por: CompressionStream | D
   }
   return new Uint8Array(await new Blob(partes).arrayBuffer())
 }
-/** O que vai depois do #. */
-export async function escreverFragmento(d: Documento, versao: DaVersao): Promise<string> {
-  const b = await passar(new TextEncoder().encode(JSON.stringify(compactar(d, versao))), new CompressionStream('deflate-raw'))
+/** Texto comprimido, só com letras que podem ir numa ligação. */
+export async function comprimir(texto: string): Promise<string> {
+  const b = await passar(new TextEncoder().encode(texto), new CompressionStream('deflate-raw'))
   return btoa(Array.from(b, (c) => String.fromCharCode(c)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
+export async function descomprimir(s: string): Promise<string> {
+  const b = Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
+  return new TextDecoder().decode(await passar(b, new DecompressionStream('deflate-raw'), MAX_ABERTO))
+}
+/** O que vai depois do #. */
+export const escreverFragmento = (d: Documento, versao: DaVersao) => comprimir(JSON.stringify(compactar(d, versao)))
 export async function lerFragmento(s: string): Promise<LeituraLigacao> {
   s = s.replace(/^#/, '')
   if (!s) return { erro: 'vazia' }
   try {
-    const b = Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
-    return descompactar(JSON.parse(new TextDecoder().decode(await passar(b, new DecompressionStream('deflate-raw'), MAX_ABERTO))))
+    return descompactar(JSON.parse(await descomprimir(s)))
   } catch { return { erro: 'estragada' } }
 }
 export const ligacao = (fragmento: string) => `${ENDERECO}v/#${fragmento}`

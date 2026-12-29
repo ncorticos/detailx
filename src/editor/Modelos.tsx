@@ -11,10 +11,11 @@ import { EscolherSituacao } from './EscolherSituacao'
 import { ItensLegenda } from './ItensLegenda'
 import { ListaSituacoes, resto } from './ListaSituacoes'
 import { Previsao } from './Previsao'
+import type { DaIA } from '../partilha/ligacaoIA'
 
 const x = t.modelos, c = t.catalogo
 
-export function Modelos({ aoUsar }: { aoUsar(): void }) {
+export function Modelos({ aoUsar, daIA }: { aoUsar(): void; daIA: DaIA | 'estragada' | null }) {
   const [escolhido, setEscolhido] = useState<Modelo | null>(null)
   const [situacao, setSituacao] = useState<{ tipo: TipoLigacao; escolha: Escolha } | null>(null)
   const [lista, setLista] = useState(false)
@@ -36,7 +37,7 @@ export function Modelos({ aoUsar }: { aoUsar(): void }) {
   return (
     <section role="main" className="pagina galeria" aria-labelledby="titulo-modelos">
       <div className="topo"><h1 id="titulo-modelos">{x.titulo}</h1><button onClick={() => { useEditor.getState().novoDetalhe(); aoUsar() }}>{x.branco}</button></div>
-      <Descrever aoUsar={aoUsar} />
+      <Descrever aoUsar={aoUsar} daIA={daIA} />
       <h2>{t.descrever.ou}</h2>
       <ul>{cartoes}</ul>
       <h2 id="titulo-pontes">{x.pontes}</h2>

@@ -428,6 +428,7 @@ export const pt = {
     exemplos: 'Exemplos', frases: ['Fachada com capoto de EPS de 10 cm, tijolo de 15 e reboco por dentro', 'Cobertura plana invertida com 14 cm de XPS, brita por cima e platibanda de 30 cm', 'Sapata de 70 x 35 cm e pavimento térreo isolado com 10 cm de XPS', 'Parede com 8 de isolamento e tijolo de 22'],
     frasesIA: ['Pala em betão de 70 cm numa fachada de tijolo de 22 com capoto de 8 cm, em Lisboa', 'Muro de cave enterrado em betão de 25 cm, com isolamento, drenagem e impermeabilização', 'Remate de uma chaminé de tijolo numa cobertura inclinada de telha'],
     exemploCampoIA: 'Por exemplo: pala em betão de 70 cm numa fachada com capoto', pedirIA: 'Pedir a uma IA',
+    daLigacao: 'Veio da tua conversa com a IA. Para mudar alguma coisa, pede-o lá e abre a nova ligação.', ligacaoEstragada: 'A ligação está incompleta ou estragada. Pede à IA que desenhe outra vez, ou carrega no botão «Abrir na app» da conversa.',
     livre: {
       semNome: 'Pormenor desenhado por uma IA', aviso: 'Desenhado por uma IA. Ainda não está no teu projeto.', juntar: 'Juntar ao projeto', confirma: 'Confirma o que a IA escolheu', valor: 'Valor',
       origens: { pedido: 'pediste', ia: 'escolha da IA', duvidosa: 'a IA diz que pediste, mas não está na tua frase' },
@@ -445,9 +446,9 @@ export const pt = {
         semEtiqueta: 'Faltam etiquetas para: «{x}».', sobrepostas: 'Há peças sobrepostas: «{x}».', calculo: 'A linha de cálculo não atravessa o desenho, ou não é horizontal nem vertical.', semEscolhas: 'A IA não disse o que escolheu por ti.',
       },
       pedido: {
-        regras: `Desenhar de raiz:
-Se nenhum modelo nem situação servir bem para o pedido, não forces: desenha o pormenor de raiz e responde {"desenho": {...}, "duvidas": []}. Só respondes com "modelo": null se o pedido não for um pormenor construtivo.
-- Coordenadas em milímetros reais, x para a direita e y para cima. É um corte vertical, com o exterior à esquerda e o interior à direita, salvo se o pedido disser outra coisa.
+        inicio: `Desenhar de raiz:
+Se nenhum modelo nem situação servir bem para o pedido, não forces: desenha o pormenor de raiz e responde {"desenho": {...}, "duvidas": []}. Só respondes com "modelo": null se o pedido não for um pormenor construtivo. Se eu pedir depois uma correção ou uma mudança, responde sempre com o objeto JSON completo.`,
+        regras: `- Coordenadas em milímetros reais, x para a direita e y para cima. É um corte vertical, com o exterior à esquerda e o interior à direita, salvo se o pedido disser outra coisa.
 - "escala": 5, 10 ou 20. O desenho todo, com cotas e números, tem de caber em 168 x 152 mm de papel: a 1:10 são 1680 x 1520 mm reais.
 - Peças com material: "parede" (camadas da esquerda para a direita, a partir de "x"), "laje" (camadas de cima para baixo, a partir de "topo"), "retangulo", "poligono" e "circulo" ("centro": [x, y], "raio"). Usa só os materiais da lista. Peças que vêm depois ficam por cima.
 - As peças encostam umas às outras, sem folgas nem sobreposições. Só varões, fixações e folhas finas atravessam outras peças. Uma caixa de ar é um espaço vazio.
@@ -456,8 +457,7 @@ Se nenhum modelo nem situação servir bem para o pedido, não forces: desenha o
 - Construção: isolamento, impermeabilização e estanquidade contínuos; pendente para fora na água da chuva; pingadeira de 10 x 10 mm, a começar a 20 mm da extremidade, em peças salientes; corte térmico quando o betão ou o metal atravessa o isolamento.
 - "calculo": uma linha horizontal ou vertical, de "fora" para "dentro", que atravessa a zona corrente do elemento. A app usa-a para calcular o U (EN ISO 6946) e as condensações (EN ISO 13788). "local" é um destes, se o pedido disser onde é: {locais}. Se houver caixa de ar ventilada, junta "ventilacao": "fraca" ou "forte".
 - Não escrevas valores de U, condutibilidades nem limites de regulamentos: quem calcula é a app, com fontes citadas.
-- "escolhas": as decisões principais, com "origem" "pedido" se estiver na frase, ou "ia" se foste tu a escolher.
-- Se eu pedir depois uma correção ou uma mudança, responde sempre com o objeto JSON completo.`,
+- "escolhas": as decisões principais, com "origem" "pedido" se estiver na frase, ou "ia" se foste tu a escolher.`,
         exemplo: 'Exemplo de um desenho de raiz completo:', materiais: 'Materiais, "nome a usar" = o que é:',
       },
     },
@@ -493,6 +493,25 @@ Se nenhum modelo nem situação servir bem para o pedido, não forces: desenha o
 - Em "duvidas" escreve, em português de Portugal, o que ficou por perceber.`,
       modelos: 'Modelos, com os limites de cada medida em mm:', situacoes: 'Situações do catálogo, com as escolhas de cada uma. Nem todas as combinações existem:', de: 'de', a: 'a', frase: 'Frase:',
     },
+  },
+  servidor: {
+    nome: 'Detalhes construtivos',
+    instrucoes: 'Desenha pormenores construtivos em corte, a 1:5, 1:10 ou 1:20, e avalia-os (U e condensações) com valores de fontes citadas. Antes do primeiro desenho de cada conversa, chama "como_desenhar". Depois chama "desenhar". Fala em português de Portugal, salvo se te falarem noutra língua.',
+    ferramentas: {
+      como: { titulo: 'Como desenhar', nota: 'Regras de desenho, formato das peças, exemplo completo e lista de materiais. Chama-a uma vez, antes de desenhar de raiz.' },
+      modelos: { titulo: 'Modelos prontos', nota: 'Lista longa de modelos e de situações do catálogo de pontes térmicas, com as medidas e os materiais que aceitam. Chama-a se o pedido for corrente: parede, cobertura, caixilho, fundação, escada, guarda ou ponte térmica. Se um servir bem, usa-o em vez de desenhar de raiz.' },
+      desenhar: { titulo: 'Desenhar o pormenor', nota: 'Desenha, verifica e avalia um pormenor, e dá uma ligação que o abre na app. Usa "desenho" para desenhar de raiz, "modelo" para um modelo pronto ou "ligacao" para uma situação do catálogo: só um deles. Para corrigir ou mudar, chama-a outra vez com tudo.' },
+    },
+    campos: {
+      pedido: 'O pedido da pessoa, pelas palavras dela, com as medidas que disse. Sem nomes nem dados pessoais.', desenho: 'Desenho de raiz, no formato de "como_desenhar": nome, escala, pecas, calculo, escolhas.', modelo: 'Nome de um modelo pronto.', medidas: 'Medidas do modelo, em mm.', materiais: 'Materiais do modelo.',
+      ligacao: 'Nome de uma situação do catálogo.', escolha: 'Escolhas da situação.', duvidas: 'O que ficou por perceber ou que outro técnico tem de confirmar.',
+    },
+    inicio: 'Chama a ferramenta "desenhar" com {"pedido": "...", "desenho": {...}, "duvidas": []}. No exemplo, "desenho" e "duvidas" vão tal como estão.',
+    semNada: 'Falta o desenho: preenche "desenho", "modelo" ou "ligacao". O formato está em "como_desenhar".', ilegivel: 'O pedido não se consegue ler. O formato está em "como_desenhar".',
+    recusado: 'A app não desenhou. Corrige isto e chama "desenhar" outra vez com o desenho completo:', desenhado: 'Desenhado:', contas: 'Contas da app, na zona corrente:', avisos: 'A corrigir (chama "desenhar" outra vez, salvo se for de propósito):',
+    duvidosas: 'Disseste que foi pedido, mas a medida não está no pedido. Diz à pessoa que foste tu a escolher:', ligacao: 'Ligação que abre o pormenor na app:',
+    fim: 'A pessoa vê o desenho com um botão «Abrir na app». Só escreve a ligação, inteira e sem a mudar, se ela disser que não vê o botão. Diz-lhe em poucas palavras o resultado das contas e o que escolheste por ela. Não inventes valores de U, de ψ nem limites de regulamentos. O pormenor é uma proposta para ela rever.',
+    vista: { espera: 'A desenhar…', recusado: 'Este desenho tinha erros. A IA recebeu a lista para o corrigir.', abrir: 'Abrir na app', naoAbriu: 'Não foi possível abrir. Pede à IA que escreva a ligação.', umAviso: '1 aviso', avisos: '{n} avisos', nota: 'Desenhado por uma IA e avaliado pela app. Revê antes de usar.' },
   },
   alterar: {
     titulo: 'Pede uma alteração', exemploCampo: 'Por exemplo: passa o isolamento para 12 cm', ver: 'Ver alterações', confirma: 'Confirma antes de alterar', parte: 'Parte', antes: 'Antes', depois: 'Depois',
