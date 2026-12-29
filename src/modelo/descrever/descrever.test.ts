@@ -107,6 +107,13 @@ describe('regras', () => {
     expect(lerDescricao('escada de madeira')).toEqual({ qual: ['escadaMadeiraArranque', 'escadaMadeiraChegada'] }); expect(ler('arranque da escada de betão').modelo.valor).toBe('escadaArranque')
     expect(propor(ler('arranque da escada com degraus de madeira'), t).faltas).toMatchObject([{ motivo: 'material' }])
   })
+  it('lê a escada metálica', () => {
+    for (const [f, m, medidas] of [['arranque da escada metálica', 'escadaMetalicaArranque', {}], ['chegada da escada em ferro ao piso, com degraus de 17,5 x 28 cm', 'escadaMetalicaChegada', { espelho: 175, cobertor: 280 }], ['base da escada de aço com chapa de 8 mm e pernas de 26 cm', 'escadaMetalicaArranque', { chapa: 8, perna: 260 }], ['topo da escada metálica com degraus de madeira', 'escadaMetalicaChegada', {}]] as const) {
+      const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, i.perguntas, propor(i, t).faltas], f).toEqual([[], [], [], []])
+    }
+    expect(lerDescricao('escada metálica')).toEqual({ qual: ['escadaMetalicaArranque', 'escadaMetalicaChegada'] }); expect(ler('guarda metálica da escada').modelo.valor).toBe('escadaGuarda')
+    expect(propor(ler('arranque da escada metálica com degraus de pedra'), t).faltas).toMatchObject([{ motivo: 'material' }]); expect(propor(ler('arranque da escada metálica com chapa de 2 cm'), t).faltas).toMatchObject([{ motivo: 'limites', min: 5, max: 8 }])
+  })
   it('lê a guarda da escada, em alçado ou em corte', () => {
     for (const [f, m, medidas] of [['guarda da escada', 'escadaGuarda', {}], ['guarda metálica da escada com degraus de 17,5 x 28 cm', 'escadaGuarda', { espelho: 175, cobertor: 280 }], ['guarda-corpos da escada em aço com corrimão de madeira', 'escadaGuarda', {}], ['guarda da escada com altura do corrimão de 90 cm', 'escadaGuarda', { alturaCorrimao: 900 }],
       ['fixação da guarda da escada, com garganta de 18 cm', 'escadaGuardaCorte', { garganta: 180 }], ['corte pela guarda do lanço de escada', 'escadaGuardaCorte', {}]] as const) {

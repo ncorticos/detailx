@@ -10,16 +10,21 @@ export interface MedidasMadeira { espelho: number; cobertor: number; prancha: nu
 /** Tábua do espelho, quanto a perna passa acima dos focinhos, e reboco do teto. */
 const TABUA = 20, ACIMA = 40, REBOCO = 15, JUNTA = 8
 
-/** Degraus numerados a partir de 0. `x0` é a face do espelho 0 e `base` o piso de onde ele sai. */
-function lanco({ espelho: E, cobertor: C, prancha: T, perna: D }: MedidasMadeira, x0: number, base: number) {
+/** Bordos de uma perna com `D` de altura, que passa `acima` dos focinhos. `x0` é a face do espelho 0 e `base` o piso de onde ele sai. */
+export function inclinacao(E: number, C: number, D: number, acima: number, x0: number, base: number) {
   const h = Math.hypot(1, E / C), topo = (j: number) => base + (j + 1) * E, face = (j: number) => x0 + j * C
-  /** Bordos de cima e de baixo da perna, que se vê por trás dos degraus. */
-  const cima = (x: number) => base + E + ((x - x0) * E) / C + ACIMA, baixo = (x: number) => cima(x) - D * h, emBaixo = (y: number) => x0 + ((y + D * h - base - E - ACIMA) * C) / E
-  const prancha = (j: number, ate = face(j + 1) + TABUA): Objeto[] => [area('madeira', [[face(j), topo(j) - T], ...focinho(face(j), topo(j)), [ate, topo(j)], [ate, topo(j) - T]]), ret('faixa-antiderrapante', face(j) + 10, topo(j) - 3, face(j) + 50, topo(j))]
-  const espelho = (j: number, folga = 0) => ret('madeira', face(j), topo(j - 1) + folga, face(j) + TABUA, topo(j) - T)
+  const cima = (x: number) => base + E + ((x - x0) * E) / C + acima, baixo = (x: number) => cima(x) - D * h, emBaixo = (y: number) => x0 + ((y + D * h - base - E - acima) * C) / E
   /** Traço na perpendicular à perna, a partir do bordo de cima em `x`. */
   const medir = (x: number): [P, P] => [[x, cima(x)], [x + (D * E) / C / h, cima(x) - D / h]]
-  return { topo, face, cima, baixo, emBaixo, prancha, espelho, medir }
+  return { topo, face, cima, baixo, emBaixo, medir }
+}
+
+/** Degraus numerados a partir de 0. `x0` é a face do espelho 0 e `base` o piso de onde ele sai. */
+function lanco({ espelho: E, cobertor: C, prancha: T, perna: D }: MedidasMadeira, x0: number, base: number) {
+  const i = inclinacao(E, C, D, ACIMA, x0, base), { topo, face } = i
+  const prancha = (j: number, ate = face(j + 1) + TABUA): Objeto[] => [area('madeira', [[face(j), topo(j) - T], ...focinho(face(j), topo(j)), [ate, topo(j)], [ate, topo(j) - T]]), ret('faixa-antiderrapante', face(j) + 10, topo(j) - 3, face(j) + 50, topo(j))]
+  const espelho = (j: number, folga = 0) => ret('madeira', face(j), topo(j - 1) + folga, face(j) + TABUA, topo(j) - T)
+  return { ...i, prancha, espelho }
 }
 
 export function modeloMadeiraArranque(v: MedidasMadeira, t: T) {

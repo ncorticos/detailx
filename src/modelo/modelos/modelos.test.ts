@@ -131,6 +131,22 @@ describe('regras de construção', () => {
       for (const y of [-190, -10]) { expect(mc(97, y)).toBe('madeira-lamelada'); expect(mc(102, y)).toBe('banda-resiliente'); expect(mc(108, y)).toBe('betao-armado') }
     }
   })
+  it('escada metálica: degraus do DL 163/2006, chapa contínua e aço sempre separado do betão pela banda', () => {
+    for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const prancha of [30, 40]) for (const chapa of [5, 8]) {
+      for (const [id, x0, base] of [['escadaMetalicaArranque', 0, 90], ['escadaMetalicaChegada', -2 * cobertor, 90 - 3 * espelho]] as const) {
+        const d = criar(id, { espelho, cobertor, prancha, chapa }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
+        for (const j of [1, 2]) {
+          const f = x0 + j * cobertor, y = base + (j + 1) * espelho
+          expect(em(f + 60, y - 1)).toBe('madeira'); expect(em(f + 60, y - prancha - 2)).toBe('banda-resiliente'); expect(em(f + 60, y - prancha - 6)).toBe('aco'); expect(em(f + 1, y - espelho + 10)).toBe('aco'); expect(em(f + 30, y - 1)).toBe('faixa-antiderrapante')
+          // Atrás da chapa vê-se a perna, que chega abaixo do canto dela
+          expect(em(f + chapa + 1, y - espelho - prancha - 5 - chapa - 1)).toBe('aco')
+        }
+      }
+      const a = criar('escadaMetalicaArranque', { chapa }), c = criar('escadaMetalicaChegada', { chapa }), ma = (x: number, y: number) => pecaEm(a.objetos, { x, y })?.materialId, mc = (x: number, y: number) => pecaEm(c.objetos, { x, y })?.materialId
+      for (const x of [2, 15, 75]) { expect(ma(x, 3)).toBe('banda-resiliente'); expect(ma(x, 7)).toBe('aco'); expect(ma(x, -3)).toBe('betao-armado') }
+      for (const y of [-190, -10]) { expect(mc(75, y)).toBe('aco'); expect(mc(82, y)).toBe('banda-resiliente'); expect(mc(88, y)).toBe('betao-armado') }
+    }
+  })
   it('escada: degraus iguais ao DL 163/2006, garganta certa na perpendicular e betonilha sempre separada do betão', () => {
     for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const garganta of [150, 200]) {
       for (const [id, x0, base] of [['escadaArranque', 0, 90], ['escadaChegada', -2 * cobertor, 90 - 3 * espelho]] as const) {
