@@ -97,3 +97,12 @@ export function calcularExigencias(r: Termica, linha: LinhaCalculo, passos: numb
   const principal = lista.find((e) => e.tipo === 'U')
   return { legal, lugar, inverno, zona, U, terreno, entreEspacos, vertical, porExcesso, lista, comConforto: casa && !entreEspacos && principal?.estado === 'naoCumpre' && Number(U!.toFixed(2)) <= U_COM_CONFORTO }
 }
+
+export type EstadoU = Estado | 'depende'
+export interface ResumoU { estado: EstadoU; max: number }
+/** O máximo que se compara com o U deste elemento. Entre espaços depende do bztu do espaço ao lado. */
+export function resumoU({ lista }: Exigencias): ResumoU | null {
+  const [principal, outro] = lista.filter((e): e is ExigenciaU => e.tipo === 'U' && e.caso !== 'plana')
+  if (!principal) return null
+  return principal.estado === 'naoCumpre' && outro?.estado === 'cumpre' ? { estado: 'depende', max: outro.max } : { estado: principal.estado, max: principal.max }
+}

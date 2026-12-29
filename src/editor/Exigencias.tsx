@@ -1,8 +1,10 @@
-// Escolhas de que dependem as exigências legais: tipo de edifício, altura e zona climática.
-import { useId } from 'react'
+// Escolhas de que dependem as exigências legais, e o U das soluções comparado com o máximo.
+import { useId, useMemo } from 'react'
+import { compararSolucoes } from '../modelo/comparaU'
 import { ALTITUDE_MAX, CONCELHOS, nutsDe } from '../modelo/concelhos'
-import type { Exigencias as Conta } from '../modelo/exigencias'
-import { ALTURAS, EDIFICIOS, ZONAS, type Altura, type Edificio, type Legal, type Zona } from '../modelo/tipos'
+import { resumoU, type EstadoU, type Exigencias as Conta } from '../modelo/exigencias'
+import { decimal } from '../modelo/relatorio'
+import { ALTURAS, EDIFICIOS, ZONAS, type Altura, type Edificio, type Legal, type Projeto, type Zona } from '../modelo/tipos'
 import { t } from '../textos'
 import { CampoOpcional } from './Campos'
 
@@ -22,4 +24,28 @@ export function EscolhasLegais({ conta: { legal, lugar, inverno }, aoMudar }: { 
     </div>
     <p className="nota">{x.notaEscolhas}</p>
   </>
+}
+
+const COR: Record<EstadoU, string> = { cumpre: 'cumpre', naoCumpre: 'acima', depende: 'junto', porConfirmar: '' }
+const Resultado = ({ estado }: { estado: EstadoU }) => <span className={`estado ${COR[estado]}`}>{x.resultados[estado]}</span>
+
+/** Por baixo do U, no separador «Térmica»: o máximo legal no local da obra. */
+export function MaximoLegal({ conta, aoAbrir }: { conta: Conta; aoAbrir(): void }) {
+  const r = resumoU(conta), { lugar, zona, legal } = conta
+  if (conta.terreno) return null
+  return <p className="maximo">{r ? <><Resultado estado={r.estado} />{`. ${x.maximo} ${decimal(r.max, 2)} W/(m²·°C), ${x.naZona} I${zona}${lugar && !legal.zona ? ` (${lugar.concelho}, ${decimal(lugar.altitude!, 0)} m)` : ''}. `}</> : `${lugar ? x.semAltitude : x.semZona} `}<button className="simples" onClick={aoAbrir}>{r ? x.mudarLocal : x.escolherLocal}</button></p>
+}
+
+/** Todas as soluções do projeto, cada uma com o seu máximo. */
+export function ComparaSolucoes({ projeto, atual, aoEscolher }: { projeto: Projeto; atual: string; aoEscolher(detalhe: string, linha: string): void }) {
+  const todas = useMemo(() => compararSolucoes(projeto), [projeto])
+  if (todas.length < 2) return null
+  return <><h2>{x.solucoes}</h2>
+    <table className="solucoes">
+      <thead><tr><th scope="col">{x.solucao}</th><th scope="col">{x.local}</th><th scope="col" className="num">U<br />W/(m²·°C)</th><th scope="col" className="num">{x.maximoCurto}<br />W/(m²·°C)</th><th scope="col">{x.resultado}</th></tr></thead>
+      <tbody>{todas.map(({ detalheId, linhaId, nome, ordem, conta: c, resumo }) => <tr key={detalheId + linhaId} className={detalheId + linhaId === atual ? 'atual' : undefined}>
+        <td><button className="simples" onClick={() => aoEscolher(detalheId, linhaId)}>{ordem ? `${nome}, ${t.relatorios.linha.toLowerCase()} ${ordem}` : nome}</button></td>
+        <td>{[c.lugar?.concelho, c.zona && `I${c.zona}`].filter(Boolean).join(', ')}</td><td className="num">{c.U === null ? '' : decimal(c.U, 2)}</td><td className="num">{resumo && decimal(resumo.max, 2)}</td>
+        <td>{resumo ? <Resultado estado={resumo.estado} /> : c.terreno ? x.noTerreno : x.resultados.porConfirmar}</td></tr>)}</tbody>
+    </table></>
 }

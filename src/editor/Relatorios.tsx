@@ -4,7 +4,7 @@ import { useEditor } from '../estado/editor'
 import { escreverSvg } from '../exportar/svg'
 import { calcularCarbono } from '../modelo/carbono'
 import { calcularBalancoAnual } from '../modelo/balancoAnual'
-import { calcularCondensacao, VAPOR_INICIAL } from '../modelo/condensacao'
+import { calcularCondensacao } from '../modelo/condensacao'
 import { calcularExigencias } from '../modelo/exigencias'
 import type { LinhaRelatorio } from '../modelo/relatorio'
 import { caixaFormas, formasDesenho, transformar } from '../modelo/desenho'
@@ -17,6 +17,7 @@ import { relatorioBalanco } from '../modelo/relatorioBalanco'
 import { LARGURA_GLASER, relatorioCondensacao } from '../modelo/relatorioCondensacao'
 import { relatorioCarbono } from '../modelo/relatorioCarbono'
 import { relatorioExigencias } from '../modelo/relatorioExigencias'
+import { comLocalDaObra } from '../modelo/comparaU'
 import { calcularPassos } from '../modelo/passos'
 import { relatorioPassos } from '../modelo/relatorioPassos'
 import { relatorioSom } from '../modelo/relatorioSom'
@@ -32,7 +33,7 @@ import { SomPassos } from './SomPassos'
 import { Separadores } from './Separadores'
 import { BalancoAnual } from './BalancoAnual'
 import { Condensacao } from './Condensacao'
-import { EscolhasLegais } from './Exigencias'
+import { ComparaSolucoes, EscolhasLegais, MaximoLegal } from './Exigencias'
 import { Fonte, TabelaRelatorio } from './TabelaRelatorio'
 import { FolhaRelatorios } from './FolhaRelatorios'
 
@@ -104,11 +105,8 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
   const [folha, setFolha] = useState(false)
   const d = projeto.detalhes.find((y) => y.id === ativo) ?? projeto.detalhes[0]
   const doc = useMemo(() => documentoDe(projeto, d.id), [projeto, d.id])
-  // O clima escolhido numa linha serve de partida para as outras da mesma obra
-  const clima = useMemo(() => projeto.detalhes.flatMap((y) => y.linhas ?? []).find((l) => l.vapor)?.vapor, [projeto])
-  const legal = useMemo(() => projeto.detalhes.flatMap((y) => y.linhas ?? []).find((l) => l.legal)?.legal, [projeto])
   const linhas = d.linhas ?? [], guardada = linhas.find((l) => l.id === linhaId) ?? linhas[0]
-  const linha = useMemo(() => guardada && { ...guardada, ...(!guardada.vapor && clima ? { vapor: { ...clima, uso: VAPOR_INICIAL.uso } } : {}), ...(!guardada.legal && legal ? { legal } : {}) }, [guardada, clima, legal])
+  const linha = useMemo(() => guardada && comLocalDaObra(projeto, guardada), [projeto, guardada])
   const conta = useMemo(() => (linha ? calcularTermica(doc, linha) : null), [doc, linha])
   const condensacao = useMemo(() => (conta && linha ? calcularCondensacao(conta, linha) : null), [conta, linha])
   const balanco = useMemo(() => (conta && linha && condensacao ? calcularBalancoAnual(conta, linha, condensacao) : null), [conta, linha, condensacao])
@@ -162,10 +160,12 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
         {aba === 'pontes' ? <RelatorioPontes ligacoes={ligacoes} rel={relPontes} /> : !linha ? <p className="nota">{vazio ? t.folha.vazia : x.semLinhaAjuda}</p> : !rel || !conta ? <p className="erro">{x.perdida}</p> : <>
           <p className="resultado"><strong>{rel.resultado}</strong> <span>{rel.nota}</span></p>
           {rel.complemento && <p className="nota">{rel.complemento}</p>}
+          {aba === 'termica' && exigencias && <MaximoLegal conta={exigencias} aoAbrir={() => aoMudarAba('exigencias')} />}
           {rel.avisos.map((a) => <p key={a} className="diferente">{a}</p>)}
           {aba === 'termica' && <label className="opcao"><input type="checkbox" checked={conta.entreEspacos} onChange={(e) => { const { entreEspacos: _, ...l } = guardada; definirLinha(d.id, e.target.checked ? { ...l, entreEspacos: true } : l) }} />{x.entre}</label>}
           {aba === 'termica' && conta.caixa && <><div className="campo ventilacao"><label htmlFor="rel-ventilacao">{x.ventilacao}</label><select id="rel-ventilacao" value={conta.caixa.ventilacao ?? 'nao'} onChange={(e) => { const { ventilacao: _, ...l } = guardada; definirLinha(d.id, e.target.value === 'nao' ? l : { ...l, ventilacao: e.target.value as Ventilacao }) }}>{(['nao', ...VENTILACOES] as const).map((k) => <option key={k} value={k}>{x.ventilacoes[k]}</option>)}</select></div><p className="nota">{x.ventilacaoNota}</p></>}
           {aba === 'exigencias' && exigencias && <EscolhasLegais conta={exigencias} aoMudar={(legal) => definirLinha(d.id, { ...guardada, legal })} />}
+          {aba === 'exigencias' && <ComparaSolucoes projeto={projeto} atual={d.id + linha.id} aoEscolher={escolher} />}
           {aba !== 'exigencias' && formula}
           <h2>{rel.dados}</h2>
           <TabelaRelatorio rel={rel} aoPreencher={(l) => { if (aba !== 'exigencias') preencher(l, aba) }} />

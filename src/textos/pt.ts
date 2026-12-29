@@ -144,6 +144,7 @@ export const pt = {
     },
     exigencias: {
       titulo: 'Exigências legais', semComparacao: 'U por comparar', resultados: { cumpre: 'U dentro do máximo', naoCumpre: 'U acima do máximo', porConfirmar: 'U por comparar', depende: 'Depende do espaço ao lado' }, paraMaximo: 'para um máximo de',
+      maximo: 'O máximo legal é', naZona: 'na zona', mudarLocal: 'Mudar o local', escolherLocal: 'Escolher o local', solucoes: 'As soluções deste projeto', solucao: 'Solução', local: 'Local', maximoCurto: 'Máximo', noTerreno: 'No terreno: não se compara',
       edificio: 'Edifício', edificios: { habitacao: 'Habitação', isolada: 'Moradia isolada', servicos: 'Comércio e serviços' }, altura: 'Altura do edifício', alturas: { baixa: 'Até 9 m', media: 'De 9 a 28 m', alta: 'Mais de 28 m' },
       zona: 'Zona climática de inverno', doLocal: 'Pela altitude', escolher: 'Escolher', concelho: 'Concelho (NUTS III)', daCidade: 'Do clima', altitude: 'Altitude do edifício, m', aMao: 'escolhida à mão', zonaPorEscolher: 'Zona climática por escolher',
       notaEscolhas: 'A zona calcula-se com a região NUTS III do concelho e a altitude do edifício. São as NUTS III de 2008, que o Manual SCE usa, e não as atuais. A altura conta até ao pavimento do último piso ocupado.',
