@@ -17,7 +17,7 @@ export function corrimaoEAlturas(v: MedidasLanco, R: number, xs: number[]): Obje
   return [
     ...xs.flatMap(c.suporte), c.corrimao, ...cotasV(-C - 170, -15, [0, E, E + ALTURA_DEGRAUS]), ...cotasV(R + 150, R + 15, [Z, topo]),
     etiqueta(-C / 2, c.cima(-C / 2) - v.diametro / 2, -C / 2, c.cima(-C / 2) - 330), etiqueta(s, c.fundo(s) - 75, -80, c.cima(-C / 2) - 480),
-    etiqueta(R - 90, Z - 10, R - 90, Z - 460), etiqueta(R - 270, Z - 20 - v.betonilha / 2, R - 270, Z - 460),
+    etiqueta(R - 90, Z - 10, R - 90, Z - 460), etiqueta(R - 200, Z - 20 - v.betonilha / 2, R - 200, Z - 460),
   ]
 }
 

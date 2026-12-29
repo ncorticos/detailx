@@ -191,6 +191,14 @@ describe('regras de construção', () => {
       for (const y of [-190, -10]) { expect(mc(97, y)).toBe('madeira-lamelada'); expect(mc(102, y)).toBe('banda-resiliente'); expect(mc(108, y)).toBe('betao-armado') }
     }
   })
+  it('o último degrau de madeira é igual ao anterior, por cima da laje, e só depois começa o pavimento', () => {
+    for (const cobertor of [280, 320]) for (const prancha of [30, 40]) for (const betonilha of [50, 80]) for (const [id, face, traseira] of [['escadaMadeiraChegada', 0, 20], ['escadaMetalicaChegada', 0, 0], ['escadaMadeiraGuarda', 4 * cobertor, 20], ['escadaMadeiraGuardaVidro', 4 * cobertor, 20], ['escadaMetalicaGuarda', 4 * cobertor, 0], ['escadaMetalicaGuardaVidro', 4 * cobertor, 0]] as const) {
+      const d = criar(id, { cobertor, prancha, betonilha }), forma = (x0: number) => d.objetos.flatMap((o) => (o.tipo === 'polilinha' && o.materialId === 'madeira' && Math.min(...o.pontos.map((q) => q.x)) === x0 ? [o.pontos.map((q) => [q.x - x0, q.y - Math.max(...o.pontos.map((r) => r.y))])] : []))
+      expect(forma(face)).toHaveLength(1); expect(forma(face)[0].length).toBeGreaterThan(4); expect(forma(face)).toEqual(forma(face - cobertor))
+      const fim = face + cobertor + traseira, y = Math.max(...d.objetos.flatMap((o) => (o.tipo === 'polilinha' && o.materialId === 'madeira' && Math.min(...o.pontos.map((q) => q.x)) === face ? o.pontos.map((q) => q.y) : []))), em = (x: number, py: number) => pecaEm(d.objetos, { x, y: py })?.materialId
+      expect(em(fim - 1, y - 10)).toBe('madeira'); expect(em(fim + 20, y - 10)).toBe('pedra-natural'); expect(em(fim - 40, y - 20 - betonilha + 8)).toBe('madeira-lamelada'); expect(em(fim - 40, y - 20 - betonilha - 60)).toBe('betao-armado')
+    }
+  })
   it('escada metálica: degraus do DL 163/2006, chapa contínua e aço sempre separado do betão pela banda', () => {
     for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const prancha of [30, 40]) for (const chapa of [5, 8]) {
       for (const [id, x0, base] of [['escadaMetalicaArranque', 0, 90], ['escadaMetalicaChegada', -2 * cobertor, 90 - 3 * espelho]] as const) {

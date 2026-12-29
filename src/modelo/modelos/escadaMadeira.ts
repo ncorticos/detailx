@@ -47,7 +47,9 @@ export function modeloMadeiraArranque(v: MedidasMadeira, t: T) {
 }
 
 export function modeloMadeiraChegada(v: MedidasMadeira, t: T) {
-  const { espelho: E, cobertor: C, laje: l } = v, piso = v.betonilha + 30, e = lanco(v, -2 * C, piso - 3 * E), X = -Math.round(1.6 * C), TRAVE = 100, BORDO = TRAVE + 5, R = 470
+  const { espelho: E, cobertor: C, laje: l } = v, piso = v.betonilha + 30, e = lanco(v, -2 * C, piso - 3 * E), X = -Math.round(1.6 * C), TRAVE = 100, BORDO = TRAVE + 5
+  // O último cobertor é igual aos outros: passa por cima da laje, e o pavimento só começa depois dele
+  const FIM = C + TABUA, LONGE = FIM - TRAVE, R = 470 + LONGE
   const chumbador = (y: number) => [ret('aco-inox', 45, y - 5, BORDO + 100, y + 5), ret('aco-inox', 35, y - 15, 45, y + 15)]
   /** Rebaixo onde fica a cabeça do chumbador, tapado depois pelo espelho. */
   const rebaixo = (y: number): P[] => [[TABUA, y - 17], [45, y - 17], [45, y + 17], [TABUA, y + 17]]
@@ -55,13 +57,13 @@ export function modeloMadeiraChegada(v: MedidasMadeira, t: T) {
     laje('Laje', BORDO, R, 0, [['betao-armado', l], ['reboco', REBOCO]]),
     area('madeira-lamelada', [[X, e.baixo(X)], [X, e.cima(X)], [(-ACIMA * C) / E, piso], [TABUA, piso], [TABUA, e.baixo(TABUA)]]),
     // Trave que recebe o último degrau e as pernas, presa à frente da laje
-    ret('banda-resiliente', TRAVE, -l, BORDO, 0), area('madeira-lamelada', [[TABUA, -l], ...rebaixo(-l + 50), ...rebaixo(-50), [TABUA, piso - v.prancha], [TRAVE, piso - v.prancha], [TRAVE, -l]]), ...chumbador(-50), ...chumbador(-l + 50),
-    laje('Pavimento', TRAVE + JUNTA, R, piso, pavimento(v.betonilha)), ret('banda-resiliente', TRAVE, 0, TRAVE + JUNTA, piso - 20), ret('silicone', TRAVE, piso - 20, TRAVE + JUNTA, piso),
-    e.espelho(1), e.espelho(2), area('madeira', [[X, e.topo(0) - v.prancha], [X, e.topo(0)], [-C + TABUA, e.topo(0)], [-C + TABUA, e.topo(0) - v.prancha]]), ...e.prancha(1), ...e.prancha(2, TRAVE),
+    ret('banda-resiliente', TRAVE, -l, BORDO, 5), ret('banda-resiliente', BORDO, 0, FIM, 5), ret('madeira-lamelada', TRAVE, 5, FIM, piso - v.prancha), area('madeira-lamelada', [[TABUA, -l], ...rebaixo(-l + 50), ...rebaixo(-50), [TABUA, piso - v.prancha], [TRAVE, piso - v.prancha], [TRAVE, -l]]), ...chumbador(-50), ...chumbador(-l + 50),
+    laje('Pavimento', FIM + JUNTA, R, piso, pavimento(v.betonilha)), ret('banda-resiliente', FIM, 0, FIM + JUNTA, piso - 20), ret('silicone', FIM, piso - 20, FIM + JUNTA, piso),
+    e.espelho(1), e.espelho(2), area('madeira', [[X, e.topo(0) - v.prancha], [X, e.topo(0)], [-C + TABUA, e.topo(0)], [-C + TABUA, e.topo(0) - v.prancha]]), ...e.prancha(1), ...e.prancha(2),
     ...cotaInclinada(t.textos.perna, v.perna, e.medir(-1.5 * C), 60), rotura([X, e.baixo(X)], [X, e.cima(X)]), rotura([R, -l - REBOCO], [R, piso]),
     ...cotasV(X - 75, X - 8, [e.topo(0), e.topo(1), piso]), ...cotasH(piso + 60, piso + 5, [-C, 0]), ...cotasV(R + 75, R, [-l, 0]), ...cotasV(R + 75, R, [5, piso - 25]),
-    etiqueta(-C * 0.35, e.topo(1) - 15, -C * 0.35, piso + 170), etiqueta(30, piso - 1.5, 30, piso + 170), etiqueta(-C * 0.7, e.cima(-C * 0.7) - 15, -C * 0.7, piso + 170), etiqueta(TRAVE + 4, piso - 10, TRAVE + 4, piso + 170),
-    etiqueta(165, piso - 10, 165, piso + 170), etiqueta(225, piso - 22.5, 225, piso + 170), etiqueta(285, piso / 2, 285, piso + 170), etiqueta(345, 2.5, 345, piso + 170),
+    etiqueta(-C * 0.35, e.topo(1) - 15, -C * 0.35, piso + 170), etiqueta(30, piso - 1.5, 30, piso + 170), etiqueta(-C * 0.7, e.cima(-C * 0.7) - 15, -C * 0.7, piso + 170), etiqueta(FIM + 4, piso - 10, FIM + 4, piso + 170),
+    ...[piso - 10, piso - 22.5, piso / 2, 2.5].map((y, i) => etiqueta(FIM + 65 + i * 60, y, FIM + 65 + i * 60, piso + 170)),
     etiqueta(180, -50, 180, -l - 90), etiqueta(R - 130, -l - 7, R - 130, -l - 90), etiqueta(R - 60, -l / 2, R - 60, -l - 90),
   ])
 }

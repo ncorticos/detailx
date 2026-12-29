@@ -44,20 +44,22 @@ export function modeloMetalicaArranque(v: MedidasMetalica, t: T) {
 }
 
 export function modeloMetalicaChegada(v: MedidasMetalica, t: T) {
-  const { espelho: E, cobertor: C, laje: l, chapa: s } = v, piso = v.betonilha + 30, e = lanco(v, -2 * C, piso - 3 * E), X = -Math.round(1.6 * C), FIM = 80, FRENTE = FIM - 10, BORDO = FIM + 5, R = 450
+  const { espelho: E, cobertor: C, laje: l, chapa: s } = v, piso = v.betonilha + 30, e = lanco(v, -2 * C, piso - 3 * E), X = -Math.round(1.6 * C), TOPO = 80, FRENTE = TOPO - 10, BORDO = TOPO + 5
+  // O último cobertor e a chapa dele são iguais aos outros: passam por cima da laje, e o pavimento só começa depois
+  const FIM = C, R = 370 + FIM, sob = e.chapa(2) - s
   const chumbador = (y: number) => [ret('aco', FRENTE - 12, y - 5, BORDO + 100, y + 5), ret('aco', FRENTE - 10, y - 10, FRENTE, y + 10)]
   return montar(t.lista.escadaMetalicaChegada.nome, 10, [
     laje('Laje', BORDO, R, 0, [['betao-armado', l], ['reboco', REBOCO]]),
     area('aco', [[X, e.baixo(X)], [X, e.cima(X)], [(-ACIMA * C) / E, piso], [FRENTE, piso], [FRENTE, e.baixo(FRENTE)]]),
     // Chapa de topo que recebe a chapa dobrada e as pernas, presa à frente da laje
-    ret('banda-resiliente', FIM, -l, BORDO, 0), ret('aco', FRENTE, -l, FIM, e.chapa(2) - s), ...chumbador(-50), ...chumbador(-l + 50),
+    ret('banda-resiliente', TOPO, -l, BORDO, 5), ret('banda-resiliente', BORDO, 0, FIM, 5), ret('madeira-lamelada', TOPO, 5, FIM, sob), ret('aco', FRENTE, -l, TOPO, sob), ...chumbador(-50), ...chumbador(-l + 50),
     laje('Pavimento', FIM + JUNTA, R, piso, pavimento(v.betonilha)), ret('banda-resiliente', FIM, 0, FIM + JUNTA, piso - 20), ret('silicone', FIM, piso - 20, FIM + JUNTA, piso),
-    area('aco', [[X, e.chapa(0)], [-C, e.chapa(0)], [-C, e.chapa(1)], [0, e.chapa(1)], [0, e.chapa(2)], [FIM, e.chapa(2)], [FIM, e.chapa(2) - s], [s, e.chapa(2) - s], [s, e.chapa(1) - s], [-C + s, e.chapa(1) - s], [-C + s, e.chapa(0) - s], [X, e.chapa(0) - s]]),
-    ret('madeira', X, e.chapa(0) + BANDA, -C, e.topo(0)), ret('banda-resiliente', X, e.chapa(0), -C, e.chapa(0) + BANDA), ...e.cobertor(1), ...e.cobertor(2, FIM),
+    area('aco', [[X, e.chapa(0)], [-C, e.chapa(0)], [-C, e.chapa(1)], [0, e.chapa(1)], [0, e.chapa(2)], [FIM, e.chapa(2)], [FIM, sob], [s, sob], [s, e.chapa(1) - s], [-C + s, e.chapa(1) - s], [-C + s, e.chapa(0) - s], [X, e.chapa(0) - s]]),
+    ret('madeira', X, e.chapa(0) + BANDA, -C, e.topo(0)), ret('banda-resiliente', X, e.chapa(0), -C, e.chapa(0) + BANDA), ...e.cobertor(1), ...e.cobertor(2),
     ...cotaInclinada(t.textos.perna, v.perna, e.medir(-1.5 * C), 60), rotura([X, e.baixo(X)], [X, e.cima(X)]), rotura([R, -l - REBOCO], [R, piso]),
     ...cotasV(X - 75, X - 8, [e.topo(0), e.topo(1), piso]), ...cotasH(piso + 60, piso + 5, [-C, 0]), ...cotasV(R + 75, R, [-l, 0]), ...cotasV(R + 75, R, [5, piso - 25]),
     etiqueta(-C * 0.35, e.topo(1) - 12, -C * 0.35, piso + 170), etiqueta(30, piso - 1.5, 30, piso + 170), etiqueta(-C * 0.7, e.cima(-C * 0.7) - 12, -C * 0.7, piso + 170), etiqueta(FIM + 4, piso - 10, FIM + 4, piso + 170),
-    etiqueta(145, piso - 10, 145, piso + 170), etiqueta(205, piso - 22.5, 205, piso + 170), etiqueta(265, piso / 2, 265, piso + 170), etiqueta(325, 2.5, 325, piso + 170),
+    ...[piso - 10, piso - 22.5, piso / 2, 2.5].map((y, i) => etiqueta(FIM + 65 + i * 60, y, FIM + 65 + i * 60, piso + 170)), etiqueta(FIM - 60, sob / 2, FIM - 60, -l - 90),
     etiqueta(R - 130, -l - 7, R - 130, -l - 90), etiqueta(R - 60, -l / 2, R - 60, -l - 90),
   ])
 }
