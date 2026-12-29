@@ -16,7 +16,7 @@ Regras:
 | NP 4491:2009, guardas para edifícios | Alturas, vãos e apoios das guardas | O projeto da norma (prNP 4491:2009, de agosto de 2009). A versão final está à venda no IPQ e falta comparar |
 | DL 163/2006, acessibilidade | Degraus, corrimãos e folgas (2.4 e 4.11) | Anexo do decreto. A quinta alteração (Lei 44/2026) só muda os artigos 12.º e 21.º: as medidas ficam iguais |
 | EN ISO 13788:2012 | Condensações | Norma |
-| EN ISO 6946 | Coeficiente U | Só o método, por fontes indiretas |
+| EN ISO 6946 | Coeficiente U | O projeto de 2015 (ISO/DIS 6946), completo, e a amostra gratuita da edição de 2017. As resistências superficiais (quadro 9) e das caixas de ar (quadro 10) são iguais às da app, que as tirou do Manual SCE |
 | ITE 50, do LNEC | Condutibilidades térmicas | Publicação |
 | CTE, código espanhol: DB HS 1, DB SUA 1 e DB SUA 2 | Impermeabilização, guardas e vidro, onde não há regra portuguesa conhecida | Documentos oficiais. Não obriga em Portugal |
 | Portaria 138-I/2021, anexo I, 1.2 | U máximo por zona climática, separador «Exigências» (`exigencias.ts`) | Texto do Diário da República, tabelas 1 a 6. Só as tabelas 1 a 4 estão na app |
@@ -54,18 +54,45 @@ A app desenha as dimensões. Não verifica a resistência: as forças ficam aqui
 
 Os guias do LNEC sobre fachadas ventiladas não foram encontrados em acesso livre. Rever estes diplomas quando sair a transposição da diretiva europeia dos edifícios (UE 2024/1275), que deve mudar os máximos de U.
 
-### Pagas
+### Pagas: o que já chegou
+
+Recebidas do Nuno em 29/12/2026, para consulta. Várias são rascunhos, edições antigas ou cópias com licença de outras entidades: servem para perceber o método, não para citar como norma em vigor num projeto.
+
+| Documento | O que chegou | Resolve? |
+|---|---|---|
+| EN ISO 6946 | Projeto de 2015, completo | Sim. Dá também as correções que a app ainda não faz (anexo F) |
+| EN ISO 10211 | Edição de 2017, com 64 páginas, só vista em linha; e a parte 1 de 1995, digitalizada (quatro páginas em branco: 15, 17, 20 e 48 do PDF) | Sim. O anexo C da edição de 2017 traz os casos de teste para validar um cálculo em 2D |
+| EN ISO 14683 | Amostra de 2017, sem o anexo C (valores por defeito) | Não, mas dispensa-se: a app usa os ψ da tabela 34 do Manual SCE |
+| EN ISO 13370 | Amostra de 2017, que acaba antes das fórmulas (secção 7); e uma tese da Universidade Chalmers sobre perdas pelo solo, que não é a norma | Não, mas dispensa-se: as tabelas 27 a 31 do Manual SCE dão os U |
+| EN ISO 10077-1 | Documento de trabalho de 2014, 54 páginas. Só vi a capa | Em parte: rascunho |
+| EN ISO 10077-2 | Documento de trabalho de agosto de 2000, 27 páginas | Em parte: dá o método e casos de teste, mas é anterior à norma publicada |
+| EN ISO 10456 | Amostra de 11 páginas da edição de 2007 | Não: faltam os quadros de λ e μ |
+| EN 12354-1 | Edição de 2000, completa, com exemplos (anexo H). Substituída pela de 2017 | Sim, para estimar o som aéreo |
+| NP EN 1991-1-1 | Edição de 2009, com anexo nacional | Sim. Forças em guardas no quadro 6.12, que falta ler |
+| EN 13967 | DIN EN 13967:2017, completa, em inglês | Sim |
+| EN 13252 | DIN EN 13252:2016, 49 páginas. Só vi a capa | Provavelmente sim |
+| Isostud e Blackproof | Fichas comerciais de membranas | Não são normas. Úteis como exemplo de produto |
+| Eurocódigos 1-4 (vento), 2-1-1, 2-1-2, 2-2, 3-1-8 e 5-1-2 | Só pré-visualizações bloqueadas | Não. Exceto a 2-1-1, também não são as partes da lista |
+
+### Correções da EN ISO 6946 que a app pode passar a fazer
+
+| Correção | Dados | Secção do projeto de 2015 |
+|---|---|---|
+| Chuva em cobertura invertida, só com XPS | ΔU = p · f·x · (R1/RT)²; f·x = 0,04 com uma camada de placas de topo e brita; p por defeito de 3 mm/dia | F.4 e quadro B.6 |
+| Fixações que atravessam o isolamento | fator 0,8 com atravessamento total; pede λ, secção e número por m² | F.3.2 |
+| Folgas no isolamento | ΔU″ de 0, 0,01 ou 0,04 W/(m²·K), conforme a montagem | F.2 |
+
+Confirmar estes números na edição de 2017 antes de os pôr na app. Diferença conhecida: em caixas de ar com menos de 5 mm a norma interpola a partir de zero; a app conta zero, do lado da segurança.
+
+### Pagas: o que ainda falta
 
 | Prioridade | Documento | Para quê |
 |---|---|---|
-| 1 | NP 4491:2009, versão final | Tirar a reserva das notas das guardas |
-| 1 | EN ISO 13370 | U de pavimentos térreos e paredes enterradas |
-| 1 | EN ISO 6946 | Confirmar o método do U no texto da norma |
-| 2 | EN ISO 10211 e EN ISO 14683 | Calcular pontes térmicas (ψ) e valores por defeito |
-| 2 | EN ISO 10077-1 e 10077-2 | U de janelas |
-| 2 | EN ISO 10456 | Valores de projeto de λ e μ |
-| 3 | EN ISO 12354-1 e 12354-2 | Estimar o isolamento sonoro |
-| 3 | EN 1991-1-1, EN 1992-1-1, EN 1993-1-1 e EN 1995-1-1, com os anexos nacionais | Cargas nas guardas, recobrimentos e secções. Só apoio: o cálculo é do projeto de estruturas |
-| 3 | EN 13967, EN 13969 e EN 13252 | Membranas enterradas e geotêxteis de drenagem |
+| 1 | NP 4491:2009, versão final | Tirar a reserva das notas das guardas. O PDF que temos é o projeto |
+| 1 | EN ISO 10456:2007, completa | Os quadros de λ e μ de projeto |
+| 2 | EN ISO 10077-2:2017 | Cálculo dos aros de janelas e claraboias |
+| 3 | EN ISO 10077-1:2017 | U de janelas |
+| 3 | EN ISO 12354-2:2017 | Som de percussão |
+| 3 | EN 13969 | Membranas betuminosas enterradas |
 
-Os títulos e as edições das normas em falta vêm de memória: confirmar no IPQ antes de comprar.
+Não fazem falta: EN ISO 13370 e EN ISO 14683 (o Manual SCE cobre o que a app usa) e os Eurocódigos 2, 3 e 5 (a app não verifica estruturas). As edições indicadas vêm de memória, salvo as de documentos recebidos: confirmar no IPQ.
