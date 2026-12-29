@@ -1,6 +1,7 @@
 // Modelos: remates da fachada ventilada. Em todos, x = 0 é a face exterior do tijolo. O ar entra em baixo e sai em cima.
 import type { Textos } from '../../textos/pt'
 import type { Objeto } from '../tipos'
+import { drenagem } from './drenagem'
 import { area, cotasH, cotasV, etiqueta, laje, montar, parede, ret, rotura, texto } from './pecasModelo'
 
 type T = Textos['modelos']
@@ -27,23 +28,24 @@ const caixilho = (s: 1 | -1, fim: number): Objeto[] => {
 
 /** Arranque junto ao terreno. y = 0 no pavimento acabado. */
 export function modeloVentiladaArranque(v: { isolamento: number; caixaAr: number; isolamentoPavimento: number }, t: T) {
-  const { e, d, f, m } = faces(v.isolamento, v.caixaAr), g = e - 8, R = 780, TOPO = 330, SOLO = -150, S = -560, X = -560, ESQ = f - 102
+  const { e, d, f, m } = faces(v.isolamento, v.caixaAr), g = e - 8, R = 780, TOPO = 330, SOLO = -150, S = -560, ESQ = f - 102
   const xps = -75 - v.isolamentoPavimento, betao = xps - 4, brita = betao - 120, aterro = brita - 150, s1 = -200, s2 = 420, base = S - 300, fundo = base - 50
+  const dreno = drenagem({ f: g, e, s1, S, base, fundo, solo: SOLO }), { X } = dreno
   return montar(t.lista.ventiladaArranque.nome, 10, [
-    ret('terreno', X, fundo, s1, S), ret('terreno', X, S, g, SOLO), ret('aterro', s2, fundo, R, S), ret('aterro', 220, S, R, aterro),
+    ...dreno.pecas, ret('aterro', s2, fundo, R, S), ret('aterro', 220, S, R, aterro),
     ret('betao-limpeza', s1, fundo, s2, base), ret('betao-armado', s1, base, s2, S), ret('betao-armado', 0, S, 220, -79),
     ret('membrana-betuminosa', 0, -79, 220, -75), ret('tijolo', 0, -75, 220, 0), ret('reboco', 220, -15, 235, 0),
     parede('Parede exterior', e, 0, TOPO, [['la-mineral', v.isolamento], ['tijolo', 220], ['reboco', 15]]), parede('Placa', f, 0, TOPO, [['pedra-natural', PEDRA]]),
     // Entrada de ar: perfil perfurado preso ao isolamento
     ...perfurado(d, e, 0), ret('aluminio', e - CHAPA, 0, e, 40),
-    ret('membrana-drenante', g, S, e, SOLO), ret('reboco-armado', g, SOLO, e, 0), ret('xps', e, S, -4, 0), ret('membrana-betuminosa', -4, S, 0, 0),
+    ret('reboco-armado', g, SOLO, e, 0),
     laje('Pavimento térreo', 240, R, 0, [['ceramico', 10], ['cimento-cola', 5], ['betonilha', 60], ['xps', v.isolamentoPavimento], ['membrana-betuminosa', 4], ['betao-armado', 120], ['brita', 150]]),
     ret('ceramico', 235, -10, 240, 0), ret('cimento-cola', 235, -15, 240, -10), ret('xps', 220, xps, 240, -15), ret('membrana-betuminosa', 220, betao, 240, xps), ret('betao-armado', 220, brita, 240, betao), ret('brita', 220, aterro, 240, brita),
     ret('ceramico', 235, 0, 245, 80),
     rotura([f, TOPO], [235, TOPO]), rotura([R, fundo], [R, 0]), rotura([X, fundo], [X, SOLO]),
     ...cotasV(R + 70, R, [xps, -75, -15]), ...cotasV(X + 50, f, [SOLO, 0]), ...cotasH(TOPO + 60, TOPO, [d, e, 0, 220, 235]), ...cotasH(TOPO + 115, TOPO + 60, [f, d]),
     texto(t.textos.exterior, X, 190), texto(t.textos.interior, 560, 210),
-    etiqueta(m, 260, ESQ, 260), etiqueta(e / 2, 150, ESQ, 150), etiqueta(e - 1.5, 25, ESQ, 55), etiqueta(e - 4, -75, ESQ, -75), etiqueta(e / 2, -300, ESQ, -300), etiqueta(e - 4, -400, ESQ, -400), etiqueta(s1 - 115, S - 100, s1 - 115, S + 60),
+    etiqueta(m, 260, ESQ, 260), etiqueta(e / 2, 150, ESQ, 150), etiqueta(e - 1.5, 25, ESQ, 55), etiqueta(e - 4, -75, ESQ, -75), etiqueta(e / 2, -250, ESQ, -250), etiqueta(e - 4, -340, ESQ, -340), ...dreno.etiquetas,
     etiqueta(110, 130, 330, 130), etiqueta(228, 200, 330, 200), etiqueta(380, -12.5, 380, 100), etiqueta(470, -5, 470, 100), etiqueta(560, -45, 560, 100), etiqueta(650, xps + 30, 650, 100),
     etiqueta(110, S - 150, 110, S + 60), etiqueta(500, brita - 75, 500, aterro - 45), etiqueta(600, xps - 2, 600, aterro - 45), etiqueta(700, aterro - 60, 700, aterro - 180), etiqueta(s2 - 60, base - 25, s2 + 70, base + 80),
   ])

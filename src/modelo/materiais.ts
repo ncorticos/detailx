@@ -187,7 +187,7 @@ export const materiais: Material[] = [
     ['poliamida', 'Poliamida (corte térmico)', '#4f565a', 'cheio'], ['pvc', 'PVC rígido (caixilho)', '#e4e8e9', 'vazio'], ['epdm', 'Vedante de EPDM', '#2f3437', 'cheio'],
   ]),
   ...grupo('vidro', [['vidro', 'Vidro', '#cfe8ea', 'vidro'], ['silicone', 'Silicone', '#7c8a8f', 'cheio']]),
-  ...grupo('instalacoes', [['tubo-pvc', 'Tubo de PVC', '#c4cbd0', 'vazio'], ['tubo-multicamada', 'Tubo multicamada', '#dfe5e8', 'vazio']]),
+  ...grupo('instalacoes', [['tubo-pvc', 'Tubo de PVC', '#c4cbd0', 'vazio'], ['tubo-multicamada', 'Tubo multicamada', '#dfe5e8', 'vazio'], ['tubo-dreno', 'Tubo de drenagem perfurado (geodreno)', '#fbfaf5', 'vazio']]),
 ]
 const porId = new Map(materiais.map((m) => [m.id, m]))
 /** Procura primeiro nos materiais próprios do documento e depois nos genéricos. */

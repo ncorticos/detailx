@@ -72,7 +72,7 @@ export const MATERIAIS: [string, RegExp][] = [
   ['tijolo-macico', /tijolos?( ceramicos?)? (macicos?|burros?)/g], ['tijolo', /tijolos?( ceramicos?)?( (furados?|vazados?))?/g],
   ['bloco-leve', /blocos? ((de )?betao leves?|leves?|(de )?(leca|argila expandida))|leca|argila expandida/g], ['bloco-betao', /blocos?( (de )?(betao|cimento))?/g], ['pedra-natural', /pedra( natural| calcaria)?|marmore|granito|calcario/g],
   ['betao-leve', /betao (leve|celular)/g], ['clt', /\bclt\b|madeira lamelada cruzada/g], ['madeira-lamelada', /madeira lamelada( colada)?/g],
-  ['betao-armado', /betao( armado| a vista)?/g], ['betao-limpeza', /betao de limpeza/g], ['betonilha', /betonilha|betonia|enchimentos?/g], ['brita', /brita|godo|seixo/g], ['geotextil', /geotextil/g],
+  ['betao-armado', /betao( armado| a vista)?/g], ['betao-limpeza', /betao de limpeza/g], ['betonilha', /betonilha|betonia|enchimentos?/g], ['brita', /brita|godo|seixo/g], ['geotextil', /geotextil/g], ['tubo-dreno', /geodrenos?|(tubo|manilha) (de drenagem|drenante|perfurado|de dreno)/g],
   ['membrana-betuminosa', /(membrana|tela) (betuminosa|asfaltica)/g], ['membrana-pvc', /(membrana|tela) de pvc/g], ['membrana-drenante', /(membrana|tela) (drenante|pitonada)/g], ['barreira-vapor', /(barreira|para)[ -]vapor/g],
   ['reboco', /rebocos?|estuque/g], ['gesso-cartonado', /gesso cartonado|pladur/g], ['ceramico', /ceramicos?|azulejos?|ladrilhos?|mosaicos?|tijoleira|gres/g], ['telha', /telhas?/g],
   ['madeira', /madeira|soalho/g], ['osb', /\bosb\b/g], ['contraplacado', /contraplacado/g], ['aluminio', /aluminio/g], ['zinco', /zinco/g], ['aco-inox', /(aco )?inox(idavel)?/g], ['aco', /aco|metalic[oa]/g], ['vidro', /vidros?/g],

@@ -58,6 +58,18 @@ describe('regras de construção', () => {
     const f = criar('fundacao'); for (let y = -555; y < 280; y += 10) expect(em(f, -40, y)).toMatch(/xps|cortica/); expect(em(f, 230, -60)).toBe('xps')
     expect(em(criar('caixilho'), 1, 20)).toBe('xps')
   })
+  it('a parede enterrada tem dreno em brita e geotêxtil ao lado da sapata, seja qual for a largura dela', () => {
+      const em = (d: Documento, x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
+    for (const d of [criar('fundacao'), criar('fundacao', { sapataLargura: 500, isolamento: 120 }), criar('fundacao', { sapataLargura: 800, sapataAltura: 400 }), criar('ventiladaArranque', { isolamento: 120 })]) {
+      const tubo = d.objetos.find((o) => o.tipo === 'circulo' && o.materialId === 'tubo-dreno')!, limpeza = d.objetos.find((o) => o.tipo === 'retangulo' && o.materialId === 'betao-limpeza')!
+      if (tubo.tipo !== 'circulo' || limpeza.tipo !== 'retangulo') throw new Error()
+      const { x, y } = tubo.centro, base = limpeza.y + limpeza.altura
+      // Não desce abaixo da sapata, e há brita à volta do tubo até à membrana da sapata
+      expect(y - tubo.raio).toBeGreaterThan(base); expect(y + tubo.raio).toBeLessThan(-560)
+      for (const [dx, dy] of [[60, 0], [-60, 0], [0, 60], [0, -60], [limpeza.x - x - 6, 0]]) expect(em(d, x + dx, y + dy)).toBe('brita')
+      expect(em(d, limpeza.x - 2, y)).toBe('membrana-betuminosa'); expect(em(d, x, base + 1.5)).toBe('geotextil'); expect(em(d, x, -411.5)).toBe('geotextil'); expect(em(d, x, -400)).toBe('terreno')
+    }
+  })
   it('cobertura ajardinada: faixa de brita de 300 mm, membrana contínua e terra só do lado de dentro do perfil', () => {
     for (const terra of [80, 200]) {
       const d = criar('coberturaAjardinada', { terra }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, geo = 194, topo = geo + terra
