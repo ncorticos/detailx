@@ -198,7 +198,8 @@ describe('regras de construção', () => {
       for (let x = -143; x < 9; x += 10) expect(em(x, topo + 15), `${x}`).toBe('pir')
       for (let x = -140; x < -52; x += 10) expect(em(x, topo + 80), `${x}`).toBe('pir')
       expect(em(100, topo + 40)).toBe('vidro'); expect(em(-29, topo + 52)).toBe('poliamida')
-      for (let x = -149; x < 330; x += 3) for (let y = -210; y < topo + 160; y += 3) expect(em(x, y), `${x},${y}`).not.toBe('aluminio')
+      const metal: string[] = []; for (let x = -149; x < 330; x += 3) for (let y = -210; y < topo + 160; y += 3) if (em(x, y) === 'aluminio') metal.push(`${x},${y}`)
+      expect(metal).toEqual([])
       expect(d.linhas).toHaveLength(2); for (const l of d.linhas!) { const r = calcularTermica(d, l)!; expect(r.faltam).toEqual([]); expect(r.camadas.map((c) => c.material?.id)).toContain('xps') }
       expect(calcularTermica(d, d.linhas![1])!.camadas.map((c) => c.material?.id)).toEqual(['reboco-armado', 'xps', 'membrana-betuminosa', 'betao-armado', 'reboco'])
     }
