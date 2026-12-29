@@ -15,6 +15,8 @@ export const circulo = (x: number, y: number, raio: number): Objeto => ({ ...C, 
 export const area = (materialId: string, pontos: P[]): Objeto => ({ ...C, id: novoId(), tipo: 'polilinha', pontos: pontos.map(xy), fechada: true, materialId })
 /** Linha solta, sem material. */
 export const traco = (...pontos: P[]): Objeto => ({ ...C, id: novoId(), tipo: 'polilinha', pontos: pontos.map(xy), fechada: false })
+/** Linha de chamada, no layer das cotas. */
+export const chamada = (...pontos: P[]): Objeto => ({ ...traco(...pontos), ...K })
 
 type Camadas = [materialId: string, espessura: number][]
 const elemento = (nome: string, direcao: Direcao, x: number, y: number, comprimento: number, camadas: Camadas): Objeto =>

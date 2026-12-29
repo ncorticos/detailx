@@ -102,7 +102,7 @@ export function remodelar(doc: Documento, medidas: Medidas, materiais: Trocas, t
       return []
     }
     const nb = numeros(b).v, nf = numeros(f).v, muda = nb.some((x, k) => !igual(x, nf[k])), mb = materiaisDe(b), mf = materiaisDe(f), trocaMat = mb.some((x, k) => x !== mf[k])
-    if (!muda && !trocaMat) return [o]
+    if (!muda && !trocaMat && !(b.tipo === 'texto' && f.tipo === 'texto' && b.conteudo !== f.conteudo)) return [o]
     if (!comparavel(o, b)) { mexidas++; return [o] }
     const { v, eixo } = numeros(o), mo = materiaisDe(o)
     let r = o
@@ -112,6 +112,8 @@ export function remodelar(doc: Documento, medidas: Medidas, materiais: Trocas, t
       else r = comNumeros(r, v.map((x, k) => Math.round((x + nf[k] - nb[k]) * 1e4) / 1e4))
     }
     if (trocaMat) r = comMateriais(r, mo.map((x, k) => (x === mb[k] ? mf[k] : x)))
+    // Um texto que diz uma medida acompanha-a, se não o tiverem reescrito
+    if (r.tipo === 'texto' && b.tipo === 'texto' && f.tipo === 'texto' && r.conteudo === b.conteudo) r = { ...r, conteudo: f.conteudo }
     if (r !== o && presos.has(o.layerId)) bloqueado = true
     return [r]
   })

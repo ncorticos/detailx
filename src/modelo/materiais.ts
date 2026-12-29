@@ -176,7 +176,7 @@ export const materiais: Material[] = [
     ['gesso-cartonado', 'Gesso cartonado', '#ecebe6', 'pontos-finos'], ['betonilha', 'Betonilha', '#d8d6cd', 'pontos-medios'],
     ['ceramico', 'Ladrilho cerâmico', '#dcae93', 'diagonal-densa'], ['cimento-cola', 'Cimento-cola', '#c9c8c2', 'pontos-finos'],
     ['pedra-natural', 'Pedra natural', '#d9d6cf', 'diagonal-larga'], ['fibrocimento', 'Placa de fibrocimento', '#bfc4c2', 'pontos-finos'],
-    ['telha', 'Telha cerâmica', '#cf8566', 'diagonal-densa'],
+    ['telha', 'Telha cerâmica', '#cf8566', 'diagonal-densa'], ['faixa-antiderrapante', 'Faixa antiderrapante', '#4d5254', 'cheio'],
   ]),
   ...grupo('carpintaria', [
     ['madeira', 'Madeira maciça', '#d3a468', 'fibras'], ['contraplacado', 'Contraplacado', '#dcb887', 'fibras'],

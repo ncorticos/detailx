@@ -33,7 +33,7 @@ describe('frases livres', () => {
   })
   it('com pouca informação assume a fachada com a laje, e só desiste se a frase não falar de construção', () => {
     for (const f of ['isolamento de 10 cm em lã de rocha', 'não sei bem, algo com tijolo']) expect(lerFrase(f, t), f).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'partida' } } } })
-    expect(lerFrase('Escada em consola', t)).toEqual({ fora: 'Escada' }); expect(lerFrase('olá', t)).toEqual({ qual: [] })
+    expect(lerFrase('Escada em consola', t)).toEqual({ qual: ['escadaArranque', 'escadaChegada'] }); expect(lerFrase('olá', t)).toEqual({ qual: [] })
   })
   it('os modelos com medidas continuam a servir quando dizem tudo', () => { for (const [f, m] of [['Parede exterior com 8 cm de cortiça e tijolo de 22', 'parede'], ['Cobertura plana invertida com 14 cm de XPS, brita por cima e platibanda de 30 cm', 'cobertura'], ['Varanda em consola com corte térmico', 'varanda'], ['viga com 3 cm de XPS à frente do betão', 'viga']]) expect(lerFrase(f, t), f).toMatchObject({ interpretacao: { modelo: { valor: m } } }) })
   it('o nome de cada tipo de ligação leva a esse tipo, e qualquer proposta desenha-se', () => {

@@ -74,6 +74,22 @@ describe('regras de construção', () => {
     expect(r.faltam).toEqual([]); expect(r.total).toBeCloseTo(3.294, 2); expect(r.U).toBeCloseTo(0.304, 3)
     for (const local of ['lisboa', 'guarda', 'braganca'] as const) { const g = calcularCondensacao(r, { vapor: { local, uso: 55 } }); expect(g.estado).toBe('feito'); expect(g.risco, local).toEqual([]); expect(g.riscoNoMaximo, local).toBe(false) }
   })
+  it('escada: degraus iguais ao DL 163/2006, garganta certa na perpendicular e betonilha sempre separada do betão', () => {
+    for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const garganta of [150, 200]) {
+      for (const [id, x0, base] of [['escadaArranque', 0, 90], ['escadaChegada', -2 * cobertor, 90 - 3 * espelho]] as const) {
+        const d = criar(id, { espelho, cobertor, garganta }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
+        for (const j of [1, 2]) {
+          const f = x0 + j * cobertor, y = base + j * espelho
+          expect(em(f + 5, y + 5)).toBe('pedra-natural'); expect(em(f - 5, y + 5)).toBeUndefined(); expect(em(f + 60, y + espelho - 1)).toBe('pedra-natural'); expect(em(f + 60, y + espelho + 1)).toBeUndefined()
+          expect(em(f + 30, y + espelho - 1)).toBe('faixa-antiderrapante')
+        }
+        // Do canto de dentro do degrau, na perpendicular à inclinação
+        const h = Math.hypot(espelho, cobertor), ponto = (v: number) => [x0 + cobertor + 25 + (v * espelho) / h, base + espelho - 35 - (v * cobertor) / h] as const
+        expect(em(...ponto(garganta - 2))).toBe('betao-armado'); expect(em(...ponto(garganta + 2))).toMatch(/reboco|banda-resiliente/)
+        for (let y = 7; y < 65; y += 4) { const l = Array.from({ length: 1400 }, (_, i) => em(i - 330, y)); l.forEach((m, i) => { if (m === 'betonilha') expect([l[i - 1], l[i + 1]], `${id} ${y}`).not.toContain('betao-armado') }) }
+      }
+    }
+  })
   it('guarda: 1100 mm acima do pavimento, vão por baixo do vidro até 90 mm e membrana furada só no modelo sobre a laje', () => {
     for (const id of ['guardaFrente', 'guardaTopo']) for (const betonilha of [50, 80]) {
       const d = criar(id, { betonilha }), piso = betonilha + 19, r = d.objetos.flatMap((o) => (o.tipo === 'retangulo' ? [o] : [])), topo = Math.max(...r.map((o) => o.y + o.altura)), vidro = r.find((o) => o.materialId === 'vidro')!

@@ -2,7 +2,7 @@
 import { simplificar } from '../materiais'
 import type { NomeModelo, NomeParametro, NomeParte } from '../modelos'
 import { limitesDe as limitesDoModelo, modeloDe, type Interpretacao, type Origem, type Pergunta } from './interpretacao'
-import { AJARDINADA, ALVENARIAS, COMUNS, DITADO, EXTENSO, FORA, GUARDA, GUARDAS, ISOLANTES, MATERIAIS, MODELOS, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
+import { AJARDINADA, ALVENARIAS, COMUNS, DITADO, ESCADA, ESCADAS, EXTENSO, FORA, GUARDA, GUARDAS, ISOLANTES, MATERIAIS, MODELOS, NAO_ESCADA, PALAVRAS, PONTES, REMATES, semErro, VENTILADA, type Palavra } from './palavras'
 
 /** Texto sem acentos, com o mesmo comprimento do original. */
 export const simples = (s: string) => s.split('').map((c) => simplificar(c).charAt(0) || ' ').join('')
@@ -36,19 +36,20 @@ const mencoesEm = (s: string) => semSobrepor<Mencao>([...PALAVRAS.flatMap(([pala
 export const mencoesDe = (frase: string) => mencoesEm(corrigida(frase.normalize('NFC')).s)
 /** A guarda, quando a frase é sobre ela: em «varanda com guarda», o desenho é o da varanda. */
 const guardaEm = (s: string): Trecho | undefined => { const [g] = achar(s, GUARDA), v = s.search(/varandas?/); return g && !/escadas?|rampas?/.test(s) && (v < 0 || g.de < v) ? g : undefined }
+const escadaEm = (s: string): Trecho | undefined => (NAO_ESCADA.test(s) || !/escadas?/.test(s) ? undefined : achar(s, ESCADA)[0])
 /** O que a frase pede e nenhum modelo sabe desenhar. */
 const semModelo = (s: string, pontes = PONTES): Trecho | undefined => { const ventilada = achar(s, VENTILADA).length > 0, l = pontes.flatMap(([, re]) => achar(s, re)); return achar(s, FORA).find((x) => !(ventilada && /^caixa/.test(s.slice(x.de, x.ate))) && !l.some((p) => x.de >= p.de && x.ate <= p.ate)) }
 /** `id` é o pormenor em que se está: o nome dele não fica de fora. */
-export function foraDe(frase: string, id?: NomeModelo): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = id?.startsWith('guarda') && guardaEm(s) ? undefined : semModelo(s, PONTES.filter(([p]) => p === id)); return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
+export function foraDe(frase: string, id?: NomeModelo): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = (id?.startsWith('guarda') && guardaEm(s)) || (id?.startsWith('escada') && !NAO_ESCADA.test(s)) ? undefined : semModelo(s, PONTES.filter(([p]) => p === id)); return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
 
 export type Leitura = { interpretacao: Interpretacao } | { fora: string } | { qual: NomeModelo[] }
 
 /** Que pormenor é. Com mais do que um candidato, pergunta-se. */
 function modeloDa(s: string, trecho: (x: Trecho) => string): { id: NomeModelo; t: Trecho } | Exclude<Leitura, { interpretacao: unknown }> {
-  const guarda = guardaEm(s)
-  if (guarda) {
-    const l = GUARDAS.flatMap(([id, re]) => achar(s, re).slice(0, 1).map((x) => ({ id, x })))
-    return l.length === 1 ? { id: l[0].id, t: { de: Math.min(guarda.de, l[0].x.de), ate: Math.max(guarda.ate, l[0].x.ate) } } : { qual: GUARDAS.map(([id]) => id) }
+  const guarda = guardaEm(s), escada = escadaEm(s), proprio = guarda ?? escada
+  if (proprio) {
+    const l = (guarda ? GUARDAS : ESCADAS).flatMap(([id, re]) => achar(s, re).slice(0, 1).map((x) => ({ id, x })))
+    return l.length === 1 ? { id: l[0].id, t: { de: Math.min(proprio.de, l[0].x.de), ate: Math.max(proprio.ate, l[0].x.ate) } } : { qual: (guarda ? GUARDAS : ESCADAS).map(([id]) => id) }
   }
   const [ajardinada] = achar(s, AJARDINADA)
   if (ajardinada) return { id: 'coberturaAjardinada', t: ajardinada }
@@ -90,12 +91,13 @@ export function lerFachada(frase: string, limites: Limites): Interpretacao {
   return custo(b) < custo(a) ? b : a
 }
 
+const DA_ESCADA = new Set<Palavra>(['espelho', 'cobertor', 'garganta', 'degrau'])
 function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeModelo; t: Trecho | null }, seguintePrimeiro: boolean, limitesDe: Limites = limitesDoModelo): Interpretacao {
   // Os remates da fachada ventilada leem-se como o pormenor corrente a que se parecem
   const { id } = qual, como: NomeModelo = id === 'ventiladaTopo' || id === 'coberturaAjardinada' ? 'cobertura' : id === 'ventiladaArranque' ? 'fundacao' : id === 'ventiladaPeitoril' || id === 'ventiladaPadieira' || id === 'ventiladaOmbreira' ? 'caixilho' : id
   const i: Interpretacao = { modelo: { valor: id, origem: qual.t ? { tipo: 'frase', trecho: trecho(qual.t) } : { tipo: 'escolha' } }, medidas: {}, materiais: {}, perguntas: [], faltas: [], porVerificar: [], semUso: [] }
 
-  const mencoes = mencoesEm(s).filter((m) => (m.palavra !== 'corteTermico' || id === 'varanda') && (m.palavra !== 'caixaAr' || id.startsWith('ventilada')) && (m.palavra !== 'terra' || id === 'coberturaAjardinada'))
+  const mencoes = mencoesEm(s).filter((m) => (m.palavra !== 'corteTermico' || id === 'varanda') && (m.palavra !== 'caixaAr' || id.startsWith('ventilada')) && (m.palavra !== 'terra' || id === 'coberturaAjardinada') && (!m.palavra || !DA_ESCADA.has(m.palavra) || id.startsWith('escada')))
   // «laje de betão», «isolamento em lã mineral»: a palavra e o material são uma coisa só
   let grupos: Mencao[] = []
   for (const m of mencoes) {
@@ -138,7 +140,8 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   const daParede = (g: Mencao): NomeParametro => (g.palavra === 'isolamentoParede' || g.palavra === 'parede' ? 'isolamento' : g.palavra === 'pavimento' && como === 'fundacao' ? 'isolamentoPavimento' : dito('isolamentoPavimento') || (!g.material && dito('isolamentoCobertura')) ? 'isolamento' : como === 'cobertura' ? (g.material && g.material !== 'xps' ? 'isolamento' : 'isolamentoCobertura') : como === 'fundacao' && g.material === 'xps' ? 'isolamentoPavimento' : 'isolamento')
   /** Medida do modelo a que o grupo se refere. */
   const alvo = (g: Mencao): NomeParametro | null => {
-    if (g.palavra === 'corteTermico' || g.palavra === 'caixaAr' || g.palavra === 'terra') return g.palavra
+    if (g.palavra === 'corteTermico' || g.palavra === 'caixaAr' || g.palavra === 'terra' || g.palavra === 'espelho' || g.palavra === 'cobertor' || g.palavra === 'garganta') return g.palavra
+    if (g.palavra === 'degrau') return 'espelho'
     // Nestes, o XPS é a faixa à frente do betão
     if ((id === 'pilar' || id === 'viga') && g.material === 'xps') return 'isolamentoBetao'
     if (g.palavra === 'isolamentoCobertura' || g.palavra === 'isolamentoPavimento') return g.palavra
@@ -166,6 +169,8 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   medidas.forEach((x, k) => {
     const par = medidas[k - 1] && /^\s*(x|por)\s*$/.test(s.slice(medidas[k - 1].ate, x.de))
     if (par && como === 'fundacao' && i.medidas.sapataLargura) { guardar('sapataAltura', x, trecho({ de: medidas[k - 1].de, ate: x.ate })); return }
+    // «degraus de 17 por 29»: a medida que não cabe no espelho é a do cobertor
+    if (par && id.startsWith('escada')) { guardar(i.medidas.espelho && !i.medidas.cobertor ? 'cobertor' : 'espelho', x, trecho({ de: medidas[k - 1].de, ate: x.ate })); return }
     const seguinte = grupos.find((g) => g.de >= x.ate), anterior = [...grupos].reverse().find((g) => g.ate <= x.de)
     const ligacao = seguinte && !negados.has(seguinte) ? s.slice(x.ate, seguinte.de) : null
     const colado = !!anterior && !usados.has(anterior) && !(anterior.palavra === 'parede' && !anterior.material) && /^[\s(:]*(de|com|a|em)?\s*$/.test(s.slice(anterior.ate, x.de))
@@ -176,7 +181,7 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
     const g = direto ?? (anterior && !negados.has(anterior) && !usados.has(anterior) && !/\d|[.;]/.test(entre) ? anterior : null)
     if (!g || /^\s*(%|graus|pisos?|andar)/.test(s.slice(x.ate))) { i.faltas.push({ trecho: trecho(x), motivo: 'solto' }); return }
     usados.add(g)
-    const onde = trecho({ de: Math.min(g.de, x.de), ate: Math.max(g.ate, x.ate) }), p0 = alvo(g), p = p0 === 'sapataLargura' && g.palavra === 'sapata' && !cabe(p0, x) && cabe('sapataAltura', x) ? 'sapataAltura' : p0
+    const onde = trecho({ de: Math.min(g.de, x.de), ate: Math.max(g.ate, x.ate) }), p0 = alvo(g), p = p0 === 'sapataLargura' && g.palavra === 'sapata' && !cabe(p0, x) && cabe('sapataAltura', x) ? 'sapataAltura' : g.palavra === 'degrau' && !cabe('espelho', x) && cabe('cobertor', x) ? 'cobertor' : g.palavra === 'altura' && id.startsWith('escada') && cabe('espelho', x) ? 'espelho' : p0
     if (g.palavra === 'parede' && !g.material) i.faltas.push({ trecho: onde, motivo: 'parede' })
     else if (indefinido(g)) {
       const opcoes = (['isolamento', 'isolamentoPavimento'] as const).flatMap((parametro) => { const l = limitesDe(id, parametro)!, valor = x.mm.find((v) => v >= l[0] && v <= l[1]); return valor === undefined ? [] : [{ parametro, valor }] })
@@ -215,8 +220,8 @@ function interpretar(s: string, trecho: (x: Trecho) => string, qual: { id: NomeM
   // Uma pergunta por parte, e só se o material não estiver noutro sítio da frase
   i.perguntas = i.perguntas.filter((p, k, l) => (p.tipo === 'material' ? !i.materiais[p.parte] : true) && l.findIndex((q) => JSON.stringify(q) === JSON.stringify(p)) === k)
 
-  const lidos: Trecho[] = [...grupos, ...juntos, ...medidas, ...[...MODELOS.map(([, re]) => re), ...(id.startsWith('guarda') ? [GUARDA, ...GUARDAS.map(([, re]) => re)] : id === 'coberturaAjardinada' ? [AJARDINADA] : id.startsWith('ventilada') ? REMATES.map(([, re]) => re) : [])].flatMap((re) => achar(s, re))]
-  i.semValor = grupos.filter((g) => g.palavra && !g.material && !usados.has(g) && !negados.has(g) && !['parede', 'pavimento', 'cobertura'].includes(g.palavra)).map(trecho)
+  const lidos: Trecho[] = [...grupos, ...juntos, ...medidas, ...[...MODELOS.map(([, re]) => re), ...(id.startsWith('guarda') ? [GUARDA, ...GUARDAS.map(([, re]) => re)] : id.startsWith('escada') ? [ESCADA, ...ESCADAS.map(([, re]) => re)] : id === 'coberturaAjardinada' ? [AJARDINADA] : id.startsWith('ventilada') ? REMATES.map(([, re]) => re) : [])].flatMap((re) => achar(s, re))]
+  i.semValor = grupos.filter((g) => g.palavra && !g.material && !usados.has(g) && !negados.has(g) && !['parede', 'pavimento', 'cobertura', 'degrau'].includes(g.palavra)).map(trecho)
   i.semUso = [...new Set([...s.matchAll(/[a-z][a-z0-9]{2,}/g)].filter((m) => !COMUNS.has(m[0]) && !lidos.some((x) => m.index >= x.de && m.index < x.ate)).map((m) => trecho({ de: m.index, ate: m.index + m[0].length })))]
   return i
 }

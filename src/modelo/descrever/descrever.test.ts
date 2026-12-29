@@ -69,7 +69,7 @@ describe('regras', () => {
     expect(lerDescricao('cobertura plana com platibanda em betão')).toEqual({ qual: ['cobertura', 'platibanda'] })
   })
   it('recusa o que não sabe desenhar e pergunta quando há dúvida', () => {
-    expect(lerDescricao('Escada em consola')).toEqual({ fora: 'Escada' }); expect(lerDescricao('guarda da escada')).toHaveProperty('fora'); expect(lerDescricao('telhado em telha')).toEqual({ fora: 'telhado' })
+    expect(lerDescricao('Escada em consola')).toEqual({ qual: ['escadaArranque', 'escadaChegada'] }); expect(lerDescricao('porta para a escada')).toHaveProperty('fora'); expect(lerDescricao('guarda da escada')).toHaveProperty('fora'); expect(lerDescricao('telhado em telha')).toEqual({ fora: 'telhado' })
     expect(lerDescricao('algo com 12 cm de cortiça')).toEqual({ qual: [] }); expect(lerDescricao('janela junto à platibanda')).toEqual({ qual: ['cobertura', 'caixilho'] }); expect(lerDescricao('')).toEqual({ qual: [] })
     expect(lerDescricao('algo com 12 cm de cortiça', 'parede')).toMatchObject({ interpretacao: { modelo: { valor: 'parede', origem: { tipo: 'escolha' } }, medidas: { isolamento: { valor: 120 } } } })
   })
@@ -90,6 +90,14 @@ describe('regras', () => {
     for (const [f, medidas] of [['cobertura ajardinada com 15 cm de terra', { terra: 150 }], ['Telhado verde com substrato de 8 cm e 12 cm de XPS', { terra: 80, isolamentoCobertura: 120 }], ['terraço com jardim', {}], ['cobertura verde extensiva com platibanda de 30 cm', { platibanda: 300 }], ['jardim na cobertura com terra vegetal de 20 cm', { terra: 200 }]] as const) {
       const i = ler(f); expect(i.modelo.valor, f).toBe('coberturaAjardinada'); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, propor(i, t).faltas], f).toEqual([[], [], []])
     }
+  })
+  it('lê a escada, com as medidas dos degraus, e pergunta que ponta é', () => {
+    for (const [f, m, medidas] of [['arranque da escada de betão com degraus de 17,5 x 28 cm', 'escadaArranque', { espelho: 175, cobertor: 280 }], ['chegada da escada ao piso, espelho de 18 cm e cobertor de 30 cm', 'escadaChegada', { espelho: 180, cobertor: 300 }],
+      ['primeiro degrau da escada com degraus de 17 cm de altura e 29 cm de cobertor', 'escadaArranque', { espelho: 170, cobertor: 290 }], ['topo da escada com garganta de 18 cm e laje de 22 cm', 'escadaChegada', { garganta: 180, laje: 220 }], ['base da escada em pedra', 'escadaArranque', {}]] as const) {
+      const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, propor(i, t).faltas], f).toEqual([[], [], []])
+    }
+    expect(lerDescricao('escada interior')).toEqual({ qual: ['escadaArranque', 'escadaChegada'] }); expect(propor(ler('arranque da escada com espelho de 20 cm'), t).faltas).toMatchObject([{ motivo: 'limites', min: 160, max: 180 }]); expect(propor(ler('arranque da escada em madeira'), t).faltas).toMatchObject([{ motivo: 'material' }])
+    for (const f of ['parede para a caixa de escada', 'corrimão da escada', 'rampa e escada', 'fachada com capoto junto à escada', 'chuveiro sem degrau']) expect(JSON.stringify(lerDescricao(f)), f).not.toContain('escadaArranque')
   })
   it('lê a guarda de varanda e pergunta onde se fixa', () => {
     for (const [f, m, medidas] of [['guarda de varanda em vidro à face da laje, laje de 20 cm', 'guardaFrente', { laje: 200 }], ['guarda da varanda fixada por cima da laje', 'guardaTopo', {}], ['guarda-corpos sobre a laje com betonilha de 5 cm', 'guardaTopo', { betonilha: 50 }]] as const) {

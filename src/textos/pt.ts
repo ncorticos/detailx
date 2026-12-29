@@ -207,11 +207,11 @@ export const pt = {
   modelos: {
     titulo: 'Novo detalhe', branco: 'Começar em branco', materiais: 'materiais', escala: 'escala', voltar: 'Voltar aos modelos', medidas: 'Medidas', usar: 'Usar este modelo',
     aviso: 'Fica como um detalhe do teu projeto.', depois: 'Depois de usar, tudo se edita como num desenho feito à mão.',
-    textos: { exterior: 'Exterior', interior: 'Interior', quarto: 'Quarto', duche: 'Duche', varanda: 'Varanda', naoUtil: 'Espaço não útil' },
+    textos: { exterior: 'Exterior', interior: 'Interior', quarto: 'Quarto', duche: 'Duche', varanda: 'Varanda', naoUtil: 'Espaço não útil', garganta: 'Garganta {n} mm' },
     nenhum: 'Nenhum', pontes: 'Pontes térmicas', pontesNota: 'Ligações correntes onde a estrutura se aproxima do exterior. A zona tracejada mostra por onde sai mais calor.', filtrar: 'Mostrar', todas: 'Todas',
     grupos: { paredes: 'Paredes', pavimentos: 'Pavimentos', varandas: 'Varandas', coberturas: 'Coberturas', vaos: 'Vãos' },
     parametros: {
-      isolamento: 'Isolamento da parede', alvenaria: 'Alvenaria', laje: 'Laje', betonilha: 'Betonilha', isolamentoCobertura: 'Isolamento da cobertura', terra: 'Terra', platibanda: 'Altura da platibanda acima da brita',
+      isolamento: 'Isolamento da parede', alvenaria: 'Alvenaria', laje: 'Laje', betonilha: 'Betonilha', isolamentoCobertura: 'Isolamento da cobertura', terra: 'Terra', espelho: 'Espelho do degrau', cobertor: 'Cobertor do degrau', garganta: 'Garganta da escada', platibanda: 'Altura da platibanda acima da brita',
       caixaAr: 'Caixa de ar ventilada', balanco: 'Balanço da pedra', isolamentoPavimento: 'Isolamento do pavimento', sapataLargura: 'Largura da sapata', sapataAltura: 'Altura da sapata',
       isolamentoBetao: 'Isolamento à frente do betão', corteTermico: 'Corte térmico entre a laje e a varanda', isolamentoViga: 'Isolamento na face da viga', isolamentoPlatibanda: 'Isolamento por dentro e no topo', isolamentoCaixa: 'Isolamento dentro da caixa',
     },
@@ -230,6 +230,8 @@ export const pt = {
       banho: { nome: 'Casa de banho: duche', nota: 'A impermeabilização passa do pavimento para a parede sem interrupção. A betonilha assenta em banda resiliente. A pendente para o ralo não está desenhada.' },
       guardaFrente: { nome: 'Guarda de varanda à face da laje', nota: 'A guarda prende-se à frente da laje e não fura a impermeabilização. Vidro laminado e prumos de aço, com 1100 mm acima do pavimento, a altura da NP 4491:2009: confirma-a na norma e na câmara. As secções, os vidros e os chumbadores são do projeto. A pendente da varanda não está desenhada.' },
       guardaTopo: { nome: 'Guarda de varanda sobre a laje', nota: 'A chapa de base fura a impermeabilização: a membrana passa por cima dela e sobe pelo prumo, com uma abraçadeira. Vidro laminado e prumos de aço, com 1100 mm acima do pavimento, a altura da NP 4491:2009: confirma-a na norma e na câmara. As secções, os vidros e os chumbadores são do projeto. A pendente da varanda não está desenhada.' },
+      escadaArranque: { nome: 'Escada: arranque', nota: 'Escada interior de betão armado forrada a pedra. Os degraus cumprem o DL 163/2006 (secção 2.4.3): espelho até 180 mm, cobertor a partir de 280 mm, focinho com 8 mm de raio e faixa antiderrapante de 40 mm. Uma banda resiliente separa a betonilha do betão da escada. Os corrimãos não estão desenhados: são precisos dos dois lados, entre 850 e 900 mm acima do focinho. A garganta e as armaduras são do projeto de estruturas.' },
+      escadaChegada: { nome: 'Escada: chegada ao piso', nota: 'O último degrau fica à altura do pavimento e o betão sobe até ele; a betonilha flutuante começa depois, separada por uma banda resiliente. Os degraus cumprem o DL 163/2006 (secção 2.4.3): espelho até 180 mm, cobertor a partir de 280 mm, focinho com 8 mm de raio e faixa antiderrapante de 40 mm. Os corrimãos não estão desenhados: são precisos dos dois lados, entre 850 e 900 mm acima do focinho. A garganta e as armaduras são do projeto de estruturas.' },
       paredeBloco: { nome: 'Parede de bloco térmico com pilar', nota: 'Planta. O isolamento pelo exterior passa à frente do pilar, sem interrupção. O forro de gesso cartonado fica a 10 mm do pilar, com caixa de ar não ventilada; a estrutura do forro não está desenhada.' },
       paredeNaoUtil: { nome: 'Parede para espaço não útil', nota: 'Planta. Forro isolante pelo lado aquecido, com barreira de vapor atrás do gesso cartonado. A estrutura do forro não está desenhada.' },
       pilar: { nome: 'Cunhal com pilar', nota: 'Planta. O pilar chega à face da parede e ocupa o lugar do isolamento. Corrige-se recuando o pilar, para o isolamento passar à frente, ou com uma faixa de XPS. A secção do pilar é do projeto de estruturas.' },
@@ -417,7 +419,7 @@ export const pt = {
     motivos: {
       limites: 'neste modelo vai de {min} a {max} mm', parede: 'diz antes a espessura da alvenaria e a do isolamento', repetido: 'já havia outro valor para o mesmo', solto: 'não percebi a que se refere', fixo: 'neste modelo esta medida não se escolhe', material: 'este modelo não usa este material', sem: 'o modelo desenha-o sempre',
       ausente: 'o desenho não tem este material', naoMuda: 'neste pormenor isto não se muda por pedido. Usa as ferramentas do desenho', acrescentar: 'ainda não sei acrescentar nem tirar peças por pedido. Usa as ferramentas do desenho', foraModelo: 'este pormenor não tem isto', semValor: 'diz para quanto, ou para que material',
-      aParte: 'a guarda desenha-se à parte. Pede «guarda de varanda»', semDesenho: 'ainda não sei desenhar isto. Fiz o mais parecido', semOpcao: 'este pormenor não tem esta opção. Fiz com a de partida',
+      aParte: 'desenha-se à parte, com um modelo próprio. Pede-o noutra frase', semDesenho: 'ainda não sei desenhar isto. Fiz o mais parecido', semOpcao: 'este pormenor não tem esta opção. Fiz com a de partida',
     },
     semUso: 'Palavras que não usei:', duvidas: 'Dúvidas da IA:', desenhar: 'Desenhar', mudar: 'Se algo estiver errado, muda a frase. Depois de desenhado, tudo se edita.', mudarSituacao: 'Muda aqui o que não estiver certo. Depois de desenhado, muda-se no separador «Ponte» ou com as ferramentas do desenho.', vazio: 'O desenho aparece aqui antes de entrar no projeto.', previsao: 'Pré-visualização',
     erros: {
@@ -448,6 +450,7 @@ export const pt = {
       ventiladaArranque: ['Passa a caixa de ar para 5 cm', 'Passa o isolamento do pavimento para 10 cm'], ventiladaTopo: ['Passa a caixa de ar para 5 cm', 'Sobe a platibanda 5 cm'],
       ventiladaPeitoril: ['Passa a caixa de ar para 5 cm', 'Passa o isolamento para 10 cm'], ventiladaPadieira: ['Passa a caixa de ar para 5 cm', 'Passa o isolamento para 10 cm'], ventiladaOmbreira: ['Passa a caixa de ar para 5 cm', 'Passa o isolamento para 10 cm'],
       ventilada: ['Passa a caixa de ar para 5 cm', 'Troca a lã mineral por PIR'],
+      escadaArranque: ['Passa o espelho para 17,5 cm', 'Passa o cobertor para 30 cm'], escadaChegada: ['Passa o espelho para 17,5 cm', 'Passa a garganta para 18 cm'],
       guardaFrente: ['Passa a laje para 20 cm', 'Passa a betonilha para 5 cm'], guardaTopo: ['Passa a laje para 20 cm', 'Passa a betonilha para 5 cm'],
       paredeBloco: ['Passa o isolamento para 12 cm', 'Troca o XPS por EPS'], paredeNaoUtil: ['Passa o isolamento para 10 cm', 'Troca a lã mineral por PIR'],
       pilar: ['3 cm de XPS à frente do betão', 'Troca a cortiça por EPS'], viga: ['3 cm de XPS à frente do betão', 'Troca o tijolo por bloco de betão'], varanda: ['Põe corte térmico', 'Troca a cortiça por EPS'], pavimento: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'], platibanda: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'], estore: ['Troca a cortiça por EPS', 'Troca o tijolo por bloco de betão'] },
