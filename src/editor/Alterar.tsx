@@ -1,9 +1,8 @@
 // Alterar o detalhe aberto a partir de uma frase, com o antes e o depois à vista. Nada muda sem confirmar.
 import { useId, useMemo, useState } from 'react'
 import { useEditor } from '../estado/editor'
-import { conferirIA, diferencas, lerAlteracao, type Troco } from '../modelo/descrever/alteracao'
+import { diferencas, lerAlteracao, type Troco } from '../modelo/descrever/alteracao'
 import { responder, respondida, type Interpretacao, type Pergunta } from '../modelo/descrever/interpretacao'
-import { escreverPedidoAlteracao, lerResposta } from '../modelo/descrever/pedidoIA'
 import { material } from '../modelo/materiais'
 import type { NomeParametro, NomeParte } from '../modelo/modelos'
 import { lerAtual, remodelar } from '../modelo/modelos/remodelar'
@@ -14,19 +13,17 @@ import { acertar, ajustesDe, ligacaoDe, type Escolha, type NomeEixo } from '../m
 import { trocarSituacao } from '../modelo/ponteTermica'
 import { t } from '../textos'
 import { dizerOpcao } from './EscolherSituacao'
-import { motivo } from './Descrever'
-import { PorIA, textoErro, type Quem } from './PorIA'
+import { motivo } from './DaConversa'
 import { Previsao } from './Previsao'
 
 const x = t.alterar, d = t.descrever, m = t.modelos
 /** Guarda o desenho sobre o qual se leu o pedido: se mudar entretanto, a leitura deixa de valer. */
-type Resultado = { doc: Documento } & ({ tipo: 'leitura'; i: Interpretacao; duvidas: string[] } | { tipo: 'erro'; texto: string } | { tipo: 'feito' })
+type Resultado = { doc: Documento } & ({ tipo: 'leitura'; i: Interpretacao; duvidas: string[] } | { tipo: 'feito' })
 const contar = (n: number, [um, varios]: readonly string[]) => (n === 1 ? um : varios.replace('{n}', String(n)))
 
 export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f: string): void }) {
   const id = useId()
   const doc = useEditor((s) => s.doc)
-  const [quem, setQuem] = useState<Quem>('regras')
   const [lido, setR] = useState<Resultado | null>(null)
   const atual = useMemo(() => lerAtual(doc, t), [doc])
   const r = lido?.doc === doc ? lido : null
@@ -41,12 +38,6 @@ export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f
   const vazia = !frase.trim()
   const ver = (f: string) => setR({ doc, tipo: 'leitura', i: lerAlteracao(f, atual), duvidas: [] })
   const mudar = (f: string) => { aoMudarFrase(f); setR(null) }
-  const ler = (resposta: string) => {
-    const l = lerResposta(resposta, frase, t)
-    if ('erro' in l) setR({ doc, tipo: 'erro', texto: textoErro(l) })
-    else if ('nenhum' in l || 'situacao' in l || 'desenho' in l || 'problemas' in l || l.interpretacao.modelo.valor !== atual.id) setR({ doc, tipo: 'erro', texto: 'nenhum' in l && l.duvidas.length ? l.duvidas.join(' ') : x.outroModelo })
-    else setR({ doc, tipo: 'leitura', i: conferirIA(l.interpretacao, frase, atual), duvidas: l.duvidas })
-  }
   const aplicar = (novo: Documento) => {
     useEditor.getState().alterarDesenho(novo)
     aoMudarFrase(''); setR({ doc: useEditor.getState().doc, tipo: 'feito' })
@@ -59,13 +50,9 @@ export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f
     <div className="descrever alterar">
       <label htmlFor={`${id}-frase`}>{x.titulo}</label>
       <textarea id={`${id}-frase`} rows={3} maxLength={1000} value={frase} placeholder={x.exemploCampo} onChange={(e) => mudar(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && quem === 'regras' && !e.nativeEvent.isComposing) { e.preventDefault(); if (!vazia) ver(frase) } }} />
-      <div className="linha"><label htmlFor={`${id}-quem`}>{d.quem}</label>
-        <select id={`${id}-quem`} value={quem} onChange={(e) => { setQuem(e.target.value as Quem); setR(null) }}>{(Object.keys(d.quems) as Quem[]).map((q) => <option key={q} value={q}>{d.quems[q]}</option>)}</select></div>
-      {quem === 'regras' ? <button className="principal" disabled={vazia} onClick={() => ver(frase)}>{x.ver}</button>
-        : <PorIA key={quem} quem={quem} nota={x.iaNota} pedido={vazia ? null : escreverPedidoAlteracao(frase, atual, t)} aoMudar={() => setR(null)} aoLer={ler} />}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!vazia) ver(frase) } }} />
+      <button className="principal" disabled={vazia} onClick={() => ver(frase)}>{x.ver}</button>
       <div aria-live="polite">
-        {r?.tipo === 'erro' && <p className="erro">{r.texto}</p>}
         {r?.tipo === 'feito' && <p>{x.feito}</p>}
         {r?.tipo === 'leitura' && mudanca && <>
           {r.i.perguntas.map((p, k) => p.tipo === 'qualIsolamento' && <Qual key={k} i={r.i} p={p} aoResponder={(n) => setR({ ...r, i: responder(r.i, p, n) })} />)}
@@ -86,7 +73,7 @@ export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f
           </> : r.i.perguntas.every((p) => respondida(r.i, p)) && <p>{x.nada}</p>}
         </>}
       </div>
-      {!r && <><h2>{d.exemplos}</h2><ul className="frases">{x.exemplos[atual.id].map((f) => <li key={f}><button className="simples" onClick={() => { mudar(f); if (quem === 'regras') ver(f) }}>{f}</button></li>)}</ul></>}
+      {!r && <><h2>{d.exemplos}</h2><ul className="frases">{x.exemplos[atual.id].map((f) => <li key={f}><button className="simples" onClick={() => { mudar(f); ver(f) }}>{f}</button></li>)}</ul></>}
     </div>
   )
 }

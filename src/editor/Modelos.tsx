@@ -6,9 +6,10 @@ import { medidasIniciais, modelos, type GrupoPonte, type Medidas, type Modelo } 
 import { formatarValor } from '../modelo/numeros'
 import { t } from '../textos'
 import { criarSituacao, ligacoes, porParede, posicaoDe, desenhosDe, type Escolha, type Posicao, type TipoLigacao } from '../modelo/catalogo'
-import { Descrever } from './Descrever'
+import { DaConversa } from './DaConversa'
 import { EscolherSituacao } from './EscolherSituacao'
 import { ItensLegenda } from './ItensLegenda'
+import { LigarIA } from './LigarIA'
 import { ListaSituacoes, resto } from './ListaSituacoes'
 import { Previsao } from './Previsao'
 import type { DaIA } from '../partilha/ligacaoIA'
@@ -36,8 +37,11 @@ export function Modelos({ aoUsar, daIA }: { aoUsar(): void; daIA: DaIA | 'estrag
   ))
   return (
     <section role="main" className="pagina galeria" aria-labelledby="titulo-modelos">
-      <div className="topo"><h1 id="titulo-modelos">{x.titulo}</h1><button onClick={() => { useEditor.getState().novoDetalhe(); aoUsar() }}>{x.branco}</button></div>
-      <Descrever aoUsar={aoUsar} daIA={daIA} />
+      <div className="topo"><h1 id="titulo-modelos">{x.titulo}</h1></div>
+      {daIA && daIA !== 'estragada' ? <DaConversa daIA={daIA} aoUsar={aoUsar} /> : <div className="descrever comecar">
+        <div>{daIA && <p className="erro" role="alert">{t.descrever.ligacaoEstragada}</p>}<LigarIA /></div>
+        <div><h2>{x.aMao}</h2><p>{x.aMaoNota}</p><button className="principal" onClick={() => { useEditor.getState().novoDetalhe(); aoUsar() }}>{x.branco}</button></div>
+      </div>}
       <h2>{t.descrever.ou}</h2>
       <ul>{cartoes}</ul>
       <h2 id="titulo-pontes">{x.pontes}</h2>

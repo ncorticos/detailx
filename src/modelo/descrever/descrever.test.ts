@@ -38,7 +38,7 @@ describe('regras', () => {
     ['chuveiro sem degrau, betoniha de 6', { modelo: 'banho', betonilha: 60 }],
   ])('%s', (frase, esperado) => { const i = ler(frase); expect(resumo(i)).toEqual(esperado); expect(propor(i, t).faltas).toEqual([]) })
 
-  it('os exemplos da app leem-se sem nada por entrar', () => { for (const f of t.descrever.frases) { const i = ler(f); expect([f, propor(i, t).faltas, i.semUso]).toEqual([f, [], []]) } })
+  it('frases correntes leem-se sem nada por entrar', () => { for (const f of ['Fachada com capoto de EPS de 10 cm, tijolo de 15 e reboco por dentro', 'Cobertura plana invertida com 14 cm de XPS, brita por cima e platibanda de 30 cm', 'Sapata de 70 x 35 cm e pavimento térreo isolado com 10 cm de XPS', 'Parede com 8 de isolamento e tijolo de 22']) { const i = ler(f); expect([f, propor(i, t).faltas, i.semUso]).toEqual([f, [], []]) } })
 
   it.each<[string, string, string]>([
     ['parede com 40 cm de cortiça', '40 cm de cortiça', 'limites'], ['parede de 30 cm com cortiça', 'parede de 30 cm', 'parede'], ['cobertura com 15 cm de brita e XPS', '15 cm de brita', 'fixo'],
