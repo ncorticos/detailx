@@ -9,7 +9,7 @@ export const PONTES: [NomeModelo, RegExp][] = [
 export const VENTILADA = /(fachadas?|paredes?)( (exterior(es)?|em|de|com))*( (pedra|granito|marmore|calcario|tijolo))? ventiladas?|(fachadas?|paredes?) (com |de )?(uma )?caixa de ar (muito )?ventilada|revestimento ventilado/g
 /** Cobertura ajardinada, também dita verde. */
 export const AJARDINADA = /(coberturas?|telhados?|terracos?)( (planas?|invertidas?|extensivas?))*( em)? (ajardinad[oa]s?|verdes?|com (jardim|relva|plantas|vegetacao))( (extensiv|intensiv|invertid)[oa]s?)?|jardi(m|ns) (na|sobre a|em) (cobertura|laje)/g
-/** Guarda de varanda. A de uma escada ainda não se desenha. */
+/** Guarda de varanda. A de uma escada tem modelos próprios. */
 export const GUARDA = /guarda-?corpos?|guardas?( metalicas?)?( (d[ae]|em|na|para)( a)?( (vidro|ferro|aco|inox|aluminio|madeira|betao|varandas?))?)?( (d[ae]|em|na)( (vidro|varandas?))?)?/g
 export const GUARDAS: [NomeModelo, RegExp][] = [
   ['guardaFrente', /(a|na|pela|de|por) (face|frente)( da (laje|varanda))?|fixacao (frontal|lateral)|topo da laje|sem furar|bordo da laje|de lado/g], ['guardaTopo', /(por|em) cima( da (laje|varanda))?|sobre a (laje|varanda)|(no|ao) (pavimento|chao)|chapa de base/g],
@@ -20,6 +20,8 @@ export const NAO_ESCADA = /(paredes?|fachadas?|portas?|janelas?|caixas?|guardas?
 export const ESCADAS: [NomeModelo, RegExp][] = [
   ['escadaArranque', /arranque|primeiros? degraus?|inicio|base|em baixo|(pe|parte de baixo) da escada/g], ['escadaChegada', /chegada|ultimos? degraus?|topo|cimo|em cima|parte de cima|patamar( superior)?/g],
 ]
+/** Guarda de escada: com estas palavras, é o corte pela fixação. */
+export const GUARDA_CORTE = /suportes?|fixac(ao|oes)|fixad[oa]s?|cortes?(?! termicos?)|chumbador(es)?|(de lado|a face)( d[oa] (lanco|escada))?/g
 /** Corrimão de escada. Com «parede» ou «suporte», é o corte pela fixação. */
 export const CORRIMAO = /corrima(o|os)|corrimoes/g
 export const CORRIMAOS: [NomeModelo, RegExp][] = [

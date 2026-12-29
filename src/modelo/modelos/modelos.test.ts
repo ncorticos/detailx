@@ -74,6 +74,22 @@ describe('regras de construção', () => {
     expect(r.faltam).toEqual([]); expect(r.total).toBeCloseTo(3.294, 2); expect(r.U).toBeCloseTo(0.304, 3)
     for (const local of ['lisboa', 'guarda', 'braganca'] as const) { const g = calcularCondensacao(r, { vapor: { local, uso: 55 } }); expect(g.estado).toBe('feito'); expect(g.risco, local).toEqual([]); expect(g.riscoNoMaximo, local).toBe(false) }
   })
+  it('guarda da escada: alturas certas, menos de 90 mm entre varões e corrimão livre', () => {
+    for (const espelho of [160, 180]) for (const cobertor of [280, 290, 320]) {
+      const d = criar('escadaGuarda', { espelho, cobertor }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, U = 4 * cobertor, Z = 5 * espelho
+      for (const x of [cobertor, 2 * cobertor, 3 * cobertor]) { const y = espelho * (x / cobertor + 1) + 1000; expect(em(x, y - 5)).toBe('aco'); expect(em(x, y + 5)).toBeUndefined() }
+      for (const x of [U + 10, 6 * cobertor - 5]) { expect(em(x, Z + 1095)).toBe('aco'); expect(em(x, Z + 1105)).toBeUndefined() }
+      // Vão livre à altura do joelho, ao longo de toda a guarda
+      let vao = 0, maior = 0; for (let x = cobertor / 6; x < 6 * cobertor - 60; x++) { const y = (Math.min(Math.floor(x / cobertor), 4) + 1) * espelho + 300; if (em(x, y) === 'aco') vao = 0; else maior = Math.max(maior, ++vao) }
+      expect(maior).toBeLessThanOrEqual(90); expect(maior).toBeGreaterThan(50)
+    }
+    for (const alturaCorrimao of [850, 900]) for (const pedraCobertor of [20, 40]) {
+      const d = criar('escadaGuardaCorte', { alturaCorrimao, pedraCobertor }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
+      expect(em(-55, 998)).toBe('aco'); expect(em(-55, 1002)).toBeUndefined(); expect(em(35, alturaCorrimao - 2)).toBe('madeira'); expect(em(35, alturaCorrimao + 2)).toBeUndefined()
+      for (let x = -34; x < 15; x += 3) expect(em(x, alturaCorrimao - 20), `${x}`).toBeUndefined()
+      expect(em(-30, -10)).toBeUndefined(); expect(em(-20, -pedraCobertor + 1)).toBe('pedra-natural'); expect(em(60, -140)).toBe('aco-inox')
+    }
+  })
   it('corrimão: altura, prolongamentos e folgas do DL 163/2006 em todas as medidas', () => {
     for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const alturaCorrimao of [850, 900]) for (const diametro of [35, 50]) {
       const d = criar('corrimaoEscada', { espelho, cobertor, alturaCorrimao, diametro }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, topo = 5 * espelho + alturaCorrimao

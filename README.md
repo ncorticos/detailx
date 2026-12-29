@@ -24,6 +24,7 @@ Página: https://ncorticos.github.io/detalhes-construtivos/ (a app está em `app
 - `modelos/coberturaAjardinada.ts`: cobertura ajardinada invertida. Camadas e espessuras mínimas segundo a FLL e a NTJ 11C, lidas em F. Lopes, *Avaliação do desempenho técnico de coberturas verdes*, IST, 2016. A terra tem o valor do catálogo do CTE. A drenagem conta como polietileno maciço no U e como placa sem furos no Glaser: as duas hipóteses são as piores.
 - `modelos/claraboia.ts`: claraboia sobre murete em cobertura plana invertida. Os 200 mm de impermeabilização acima da brita são do CTE, DB HS 1, 2.4.4.1.2.
 - `modelos/corrimao.ts`: corrimão de escada, no suporte à parede e ao longo de um lanço. A altura, os prolongamentos, o diâmetro e as folgas são do DL 163/2006, secções 2.4.9 e 4.11.
+- `modelos/guardaEscada.ts`: guarda metálica do lado aberto da escada, em alçado e em corte pela fixação. As alturas, 1000 e 1100 mm, vêm de um resumo da NP 4491:2009; falta confirmá-las na norma.
 - `modelos/escada.ts`: escada interior de betão forrada a pedra, no arranque e na chegada. Os limites do espelho, do cobertor e do focinho são os do DL 163/2006, secção 2.4.3.
 - `modelos/guarda.ts`: guarda de varanda à face da laje ou por cima dela. A altura é a da NP 4491:2009.
 - `src/modelo/balancoAnual.ts`: água que condensa e seca em cada mês, pela EN ISO 13788:2012. Os testes comparam com os exemplos dos anexos C e D. O texto e o gráfico estão em `relatorioBalanco.ts`.

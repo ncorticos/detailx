@@ -29,7 +29,7 @@ const TIPOS: [NomeLigacao, RegExp][] = [
 const SO_NO_CATALOGO = /\blsf\b|aco leve|estrutura (leve )?(de |em )?aco|steel fram[a-z]*|paine(l|is)|\bclt\b|madeira lamelada|estrutura (de |em )?madeira|canhamo|bloco termico|blocos? (de betao (leve )?)?termo-?acusticos?|(paredes?|panos?) dupl[oa]s?|caixas? de ar|intersticial|intercalar|intercalad[oa]|interposto|entre (os )?(dois )?panos|tetos? falsos?|vigas? invertidas?|ombreiras?|telhas?|telhados?|beira(l|is)|palas?|divisorias?|soleiras?/
 /** Ainda não há desenho: faz-se o mais parecido e diz-se. */
 /** A guarda, a escada e o corrimão têm modelo próprio, mas não entram no desenho de outra ligação. */
-const motivoDe = (trecho: string) => (/^(guardas?(?!.*escada)|escadas?|corrim)/i.test(trecho) ? 'aParte' : 'semDesenho') as 'aParte' | 'semDesenho'
+const motivoDe = (trecho: string) => (/^(guardas?|escadas?|corrim)/i.test(trecho) ? 'aParte' : 'semDesenho') as 'aParte' | 'semDesenho'
 const SEM_DESENHO = /(?<!caixas? d[ae]s? )escadas?(?! comu)|corrimaos?|corrimoes|guarda-?corpos?|guardas?( (d[ae]|em|metalicas?)( (vidro|ferro|aco|inox|aluminio|madeira|betao|varanda))?)|rampas?|floreiras?|(fachadas?|paredes?) cortina|fachadas?-cortina|claraboias?|chamines?|lareiras?|piscinas?|elevador(es)?|caleiras?|algeroz(es)?|port(ao|oes)|pergulas?|muros?|pocos? de luz|juntas? de dilatacao|brise-?soleil|lanternins?/
 
 /** «isolamento … por dentro», sem outra coisa pelo meio. */
