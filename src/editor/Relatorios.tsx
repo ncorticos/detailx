@@ -5,6 +5,7 @@ import { escreverSvg } from '../exportar/svg'
 import { calcularCarbono } from '../modelo/carbono'
 import { calcularBalancoAnual } from '../modelo/balancoAnual'
 import { calcularCondensacao, VAPOR_INICIAL } from '../modelo/condensacao'
+import { calcularExigencias } from '../modelo/exigencias'
 import type { LinhaRelatorio } from '../modelo/relatorio'
 import { caixaFormas, formasDesenho, transformar } from '../modelo/desenho'
 import { dizerPonto, passoDaSeta } from '../modelo/teclado'
@@ -15,6 +16,7 @@ import { documentoDe, nomeCompleto } from '../modelo/projeto'
 import { relatorioBalanco } from '../modelo/relatorioBalanco'
 import { LARGURA_GLASER, relatorioCondensacao } from '../modelo/relatorioCondensacao'
 import { relatorioCarbono } from '../modelo/relatorioCarbono'
+import { relatorioExigencias } from '../modelo/relatorioExigencias'
 import { relatorioSom } from '../modelo/relatorioSom'
 import { relatorioTermico } from '../modelo/relatorioTermico'
 import { calcularSom } from '../modelo/som'
@@ -27,6 +29,7 @@ import { RelatorioPontes } from './RelatorioPontes'
 import { Separadores } from './Separadores'
 import { BalancoAnual } from './BalancoAnual'
 import { Condensacao } from './Condensacao'
+import { EscolhasLegais } from './Exigencias'
 import { Fonte, TabelaRelatorio } from './TabelaRelatorio'
 import { FolhaRelatorios } from './FolhaRelatorios'
 
@@ -83,11 +86,11 @@ function Desenho({ doc, linha, marcar, aoMarcar, comPonte }: { comPonte: boolean
   )
 }
 
-const CALCULOS = ['termica', 'carbono', 'som'] as const, ABAS = [...CALCULOS, 'pontes'] as const
+const CALCULOS = ['termica', 'carbono', 'som', 'exigencias'] as const, ABAS = [...CALCULOS, 'pontes'] as const
 /** Ordem das folhas do PDF. */
-const FOLHAS = ['termica', 'condensacao', 'balanco', 'carbono', 'som'] as const
+const FOLHAS = ['termica', 'condensacao', 'balanco', 'carbono', 'som', 'exigencias'] as const
 export type Aba = (typeof ABAS)[number]
-export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Exclude<Aba, 'pontes'> | 'vapor' }
+export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Exclude<Aba, 'pontes' | 'exigencias'> | 'vapor' }
 
 export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudarAba(a: Aba): void; aoPreencher(p: Preencher): void }) {
   const projeto = useEditor((s) => s.projeto), ativo = useEditor((s) => s.ativo)
@@ -100,15 +103,17 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
   const doc = useMemo(() => documentoDe(projeto, d.id), [projeto, d.id])
   // O clima escolhido numa linha serve de partida para as outras da mesma obra
   const clima = useMemo(() => projeto.detalhes.flatMap((y) => y.linhas ?? []).find((l) => l.vapor)?.vapor, [projeto])
+  const legal = useMemo(() => projeto.detalhes.flatMap((y) => y.linhas ?? []).find((l) => l.legal)?.legal, [projeto])
   const linhas = d.linhas ?? [], guardada = linhas.find((l) => l.id === linhaId) ?? linhas[0]
-  const linha = useMemo(() => (guardada && !guardada.vapor && clima ? { ...guardada, vapor: { ...clima, uso: VAPOR_INICIAL.uso } } : guardada), [guardada, clima])
+  const linha = useMemo(() => guardada && { ...guardada, ...(!guardada.vapor && clima ? { vapor: { ...clima, uso: VAPOR_INICIAL.uso } } : {}), ...(!guardada.legal && legal ? { legal } : {}) }, [guardada, clima, legal])
   const conta = useMemo(() => (linha ? calcularTermica(doc, linha) : null), [doc, linha])
   const condensacao = useMemo(() => (conta && linha ? calcularCondensacao(conta, linha) : null), [conta, linha])
   const balanco = useMemo(() => (conta && linha && condensacao ? calcularBalancoAnual(conta, linha, condensacao) : null), [conta, linha, condensacao])
+  const exigencias = useMemo(() => (conta && linha ? calcularExigencias(conta, linha) : null), [conta, linha])
   const relatorios = useMemo(() => {
     const carbono = linha && calcularCarbono(doc, linha), som = linha && calcularSom(doc, linha)
-    return conta && condensacao && balanco && carbono && som ? { termica: relatorioTermico(conta, t), condensacao: relatorioCondensacao(condensacao, t), balanco: relatorioBalanco(balanco, LARGURA_GLASER, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos) } : null
-  }, [doc, linha, conta, condensacao, balanco])
+    return conta && condensacao && balanco && carbono && som && exigencias ? { termica: relatorioTermico(conta, t), condensacao: relatorioCondensacao(condensacao, t), balanco: relatorioBalanco(balanco, LARGURA_GLASER, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos), exigencias: relatorioExigencias(exigencias, t) } : null
+  }, [doc, linha, conta, condensacao, balanco, exigencias])
   const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
   const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && FOLHAS.map((y) => relatorios[y]), [relatorios])
   const vazio = !d.objetos.length
@@ -127,6 +132,8 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
     const l = { id: novoId(), a, b }
     definirLinha(d.id, l); setLinhaId(l.id); setMarcar(false); setErro(null)
   }
+  const formula = rel && <><h2>{x.formula}</h2>
+    <div className="formula">{rel.formula.map((f) => <div key={f}>{f}</div>)}{rel.fonteFormula && <div><Fonte texto={rel.fonteFormula.texto} url={rel.fonteFormula.ligacao} /></div>}{aba !== 'exigencias' && <div><a href="../contas/" target="_blank" rel="noopener noreferrer">{t.contas.ver}</a></div>}</div></>
   return (
     <section role="main" className="pagina relatorios" aria-label={t.paginas.relatorios}>
       <div className="esquerda">
@@ -154,10 +161,11 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           {rel.avisos.map((a) => <p key={a} className="diferente">{a}</p>)}
           {aba === 'termica' && <label className="opcao"><input type="checkbox" checked={conta.entreEspacos} onChange={(e) => { const { entreEspacos: _, ...l } = guardada; definirLinha(d.id, e.target.checked ? { ...l, entreEspacos: true } : l) }} />{x.entre}</label>}
           {aba === 'termica' && conta.caixa && <><div className="campo ventilacao"><label htmlFor="rel-ventilacao">{x.ventilacao}</label><select id="rel-ventilacao" value={conta.caixa.ventilacao ?? 'nao'} onChange={(e) => { const { ventilacao: _, ...l } = guardada; definirLinha(d.id, e.target.value === 'nao' ? l : { ...l, ventilacao: e.target.value as Ventilacao }) }}>{(['nao', ...VENTILACOES] as const).map((k) => <option key={k} value={k}>{x.ventilacoes[k]}</option>)}</select></div><p className="nota">{x.ventilacaoNota}</p></>}
-          <h2>{x.formula}</h2>
-          <div className="formula">{rel.formula.map((f) => <div key={f}>{f}</div>)}{rel.fonteFormula && <div><Fonte texto={rel.fonteFormula.texto} url={rel.fonteFormula.ligacao} /></div>}<div><a href="../contas/" target="_blank" rel="noopener noreferrer">{t.contas.ver}</a></div></div>
+          {aba === 'exigencias' && exigencias && <EscolhasLegais conta={exigencias} aoMudar={(legal) => definirLinha(d.id, { ...guardada, legal })} />}
+          {aba !== 'exigencias' && formula}
           <h2>{rel.dados}</h2>
-          <TabelaRelatorio rel={rel} aoPreencher={(l) => preencher(l, aba)} />
+          <TabelaRelatorio rel={rel} aoPreencher={(l) => { if (aba !== 'exigencias') preencher(l, aba) }} />
+          {aba === 'exigencias' && formula}
           <h2>{x.naoInclui}</h2>
           <ul>{rel.exclusoes.map((e) => <li key={e}>{e}</li>)}</ul>
           {aba === 'termica' && condensacao && relatorios && <Condensacao doc={doc} linha={linha} conta={condensacao} rel={relatorios.condensacao} aoMudar={(vapor) => definirLinha(d.id, { ...guardada, vapor })} aoPreencher={(l) => preencher(l, condensacao.camadas[l.numero! - 1].R === null ? 'termica' : 'vapor')} />}

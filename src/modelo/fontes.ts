@@ -9,6 +9,10 @@ export const GUIA = (pagina: number) => `Guia SCE, Parâmetros de Cálculo, p. $
 export const ITE50 = (quadro: string, pagina: string) => `ITE 50 do LNEC (versão atualizada de 2006), quadro ${quadro}, p. ${pagina}`
 export const MANUAL = 'Manual SCE, p. 48 a 50 (EN ISO 6946)'
 export const MANUAL_VENTILADA = 'Manual SCE, p. 48, 51 e 52 (EN ISO 6946)'
+export const MANUAL_ZONAS = 'Manual SCE, p. 32 a 34, tabelas 7 e 9'
+export const PORTARIA_138I = 'Portaria 138-I/2021, anexo I, 1.2'
+export const RRAE = 'RRAE (DL 129/2002, redação do DL 96/2008)'
+export const RT_SCIE = 'RT-SCIE (Portaria 1532/2008, redação da Portaria 135/2020)'
 export const CTE_HR = 'CTE DB-HR, Espanha, p. HR A-8, expressões A.15 e A.16'
 export const CTE_MATERIAIS = (pagina: number) => `Catálogo de Elementos Constructivos do CTE, Espanha, «Materiales y productos», p. ${pagina}`
 export const CTE_CONDENSACOES = 'CTE, DA DB-HE/2, Espanha, p. 3 a 10 (baseado na EN ISO 13788)'
@@ -32,7 +36,10 @@ const LIGACOES: [inicio: string, url: string][] = [
   [PRECERAM, 'https://preceram.pt/termico-e-acustico/'],
   [CANHAMOR, 'https://www.canhamorhemp.com/ficha-tecnica-ecoblocos/'], [MOODLAM, 'https://itecons.uc.pt/attachments/1135'],
   [ARTEBEL['bloco-termoacustico'], 'https://www.artebel.pt/storage/uploads/base/ficheiros/declaracao_desempenho_bloco_termoacustico.pdf'], [ARTEBEL['bloco-termico'], 'https://www.artebel.pt/storage/uploads/base/ficheiros/declaracao_desempenho_bloco_termoproetics.pdf'],
-  ['Manual SCE', 'https://www.sce.pt/wp-content/uploads/2021/07/Manual-SCE.pdf'],
+  ['Manual SCE', 'https://www.sce.pt/wp-content/uploads/2024/02/Manual-SCE-05022023.pdf'],
+  [PORTARIA_138I, 'https://files.diariodarepublica.pt/1s/2021/07/12602/0001200053.pdf'],
+  ['RRAE', 'https://files.diariodarepublica.pt/1s/2008/06/11000/0335903372.pdf'],
+  ['RT-SCIE', 'https://files.dre.pt/1s/2020/06/10700/0000200214.pdf'],
 ]
 /** Endereço de uma fonte conhecida, ou o que o próprio texto trouxer. */
 export function ligacaoDe(fonte: string): string | null {

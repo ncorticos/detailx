@@ -6,8 +6,8 @@ import type { Arte } from './materiais'
 import { modelos, type Medidas, type Trocas } from './modelos'
 import { projetoDe } from './projeto'
 import { CLIMAS } from './clima'
-import { USOS, VENTILACOES } from './tipos'
-import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, LinhaCalculo, Objeto, Projeto, Psi, Vapor, Versao } from './tipos'
+import { ALTURAS, EDIFICIOS, USOS, VENTILACOES, ZONAS } from './tipos'
+import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, Legal, LinhaCalculo, Objeto, Projeto, Psi, Vapor, Versao } from './tipos'
 import { cor, data, falhar, id, Invalido, lista, medida, numero, objeto, ponto, semRepetir, sim, texto, um, type Dados } from './validar'
 
 export const FORMATO = 'detalhes-construtivos'
@@ -96,12 +96,16 @@ function lerVapor(v: unknown, onde: string): Vapor {
   if (humidade !== undefined && humidade > 100) falhar(`${em}.humidade`)
   return { local, uso, outro: { ...(o.temperatura === undefined ? {} : { temperatura: numero(o.temperatura, `${em}.temperatura`) }), ...(humidade === undefined ? {} : { humidade }), ...(o.fonte === undefined ? {} : { fonte: texto(o.fonte, `${em}.fonte`) }) } }
 }
+function lerLegal(v: unknown, em: string): Legal {
+  const l = objeto(v, em)
+  return { edificio: um(l.edificio, EDIFICIOS, `${em}.edificio`), altura: um(l.altura, ALTURAS, `${em}.altura`), ...(l.zona === undefined ? {} : { zona: um(l.zona, ZONAS, `${em}.zona`) }) }
+}
 function lerLinhas(v: unknown, onde: string): LinhaCalculo[] {
   const linhas = lista(v, onde).map((x, i): LinhaCalculo => {
     const em = `${onde}[${i}]`, l = objeto(x, em), a = ponto(l.a, `${em}.a`), b = ponto(l.b, `${em}.b`)
     // Só horizontal ou vertical, e com comprimento
     if ((a.x === b.x) === (a.y === b.y)) falhar(`${em}.b`)
-    return { id: id(l.id, `${em}.id`), a, b, ...(l.entreEspacos === undefined ? {} : { entreEspacos: sim(l.entreEspacos, `${em}.entreEspacos`) }), ...(l.ventilacao === undefined ? {} : { ventilacao: um(l.ventilacao, VENTILACOES, `${em}.ventilacao`) }), ...(l.vapor === undefined ? {} : { vapor: lerVapor(l.vapor, `${em}.vapor`) }) }
+    return { id: id(l.id, `${em}.id`), a, b, ...(l.entreEspacos === undefined ? {} : { entreEspacos: sim(l.entreEspacos, `${em}.entreEspacos`) }), ...(l.ventilacao === undefined ? {} : { ventilacao: um(l.ventilacao, VENTILACOES, `${em}.ventilacao`) }), ...(l.vapor === undefined ? {} : { vapor: lerVapor(l.vapor, `${em}.vapor`) }), ...(l.legal === undefined ? {} : { legal: lerLegal(l.legal, `${em}.legal`) }) }
   })
   semRepetir(linhas.map((l) => l.id), onde)
   return linhas

@@ -19,6 +19,11 @@ Regras:
 | EN ISO 6946 | Coeficiente U | Só o método, por fontes indiretas |
 | ITE 50, do LNEC | Condutibilidades térmicas | Publicação |
 | CTE, código espanhol: DB HS 1, DB SUA 1 e DB SUA 2 | Impermeabilização, guardas e vidro, onde não há regra portuguesa conhecida | Documentos oficiais. Não obriga em Portugal |
+| Portaria 138-I/2021, anexo I, 1.2 | U máximo por zona climática, separador «Exigências» (`exigencias.ts`) | Texto do Diário da República, tabelas 1 a 6. Só as tabelas 1 a 4 estão na app |
+| Manual SCE, versão publicada em sce.pt em fevereiro de 2024 | Zonas climáticas (tabelas 7, 9 e 116) e ψ por defeito (tabela 34, só em texto) | As tabelas usadas são iguais às da versão de 2021 |
+| RRAE (DL 129/2002), redação do DL 96/2008 | Índices de som pedidos, artigos 5.º e 6.º | Texto do Diário da República. O DL 95/2019 só muda o n.º 8 do artigo 5.º, para a reabilitação |
+| RT-SCIE (Portaria 1532/2008), redação da Portaria 135/2020 | Reação ao fogo: artigo 7.º, quadros III a V, e artigo 10.º, n.os 11 e 12 | Texto do Diário da República. As alturas (9, 28 e 50 m) são do anexo I |
+| RGEU (DL 38 382/1951), artigo 46.º | Degraus em habitação coletiva: até 193 mm de espelho e desde 250 mm de cobertor; 175 e 280 mm com três a cinco pisos sem elevador. Regra dada à IA | Cópia da Câmara de Viseu. Em vigor à data, segundo o Diário da República; a revogação foi adiada |
 | EN 12600 | Classes de rotura do vidro | Citada através do CTE |
 
 ### Números da prNP 4491:2009
@@ -42,12 +47,12 @@ A app desenha as dimensões. Não verifica a resistência: as forças ficam aqui
 
 | Documento | Para quê |
 |---|---|
-| Portaria 138-I/2021 | Limites de U por zona climática |
-| Despacho e manual do SCE em vigor | Zonas climáticas, valores de ψ por defeito e regras de cálculo |
-| DL 129/2002 (RRAE), alterado pelos DL 96/2008 e 95/2019 | Exigências de isolamento sonoro |
-| DL 220/2008 e Portaria 1532/2008, com as alterações | Reação e resistência ao fogo de fachadas, coberturas e escadas |
-| RGEU (DL 38 382/1951) | Regras gerais das edificações. Confirmar se continua em vigor: a revogação prevista para junho de 2026 terá sido adiada |
-| Guias do LNEC sobre ETICS e fachadas ventiladas | Pormenores de remate |
+| Manual SCE, tabelas 27 a 31 | U de pavimentos e paredes enterradas, a partir da profundidade e da dimensão do piso. Já lidas; falta a app pedir essas medidas |
+| Portaria 138-I/2021, tabela 6 | U máximo de janelas. A app ainda não calcula janelas |
+| RT-SCIE, artigos 7.º a 10.º | Resistência ao fogo de faixas entre vãos, empenas e coberturas |
+| Publicação do LNEC sobre ETICS (projeto WGB_Shield) | Remates e durabilidade. Encontrada, por ler |
+
+Os guias do LNEC sobre fachadas ventiladas não foram encontrados em acesso livre. Rever estes diplomas quando sair a transposição da diretiva europeia dos edifícios (UE 2024/1275), que deve mudar os máximos de U.
 
 ### Pagas
 

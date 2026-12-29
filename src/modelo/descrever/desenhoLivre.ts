@@ -10,6 +10,8 @@ import { pecaEm, pecasDe, type Peca } from '../pecas'
 import { relatorioCondensacao } from '../relatorioCondensacao'
 import { relatorioTermico } from '../relatorioTermico'
 import { calcularTermica } from '../termica'
+import { calcularExigencias } from '../exigencias'
+import { relatorioExigencias } from '../relatorioExigencias'
 import { ESCALAS, novoId, VENTILACOES, type Documento, type LinhaCalculo, type Objeto, type Ponto } from '../tipos'
 import { medidasDe } from './regras'
 
@@ -167,5 +169,5 @@ export const escreverCorrecao = (l: Problema[], t: Textos) => `${t.descrever.liv
 /** Contas da app sobre a linha que a IA marcou. Null se não houver linha. */
 export function avaliar(doc: Documento, t: Textos) {
   const linha = doc.linhas?.[0], r = linha && calcularTermica(doc, linha)
-  return linha && r ? { termica: relatorioTermico(r, t), condensacao: relatorioCondensacao(calcularCondensacao(r, linha), t) } : null
+  return linha && r ? { termica: relatorioTermico(r, t), condensacao: relatorioCondensacao(calcularCondensacao(r, linha), t), exigencias: relatorioExigencias(calcularExigencias(r, linha), t) } : null
 }

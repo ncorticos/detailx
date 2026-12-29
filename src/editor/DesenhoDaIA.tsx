@@ -29,7 +29,7 @@ export function DesenhoDaIA({ desenho: { doc, escolhas, avisos }, duvidas, aoJun
     {duvidas.length > 0 && <><h2>{x.duvidas}</h2><ul className="duvidas">{duvidas.map((d) => <li key={d}>{d}</li>)}</ul></>}
     <h2>{l.avaliacao}</h2>
     {conta ? <>
-      {[conta.termica, conta.condensacao].map((r) => <div key={r.titulo} className="conta"><p><b>{r.resultado}{r.nota && ` ${r.nota}`}</b></p>{r.complemento && <p className="nota">{r.complemento}</p>}{r.avisos.map((a) => <p key={a}>{a}</p>)}</div>)}
+      {[conta.termica, conta.condensacao, conta.exigencias].map((r) => <div key={r.titulo} className="conta"><p><b>{r.resultado}{r.nota && ` ${r.nota}`}</b></p>{r.complemento && <p className="nota">{r.complemento}</p>}{r.avisos.map((a) => <p key={a}>{a}</p>)}</div>)}
       <p className="nota">{l.contas}</p>
     </> : <p>{l.semLinha}</p>}
     <p className="nota">{l.limite}</p>

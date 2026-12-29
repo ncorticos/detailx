@@ -41,7 +41,17 @@ export interface LinhaCalculo { id: string; a: Ponto; b: Ponto
   entreEspacos?: boolean
   /** Da caixa de ar mais próxima do exterior. Sem isto conta como não ventilada. */
   ventilacao?: Ventilacao
-  vapor?: Vapor }
+  vapor?: Vapor
+  legal?: Legal }
+export const EDIFICIOS = ['habitacao', 'isolada', 'servicos'] as const
+export type Edificio = (typeof EDIFICIOS)[number]
+/** Altura do edifício para a segurança contra incêndio: até 9 m, até 28 m e acima. */
+export const ALTURAS = ['baixa', 'media', 'alta'] as const
+export type Altura = (typeof ALTURAS)[number]
+export const ZONAS = [1, 2, 3] as const
+export type Zona = (typeof ZONAS)[number]
+/** De que dependem as exigências legais. Sem `zona`, vale a do local do clima. */
+export interface Legal { edificio: Edificio; altura: Altura; zona?: Zona }
 export const VENTILACOES = ['fraca', 'forte'] as const
 export type Ventilacao = (typeof VENTILACOES)[number]
 /** Condições da verificação das condensações. */

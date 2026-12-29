@@ -1,6 +1,7 @@
 // Separador «Pontes térmicas» dos relatórios: comprimento, ψ e referência de cada ligação do projeto.
 import { useState } from 'react'
 import { useEditor } from '../estado/editor'
+import { ligacaoDe } from '../modelo/fontes'
 import { CATALOGO_PTL } from '../modelo/ponteTermica'
 import { nomeCompleto } from '../modelo/projeto'
 import { decimal } from '../modelo/relatorio'
@@ -43,7 +44,7 @@ export function RelatorioPontes({ ligacoes, rel }: { ligacoes: Ligacao[]; rel: R
         <button onClick={() => { const { fora: _, ...resto } = escolhido.psi ?? {}; definirPsi(escolhido.id, resto) }}>{s.contar}</button></div>}
       {ligacoes.length > 0 && <>
         <h2>{x.formula}</h2><div className="formula">{rel.formula.map((f) => <div key={f}>{f}</div>)}</div>
-        <h2>{s.fonteTitulo}</h2><p>{s.fonte} <a href={CATALOGO_PTL} target="_blank" rel="noopener noreferrer">{s.abrirCatalogo}</a></p>
+        <h2>{s.fonteTitulo}</h2><p>{s.fonte} <a href={CATALOGO_PTL} target="_blank" rel="noopener noreferrer">{s.abrirCatalogo}</a></p><p>{s.defeito} <a href={ligacaoDe('Manual SCE')!} target="_blank" rel="noopener noreferrer">{s.abrirManual}</a></p>
         <h2>{x.naoInclui}</h2><ul>{rel.exclusoes.map((e) => <li key={e}>{e}</li>)}</ul>
       </>}
     </>

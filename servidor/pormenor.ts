@@ -23,7 +23,7 @@ export function prepararPormenor(p: Pedido): Pormenor {
   if ('nenhum' in l) return { recusado: [s.semNada] }
   if (!('desenho' in l)) return { doc: 'situacao' in l ? proporSituacao(l.situacao, t).doc : propor(l.interpretacao, t).doc, escolhas: [], avisos: [], duvidas: l.duvidas, contas: [] }
   const c = avaliar(l.desenho.doc, t)
-  return { ...l.desenho, duvidas: l.duvidas, contas: c ? [c.termica, c.condensacao].flatMap((r) => [`${r.resultado}${r.nota && ` ${r.nota}`}`, ...r.avisos]) : [] }
+  return { ...l.desenho, duvidas: l.duvidas, contas: c ? [c.termica, c.condensacao, c.exigencias].flatMap((r) => [`${r.resultado}${r.nota && ` ${r.nota}`}`, ...(r === c.exigencias ? [r.complemento!] : []), ...r.avisos]) : [] }
 }
 
 /** O que a IA lê depois de desenhar. */
