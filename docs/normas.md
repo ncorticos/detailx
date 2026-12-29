@@ -98,7 +98,7 @@ Recebidas do Nuno em 29/12/2026, para consulta. Várias são rascunhos, ediçõe
 
 ### Teses e relatórios recebidos
 
-Recebidos do Nuno em 29/12/2026. Nenhum é norma nem traz os quadros da EN ISO 10456 ou o texto da EN ISO 12354-2. Pesquisados por tema, não lidos de ponta a ponta.
+Recebidos do Nuno em 29/12/2026. Nenhum é norma nem traz os quadros da EN ISO 10456 ou o texto completo da EN ISO 12354-2. Pesquisados por tema, não lidos de ponta a ponta.
 
 | Documento | O que serve |
 |---|---|
@@ -109,6 +109,10 @@ Recebidos do Nuno em 29/12/2026. Nenhum é norma nem traz os quadros da EN ISO 1
 | C. Andrade, tese da Universidade de Valladolid, 2009 | Num caso real de tijolo em Espanha, o método detalhado da EN 12354-1 deu o valor medido (39 dB) e o simplificado deu 41 dB (p. 257 e 258) |
 | M. Anjos, dissertação da FCT-UNL, 2013 | Inquérito sobre conforto acústico em três empreendimentos de Lisboa. Contexto, sem dados para a app |
 | G. Lopes, «Isolamento activo a ruídos de percussão em pavimento flutuante», IST, 2009 | Traz as fórmulas da EN 12354-2:2000 para a percussão, incluindo a simplificada (p. 7 a 10) |
+| A. Ferreira, «Soluções Técnicas para Isolamento Sonoro de Edifícios de Habitação», IST, 2007 | ΔLw de 29 pisos flutuantes à venda em Portugal, dado pelos fabricantes (tabelas 4.1 a 4.4, p. 56 a 68): cortiça, lã mineral, fibra de coco, borracha e polietileno. Com aglomerado negro de cortiça: 23 dB com 10 mm, 21 a 22 dB com 20 mm, 20 dB com 40 mm |
+| N. Silva, relatório de estágio de mestrado, ISEP, 2016 | O quadro de K completo (p. 50), igual ao da FEUP. ΔLw de cortiça sob 40 mm de betonilha com tacos de pinho (tabela 3.7, p. 52): 18 a 19 dB com 10 mm, 20 dB com 20 e com 40 mm |
+| B. Fengler e outros, artigo da Giner (ID163) | Num edifício real no Brasil, a EN 12354:2000 e a ISO 12354:2017 deram a mesma percussão, com 1 dB de diferença no máximo. Medido: 79 dB; calculado: 80 dB pelas duas |
+| J. Pietilä, tese de mestrado, Universidade Aalto, 2022 | Compara cálculo e medição da percussão com o método detalhado. Não traz valores para a app |
 | F. Couto, resumo alargado | Som abaixo de 200 Hz. Fora do que a app calcula |
 
 Se a app passar a estimar o som entre compartimentos, usar o método detalhado e mostrar a margem de 2 dB.
@@ -152,7 +156,7 @@ Nenhuma impede o que a app faz hoje.
 | Prioridade | Documento | Para quê |
 |---|---|---|
 | 1 | EN ISO 10456:2007, completa | Comparar os λ e os μ que as teses não trazem |
-| 2 | EN ISO 12354-2:2017 | Ver se o método simplificado mudou desde 2000 |
+| 2 | EN ISO 12354-2:2017 (deixou de ser urgente) | Ver se o método simplificado mudou desde 2000. O artigo da Giner só viu 1 dB de diferença |
 | 3 | EN ISO 10077-1:2017 e EN ISO 10077-2:2017 | Confirmar os quadros e as caixas de ar na edição em vigor |
 | 3 | EN 13969 | Membranas betuminosas enterradas |
 | 3 | NP 4491:2009, versão final | Só para a citar diretamente |
