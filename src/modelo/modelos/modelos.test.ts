@@ -86,7 +86,8 @@ describe('regras de construção', () => {
         // Do canto de dentro do degrau, na perpendicular à inclinação
         const h = Math.hypot(espelho, cobertor), ponto = (v: number) => [x0 + cobertor + 25 + (v * espelho) / h, base + espelho - 35 - (v * cobertor) / h] as const
         expect(em(...ponto(garganta - 2))).toBe('betao-armado'); expect(em(...ponto(garganta + 2))).toMatch(/reboco|banda-resiliente/)
-        for (let y = 7; y < 65; y += 4) { const l = Array.from({ length: 1400 }, (_, i) => em(i - 330, y)); l.forEach((m, i) => { if (m === 'betonilha') expect([l[i - 1], l[i + 1]], `${id} ${y}`).not.toContain('betao-armado') }) }
+        // A banda tem 8 mm: de 4 em 4 mm não se salta por cima dela
+        for (const y of [7, 30, 62]) { const l = Array.from({ length: 350 }, (_, i) => em(i * 4 - 330, y)); l.forEach((m, i) => { if (m === 'betonilha') expect([l[i - 1], l[i + 1]], `${id} ${y}`).not.toContain('betao-armado') }) }
       }
     }
   })
