@@ -5,7 +5,7 @@ import { escreverSvg } from '../exportar/svg'
 import { calcularCarbono } from '../modelo/carbono'
 import { calcularBalancoAnual } from '../modelo/balancoAnual'
 import { calcularCondensacao } from '../modelo/condensacao'
-import { calcularExigencias } from '../modelo/exigencias'
+import { calcularExigencias, resumoU } from '../modelo/exigencias'
 import type { LinhaRelatorio } from '../modelo/relatorio'
 import { caixaFormas, formasDesenho, transformar } from '../modelo/desenho'
 import { dizerPonto, passoDaSeta } from '../modelo/teclado'
@@ -32,6 +32,7 @@ import { RelatorioPontes } from './RelatorioPontes'
 import { SomPassos } from './SomPassos'
 import { Separadores } from './Separadores'
 import { BalancoAnual } from './BalancoAnual'
+import { Chuva } from './Chuva'
 import { Condensacao } from './Condensacao'
 import { ComparaSolucoes, EscolhasLegais, MaximoLegal } from './Exigencias'
 import { Fonte, TabelaRelatorio } from './TabelaRelatorio'
@@ -114,7 +115,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
   const exigencias = useMemo(() => (conta && linha ? calcularExigencias(conta, linha, passos?.conta.L ?? null) : null), [conta, linha, passos])
   const relatorios = useMemo(() => {
     const carbono = linha && calcularCarbono(doc, linha), som = linha && calcularSom(doc, linha)
-    return conta && condensacao && balanco && carbono && som && exigencias ? { termica: relatorioTermico(conta, t), condensacao: relatorioCondensacao(condensacao, t), balanco: relatorioBalanco(balanco, LARGURA_GLASER, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos), exigencias: relatorioExigencias(exigencias, t) } : null
+    return conta && condensacao && balanco && carbono && som && exigencias ? { termica: relatorioTermico(conta, t, exigencias.chuva), condensacao: relatorioCondensacao(condensacao, t), balanco: relatorioBalanco(balanco, LARGURA_GLASER, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos), exigencias: relatorioExigencias(exigencias, t) } : null
   }, [doc, linha, conta, condensacao, balanco, exigencias])
   const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
   const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && FOLHAS.flatMap((y) => (y === 'som' && relPassos ? [relatorios.som, relPassos] : [relatorios[y]])), [relatorios, relPassos])
@@ -172,6 +173,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           {aba === 'exigencias' && formula}
           <h2>{x.naoInclui}</h2>
           <ul>{rel.exclusoes.map((e) => <li key={e}>{e}</li>)}</ul>
+          {aba === 'termica' && exigencias?.chuva && <Chuva doc={doc} linha={linha} termica={conta} conta={exigencias.chuva} max={resumoU(exigencias)?.max ?? null} aoMudar={(chuva) => definirLinha(d.id, { ...guardada, chuva })} />}
           {aba === 'termica' && condensacao && relatorios && <Condensacao doc={doc} linha={linha} conta={condensacao} rel={relatorios.condensacao} aoMudar={(vapor) => definirLinha(d.id, { ...guardada, vapor })} aoPreencher={(l) => preencher(l, condensacao.camadas[l.numero! - 1].R === null ? 'termica' : 'vapor')} />}
           {aba === 'som' && (passos && relPassos ? <SomPassos doc={doc} linha={linha} relato={passos} rel={relPassos} aoMudar={(p) => definirLinha(d.id, { ...guardada, passos: p })} />
             : conta.fluxo !== 'horizontal' && !conta.terreno && !conta.entreEspacos && <section className="condensacao"><h2>{x.passos.titulo}</h2><p className="nota">{x.passos.soInteriores}</p><label className="opcao"><input type="checkbox" checked={false} onChange={() => definirLinha(d.id, { ...guardada, entreEspacos: true })} />{x.entre}</label></section>)}

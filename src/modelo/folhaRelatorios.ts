@@ -110,10 +110,10 @@ export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Tr
   const paragrafo = (s: string, tamanho = 3, cor = TINTA) => { for (const l of partirTexto(s, tamanho, L)) { reservar(tamanho * 1.45); y -= tamanho * 1.45; por(escrever(M, y, l, tamanho, { cor })) } }
   const titulo = (s: string, junto = 12) => { reservar(8 + junto); y -= 8; por(escrever(M, y, s, 3.6, { negrito: true })); y -= 1 }
 
-  const desenhar = (corte: Corte & { travessia: Travessia }) => {
+  const desenhar = (corte: Corte & { travessia: Travessia }, contaLonga: boolean) => {
     // Desenho sem números nem cotas, para o relatório ter uma só numeração: a da tabela
-    // Com muitas camadas, o desenho encolhe para o relatório caber numa folha
-    const H = corte.camadas.length > 6 ? 48 : 62, meio = 88
+    // Com muitas camadas ou uma conta longa, o desenho encolhe para o relatório caber numa folha
+    const H = contaLonga ? 36 : corte.camadas.length > 6 ? 48 : 62, meio = 88
     reservar(H + 10); y -= 5
     const formas = [...formasDesenho({ ...doc, objetos: doc.objetos.filter((o) => o.tipo !== 'etiqueta' && o.tipo !== 'cota').map((o) => (o.tipo === 'elemento' ? { ...o, cotas: false } : o)) }, TINTA)]
     const semTextos = formas.filter((f) => f.t !== 'texto'), caixa = caixaFormas([...semTextos, ...formasLinha(corte.travessia, doc.escala)])
@@ -135,7 +135,7 @@ export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Tr
     y -= 1
     if (rel.complemento) { y -= 1; paragrafo(rel.complemento, 3, SUAVE) }
     rel.avisos.forEach((a) => { y -= 1; paragrafo(a) })
-    if (!qual && corte) desenhar(corte)
+    if (!qual && corte) desenhar(corte, rel.formula.length > 2)
     if (rel.diagrama) { const { formas, altura } = rel.diagrama; reservar(altura + 4); y -= 4; por(...transformar(formas, 1, M, y)); y -= altura }
     titulo(x.formula); rel.formula.forEach((f) => paragrafo(f)); if (rel.fonteFormula) paragrafo(rel.fonteFormula.texto, 2.5, SUAVE)
 
@@ -162,7 +162,7 @@ export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Tr
 
     titulo(x.naoInclui); rel.exclusoes.forEach((e) => paragrafo(e))
     const ligacoes = [...new Set([...(rel.fonteFormula ? [rel.fonteFormula.ligacao] : []), ...rel.linhas.flatMap((l) => (l.ligacao ? [l.ligacao] : [])), ...(rel.outrasFontes ?? []).flatMap((f) => ligacaoDe(f) ?? [])])]
-    if (ligacoes.length) { titulo(x.fontes); ligacoes.forEach((l) => paragrafo(l, 2.5, SUAVE)) }
+    if (ligacoes.length) { titulo(x.fontes); (ligacoes.length > 4 ? [ligacoes.join(' | ')] : ligacoes).forEach((l) => paragrafo(l, 2.5, SUAVE)) }
   })
 
   const dia = [data.getDate(), data.getMonth() + 1].map((n) => String(n).padStart(2, '0')).join('/') + `/${data.getFullYear()}`

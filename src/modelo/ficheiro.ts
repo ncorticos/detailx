@@ -7,8 +7,9 @@ import { modelos, type Medidas, type Trocas } from './modelos'
 import { projetoDe } from './projeto'
 import { CLIMAS } from './clima'
 import { ALTITUDE_MAX, CONCELHOS } from './concelhos'
+import { CHUVA_LIMITES, FX_LIMITES } from './chuva'
 import { VOLUME } from './passos'
-import { ALTURAS, CIMAS, EDIFICIOS, PAREDES_QUARTO, USOS, VENTILACOES, ZONAS } from './tipos'
+import { ALTURAS, CIMAS, EDIFICIOS, JUNTAS, PAREDES_QUARTO, USOS, VENTILACOES, ZONAS , type EscolhaChuva } from './tipos'
 import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, Legal, LinhaCalculo, Objeto, Passos, Projeto, Psi, Vapor, Versao } from './tipos'
 import { cor, data, falhar, id, Invalido, lista, medida, numero, objeto, ponto, semRepetir, sim, texto, um, type Dados } from './validar'
 
@@ -113,12 +114,21 @@ function lerPassos(v: unknown, em: string): Passos {
     ...(p.ensaio === undefined ? {} : { ensaio: valores(objeto(p.ensaio, `${em}.ensaio`), `${em}.ensaio`) }),
   }
 }
+function lerChuva(v: unknown, em: string): EscolhaChuva {
+  const c = objeto(v, em), par = (k: 'ensaio' | 'precipitacao', { min, max }: { min: number; max: number }) => {
+    if (c[k] === undefined) return {}
+    const d = objeto(c[k], `${em}.${k}`), valor = d.valor === undefined ? undefined : numero(d.valor, `${em}.${k}.valor`)
+    if (valor !== undefined && (valor < min || valor > max)) falhar(`${em}.${k}.valor`)
+    return { [k]: { ...(valor === undefined ? {} : { valor }), ...(d.fonte === undefined ? {} : { fonte: texto(d.fonte, `${em}.${k}.fonte`) }) } }
+  }
+  return { ...(c.juntas === undefined ? {} : { juntas: um(c.juntas, JUNTAS, `${em}.juntas`) }), ...par('ensaio', FX_LIMITES), ...par('precipitacao', CHUVA_LIMITES) }
+}
 function lerLinhas(v: unknown, onde: string): LinhaCalculo[] {
   const linhas = lista(v, onde).map((x, i): LinhaCalculo => {
     const em = `${onde}[${i}]`, l = objeto(x, em), a = ponto(l.a, `${em}.a`), b = ponto(l.b, `${em}.b`)
     // Só horizontal ou vertical, e com comprimento
     if ((a.x === b.x) === (a.y === b.y)) falhar(`${em}.b`)
-    return { id: id(l.id, `${em}.id`), a, b, ...(l.entreEspacos === undefined ? {} : { entreEspacos: sim(l.entreEspacos, `${em}.entreEspacos`) }), ...(l.ventilacao === undefined ? {} : { ventilacao: um(l.ventilacao, VENTILACOES, `${em}.ventilacao`) }), ...(l.vapor === undefined ? {} : { vapor: lerVapor(l.vapor, `${em}.vapor`) }), ...(l.legal === undefined ? {} : { legal: lerLegal(l.legal, `${em}.legal`) }), ...(l.passos === undefined ? {} : { passos: lerPassos(l.passos, `${em}.passos`) }) }
+    return { id: id(l.id, `${em}.id`), a, b, ...(l.entreEspacos === undefined ? {} : { entreEspacos: sim(l.entreEspacos, `${em}.entreEspacos`) }), ...(l.ventilacao === undefined ? {} : { ventilacao: um(l.ventilacao, VENTILACOES, `${em}.ventilacao`) }), ...(l.vapor === undefined ? {} : { vapor: lerVapor(l.vapor, `${em}.vapor`) }), ...(l.legal === undefined ? {} : { legal: lerLegal(l.legal, `${em}.legal`) }), ...(l.passos === undefined ? {} : { passos: lerPassos(l.passos, `${em}.passos`) }), ...(l.chuva === undefined ? {} : { chuva: lerChuva(l.chuva, `${em}.chuva`) }) }
   })
   semRepetir(linhas.map((l) => l.id), onde)
   return linhas

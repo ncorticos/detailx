@@ -23,6 +23,11 @@ export const ISEP_CORTICA = 'N. Silva, relatório de estágio, ISEP, 2016, tabel
 export const CTE_CONDENSACOES = 'CTE, DA DB-HE/2, Espanha, p. 3 a 10 (baseado na EN ISO 13788)'
 export const ISO_13788 = 'EN ISO 13788:2012, secções 4 e 6 e anexo A'
 export const ERA5 = 'ERA5-Land (Copernicus), médias de 2015 a 2024, lidas em open-meteo.com'
+/** Chuva nas coberturas invertidas. O valor por defeito leu-se no projeto de 2015 da norma, porque o boletim não o traz. */
+export const F4 = 'EN ISO 6946:2017, anexo F.4'
+export const B6 = 'EN ISO 6946, quadro B.6 (lido no projeto de 2015)'
+export const BBA_CHUVA = 'BBA, Information Bulletin 4, 2020 (EN ISO 6946:2017, anexo F.4)'
+export const ERA5_CHUVA = 'ERA5 (Copernicus), médias de 2015 a 2024, lidas em open-meteo.com'
 /** Fichas de fabricantes com venda em Portugal. */
 export const PRECERAM = 'Preceram, tijolo Térmico e Acústico, características da gama'
 export const CANHAMOR = 'Cânhamor, ficha técnica dos ECOblocos, maio de 2026'
@@ -37,6 +42,9 @@ const LIGACOES: [inicio: string, url: string][] = [
   ['CTE, DA DB-HE/2', 'https://www.codigotecnico.org/pdf/Documentos/HE/DA-DB-HE-2_-_Condensaciones.pdf'],
   ['EN ISO 13788:2012', 'https://www.iso.org/standard/51615.html'],
   ['ERA5-Land', 'https://open-meteo.com/en/docs/historical-weather-api'],
+  ['ERA5 (Copernicus)', 'https://open-meteo.com/en/docs/historical-weather-api'],
+  ['BBA, Information Bulletin 4', 'https://www.bbacerts.co.uk/wp-content/uploads/2020/11/Datasheet_Bulletin_No4i8_2020_Final.pdf'],
+  ['EN ISO 6946', 'https://www.iso.org/standard/65708.html'],
   ['ITE 50 do LNEC', 'http://livraria.lnec.pt/fichs/i_ite50_23ed.pdf'],
   [PRECERAM, 'https://preceram.pt/termico-e-acustico/'],
   [CANHAMOR, 'https://www.canhamorhemp.com/ficha-tecnica-ecoblocos/'], [MOODLAM, 'https://itecons.uc.pt/attachments/1135'],

@@ -6,6 +6,7 @@ import { criarExemplo, EXEMPLOS, type Exemplo } from '../modelo/exemplos'
 import { enumerar } from '../modelo/relatorio'
 import { relatorioCarbono } from '../modelo/relatorioCarbono'
 import { relatorioTermico } from '../modelo/relatorioTermico'
+import { calcularExigencias } from '../modelo/exigencias'
 import { calcularTermica } from '../modelo/termica'
 import type { Documento } from '../modelo/tipos'
 import type { Textos } from '../textos/pt'
@@ -24,7 +25,7 @@ function cartao(id: Exemplo, t: Textos, ano: number, obra: string | null): strin
   const termica = calcularTermica(doc, linha)!, carbono = calcularCarbono(doc, linha)!
   const fora = (l: string[]) => (l.length ? `<small>${seguro(`${x.naoConta}: ${enumerar(l, t.relatorios.e)}`)}</small>` : '')
   return `<li><div class="desenho">${desenho(doc)}</div><h3>${seguro(doc.nome)}</h3><p>${seguro(y.nota)}</p>
-<dl><dt>${seguro(y.u)}</dt><dd>${seguro(relatorioTermico(termica, t).resultado.replace('U = ', ''))}${fora([...nomes(termica.faltam), ...y.foraDoU])}</dd><dt>${x.carbono}</dt><dd>${seguro(relatorioCarbono(carbono, t, ano).resultado)}${fora(nomes(carbono.faltam))}</dd></dl>
+<dl><dt>${seguro(y.u)}</dt><dd>${seguro(relatorioTermico(termica, t, calcularExigencias(termica, linha).chuva).resultado.replace('U = ', ''))}${fora([...nomes(termica.faltam), ...y.foraDoU])}</dd><dt>${x.carbono}</dt><dd>${seguro(relatorioCarbono(carbono, t, ano).resultado)}${fora(nomes(carbono.faltam))}</dd></dl>
 <p class="ligacoes"><a class="computador" href="./app/#exemplo=${id}" aria-label="${seguro(`${x.abrirNaApp}: ${doc.nome}`)}">${x.abrirNaApp}</a>${obra ? `<a href="./v/#${obra}" aria-label="${seguro(`${x.comoEmObra}: ${doc.nome}`)}">${x.comoEmObra}</a>` : ''}</p></li>`
 }
 

@@ -1,4 +1,5 @@
 // Exigências legais portuguesas para um elemento: U máximo, som e reação ao fogo. Só números e referências dos diplomas.
+import { calcularChuva, type Chuva } from './chuva'
 import { CLIMAS } from './clima'
 import { NUTS, nutsDe, type Referencia } from './concelhos'
 import { VAPOR_INICIAL } from './condensacao'
@@ -39,6 +40,8 @@ function limites(casa: boolean, acores: boolean, vertical: boolean): Limites {
 /** Habitação que garanta o conforto térmico (1.2, alíneas b e c). */
 export const U_COM_CONFORTO = 0.9
 
+/** Compara com duas casas, como o U se apresenta. */
+export const dentroDe = (U: number, max: number) => Number(U.toFixed(2)) <= max
 export type Estado = 'cumpre' | 'naoCumpre' | 'porConfirmar'
 export type CasoU = 'exterior' | 'espacoFrio' | 'espacoTemperado' | 'plana'
 export interface ExigenciaU { tipo: 'U'; caso: CasoU; max: number; tabela: string; estado: Estado }
@@ -64,7 +67,8 @@ export interface Exigencias {
   legal: Legal; lugar: Lugar | null; inverno: ZonaInverno | null
   /** A escolhida à mão ou a do local. Null se faltar escolher. */
   zona: Zona | null
-  U: number | null; terreno: boolean; entreEspacos: boolean; vertical: boolean
+  /** Com a chuva, numa cobertura invertida. */
+  U: number | null; chuva: Chuva | null; terreno: boolean; entreEspacos: boolean; vertical: boolean
   /** Faltam valores: o U real é mais baixo do que `U`. */
   porExcesso: boolean; lista: Exigencia[]
   /** O U passa o máximo, mas a portaria aceita-o em habitação com conforto térmico garantido. */
@@ -73,8 +77,9 @@ export interface Exigencias {
 
 export function calcularExigencias(r: Termica, linha: LinhaCalculo, passos: number | null = null): Exigencias {
   const legal = linha.legal ?? LEGAL_INICIAL, { edificio, altura } = legal, local = (linha.vapor ?? VAPOR_INICIAL).local, lugar = lugarDe(local, legal), inverno = zonaDe(lugar), zona = legal.zona ?? inverno?.zona ?? null
-  const casa = edificio !== 'servicos', vertical = r.fluxo === 'horizontal', { U, terreno, entreEspacos } = r, porExcesso = r.faltam.length > 0, lista: Exigencia[] = []
-  const comparar = (max: number): Estado => (U === null ? 'porConfirmar' : Number(U.toFixed(2)) <= max ? 'cumpre' : porExcesso ? 'porConfirmar' : 'naoCumpre')
+  const casa = edificio !== 'servicos', vertical = r.fluxo === 'horizontal', { terreno, entreEspacos } = r, chuva = calcularChuva(r, linha, local), U = chuva?.U ?? r.U, porExcesso = r.faltam.length > 0, lista: Exigencia[] = []
+  // Sem a correção da chuva o U real é mais alto: só se sabe quando já passa o máximo
+  const comparar = (max: number): Estado => (U === null ? 'porConfirmar' : dentroDe(U, max) ? (chuva && chuva.delta === null ? 'porConfirmar' : 'cumpre') : porExcesso ? 'porConfirmar' : 'naoCumpre')
   const som = (...casos: CasoSom[]) => lista.push(...casos.map((caso): Exigencia => ({ tipo: 'som', caso, dB: CASOS_SOM[caso], ...(passos !== null && caso.startsWith('passos') ? { estimativa: passos } : {}) })))
   const fogo = (...casos: CasoFogo[]) => lista.push(...casos.map((caso): Exigencia => ({ tipo: 'fogo', caso, classe: FOGO[caso][COLUNA[altura]], onde: FOGO[caso][0] })))
   if (!terreno) {
@@ -95,7 +100,7 @@ export function calcularExigencias(r: Termica, linha: LinhaCalculo, passos: numb
     } else if (r.fluxo === 'ascendente') fogo('terraco', 'inclinada')
   }
   const principal = lista.find((e) => e.tipo === 'U')
-  return { legal, lugar, inverno, zona, U, terreno, entreEspacos, vertical, porExcesso, lista, comConforto: casa && !entreEspacos && principal?.estado === 'naoCumpre' && Number(U!.toFixed(2)) <= U_COM_CONFORTO }
+  return { legal, lugar, inverno, zona, U, chuva, terreno, entreEspacos, vertical, porExcesso, lista, comConforto: casa && !entreEspacos && principal?.estado === 'naoCumpre' && dentroDe(U!, U_COM_CONFORTO) }
 }
 
 export type EstadoU = Estado | 'depende'

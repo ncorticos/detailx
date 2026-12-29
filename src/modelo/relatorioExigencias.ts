@@ -2,6 +2,7 @@
 import type { Textos } from '../textos/pt'
 import { resumoU, type Exigencia, type Exigencias, type ExigenciaU } from './exigencias'
 import { ligacaoDe, MANUAL_ZONAS, PORTARIA_138I, RRAE, RT_SCIE } from './fontes'
+import { avisoChuva } from './relatorioChuva'
 import { estadoPassos } from './passos'
 import { decimal, type LinhaRelatorio, type Relatorio } from './relatorio'
 
@@ -13,6 +14,7 @@ export function relatorioExigencias(r: Exigencias, t: Textos): Relatorio {
   else if (r.U === null) avisos.push(x.semU)
   else if (r.porExcesso) avisos.push(x.porExcesso)
   if (l?.daCidade && !r.terreno && !r.legal.zona) avisos.push(x.altitudeDaCidade.replace('{c}', l.concelho))
+  if (r.chuva) avisos.push(...avisoChuva(r.chuva, t))
   if (r.comConforto) avisos.push(x.comConforto)
   if (r.entreEspacos && us.length) avisos.push(x.espacos)
   const fonte = (e: Exigencia) => (e.tipo === 'U' ? `${PORTARIA_138I}, ${e.tabela.includes(' ') ? 'tabelas' : 'tabela'} ${e.tabela}` : e.tipo === 'som' ? `${RRAE}, artigo ${r.legal.edificio === 'servicos' ? '6.º' : '5.º'}` : `${RT_SCIE}, artigo ${e.onde}`)

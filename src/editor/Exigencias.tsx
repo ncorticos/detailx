@@ -40,12 +40,13 @@ export function MaximoLegal({ conta, aoAbrir }: { conta: Conta; aoAbrir(): void 
 export function ComparaSolucoes({ projeto, atual, aoEscolher }: { projeto: Projeto; atual: string; aoEscolher(detalhe: string, linha: string): void }) {
   const todas = useMemo(() => compararSolucoes(projeto), [projeto])
   if (todas.length < 2) return null
+  const comChuva = todas.some((s) => s.conta.chuva?.delta)
   return <><h2>{x.solucoes}</h2>
     <table className="solucoes">
-      <thead><tr><th scope="col">{x.solucao}</th><th scope="col">{x.local}</th><th scope="col" className="num">U<br />W/(m²·°C)</th><th scope="col" className="num">{x.maximoCurto}<br />W/(m²·°C)</th><th scope="col">{x.resultado}</th></tr></thead>
+      <thead><tr><th scope="col">{x.solucao}</th><th scope="col">{x.local}</th>{comChuva && <th scope="col" className="num">{t.relatorios.chuvas.semChuva}<br />W/(m²·°C)</th>}<th scope="col" className="num">{comChuva ? <>{t.relatorios.chuvas.comChuva}<br /></> : <>U<br /></>}W/(m²·°C)</th><th scope="col" className="num">{x.maximoCurto}<br />W/(m²·°C)</th><th scope="col">{x.resultado}</th></tr></thead>
       <tbody>{todas.map(({ detalheId, linhaId, nome, ordem, conta: c, resumo }) => <tr key={detalheId + linhaId} className={detalheId + linhaId === atual ? 'atual' : undefined}>
         <td><button className="simples" onClick={() => aoEscolher(detalheId, linhaId)}>{ordem ? `${nome}, ${t.relatorios.linha.toLowerCase()} ${ordem}` : nome}</button></td>
-        <td>{[c.lugar?.concelho, c.zona && `I${c.zona}`].filter(Boolean).join(', ')}</td><td className="num">{c.U === null ? '' : decimal(c.U, 2)}</td><td className="num">{resumo && decimal(resumo.max, 2)}</td>
-        <td>{resumo ? <Resultado estado={resumo.estado} /> : c.terreno ? x.noTerreno : x.resultados.porConfirmar}</td></tr>)}</tbody>
+        <td>{[c.lugar?.concelho, c.zona && `I${c.zona}`].filter(Boolean).join(', ')}</td>{comChuva && <td className="num">{c.U === null ? '' : decimal(c.chuva?.delta ? c.U - c.chuva.delta : c.U, 2)}</td>}<td className="num">{c.U === null ? '' : decimal(c.U, 2)}</td><td className="num">{resumo && decimal(resumo.max, 2)}</td>
+        <td>{resumo ? <Resultado estado={resumo.estado} /> : c.terreno ? x.noTerreno : x.semComparacao}</td></tr>)}</tbody>
     </table></>
 }

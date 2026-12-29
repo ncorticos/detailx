@@ -169,5 +169,7 @@ export const escreverCorrecao = (l: Problema[], t: Textos) => `${t.descrever.liv
 /** Contas da app sobre a linha que a IA marcou. Null se não houver linha. */
 export function avaliar(doc: Documento, t: Textos) {
   const linha = doc.linhas?.[0], r = linha && calcularTermica(doc, linha)
-  return linha && r ? { termica: relatorioTermico(r, t), condensacao: relatorioCondensacao(calcularCondensacao(r, linha), t), exigencias: relatorioExigencias(calcularExigencias(r, linha), t) } : null
+  if (!linha || !r) return null
+  const legais = calcularExigencias(r, linha)
+  return { termica: relatorioTermico(r, t, legais.chuva), condensacao: relatorioCondensacao(calcularCondensacao(r, linha), t), exigencias: relatorioExigencias(legais, t) }
 }

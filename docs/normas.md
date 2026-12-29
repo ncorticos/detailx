@@ -82,7 +82,7 @@ Recebidas do Nuno em 29/12/2026, para consulta. Várias são rascunhos, ediçõe
 
 | Documento | O que chegou | Resolve? |
 |---|---|---|
-| EN ISO 6946 | Projeto de 2015, completo | Sim. Dá também as correções que a app ainda não faz (anexo F) |
+| EN ISO 6946 | Projeto de 2015, completo | Sim. Dá também as correções do anexo F: a da chuva já está na app, as outras não |
 | EN ISO 10211 | Edição de 2017, com 64 páginas, só vista em linha; e a parte 1 de 1995, digitalizada (quatro páginas em branco: 15, 17, 20 e 48 do PDF) | Sim. O anexo C da edição de 2017 traz os casos de teste para validar um cálculo em 2D |
 | EN ISO 14683 | Amostra de 2017, sem o anexo C (valores por defeito) | Não, mas dispensa-se: a app usa os ψ da tabela 34 do Manual SCE |
 | EN ISO 13370 | Amostra de 2017, que acaba antes das fórmulas (secção 7); e uma tese da Universidade Chalmers sobre perdas pelo solo, que não é a norma | Não, mas dispensa-se: as tabelas 27 a 31 do Manual SCE dão os U |
@@ -123,7 +123,9 @@ Recebidos do Nuno em 29/12/2026. Nenhum é norma nem traz os quadros da EN ISO 1
 
 Se a app passar a estimar o som entre compartimentos, usar o método detalhado e mostrar a margem de 2 dB.
 
-### Correções da EN ISO 6946 que a app pode passar a fazer
+### Correções da EN ISO 6946
+
+A da chuva está na app desde 2026-12-29 (`src/modelo/chuva.ts`). As outras duas estão por fazer.
 
 | Correção | Dados | Secção do projeto de 2015 |
 |---|---|---|
@@ -131,7 +133,11 @@ Se a app passar a estimar o som entre compartimentos, usar o método detalhado e
 | Fixações que atravessam o isolamento | fator 0,8 com atravessamento total; pede λ, secção e número por m² | F.3.2 |
 | Folgas no isolamento | ΔU″ de 0, 0,01 ou 0,04 W/(m²·K), conforme a montagem | F.2 |
 
-Confirmar estes números na edição de 2017 antes de os pôr na app. Diferença conhecida: em caixas de ar com menos de 5 mm a norma interpola a partir de zero; a app conta zero, do lado da segurança.
+Confirmação da correção da chuva (2026-12-29): o boletim 4 do BBA (2020, gratuito) cita o anexo F.4 da edição de 2017 com a mesma fórmula e x = 0,04. Dá também f sem ensaio: 1,0 para juntas de topo e 0,75 para juntas a meia madeira, com brita ou lajetas em apoios; 0,5 para cobertura ajardinada ou com betão por cima. Com ensaio, recomenda f de 0,025 no mínimo. Conta a chuva de outubro a maio, a dividir por 243 dias. https://www.bbacerts.co.uk/wp-content/uploads/2020/11/Datasheet_Bulletin_No4i8_2020_Final.pdf
+
+Chuva em Portugal: não se encontrou valor nacional para p. As normais do IPMA de 1991 a 2020 dão a precipitação mensal por estação. O ERA5 de 2015 a 2024 (open-meteo.com) dá menos do que o IPMA em Lisboa (1,8 contra 2,7 mm/dia) e em Faro (1,4 contra 1,7), e um pouco mais no Porto e em Braga. Por isso a app usa a média do ERA5 da cidade, mas nunca menos de 3 mm/dia. O utilizador pode escrever o valor do IPMA, com a fonte.
+
+Confirmar na edição de 2017 os números das fixações e das folgas, antes de os pôr na app, e os 3 mm/dia do quadro B.6, que a app usa a partir do projeto de 2015. Diferença conhecida: em caixas de ar com menos de 5 mm a norma interpola a partir de zero; a app conta zero, do lado da segurança.
 
 ### Método de cálculo tirado de teses e relatórios públicos
 

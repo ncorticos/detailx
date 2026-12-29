@@ -43,7 +43,19 @@ export interface LinhaCalculo { id: string; a: Ponto; b: Ponto
   ventilacao?: Ventilacao
   vapor?: Vapor
   legal?: Legal
-  passos?: Passos }
+  passos?: Passos
+  chuva?: EscolhaChuva }
+/** Placas de XPS por cima da impermeabilização: juntas de topo, a meia madeira, com terra ou betão por cima, ou uma camada que corta a água, com ensaio. */
+export const JUNTAS = ['topo', 'meia', 'fechada', 'ensaio'] as const
+export type Juntas = (typeof JUNTAS)[number]
+/** Escolhas da correção da chuva em coberturas invertidas. */
+export interface EscolhaChuva {
+  /** Sem isto, vale o que o desenho tiver por cima do XPS. */
+  juntas?: Juntas
+  /** f·x do ensaio. Só conta com fonte. */
+  ensaio?: { valor?: number; fonte?: string }
+  /** De outubro a maio, em mm/dia. */
+  precipitacao?: { valor?: number; fonte?: string } }
 export const CIMAS = ['fogo', 'comercio'] as const
 export const PAREDES_QUARTO = ['tijolo150', 'tijolo220', 'betao200'] as const
 /** Escolhas do som dos passos. O que faltar vale o valor inicial. */
