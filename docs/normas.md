@@ -158,7 +158,7 @@ Procura feita em 29/12/2026. Servem para programar o cálculo; num projeto, a no
 
 Comparação dos μ da app com os da EN 12524 nessa tese: iguais na lã mineral (1), na cortiça (5) e no PIR (60); dentro do intervalo que a app já indica no EPS (60), no XPS (150), na fibra de madeira (5) e na madeira (20 a 50). Nada a corrigir.
 
-Aviso para a percussão: ensaios em edifícios portugueses deram cerca de 5 dB pior do que a fórmula simplificada. D. Mateus e P. Santos ([Universidade de Coimbra, 2008](https://www.sea-acustica.es/archivo/publicaciones/Coimbra08_id114.pdf)) aconselham trocar 164 por 169. Se a app passar a fazer esta conta, usar 169 e dizer porquê.
+Aviso para a percussão: ensaios em edifícios portugueses deram cerca de 5 dB pior do que a fórmula simplificada. D. Mateus e P. Santos ([Universidade de Coimbra, 2008](https://www.sea-acustica.es/archivo/publicaciones/Coimbra08_id114.pdf)) aconselham trocar 164 por 169. A app usa 169 e di-lo no relatório (`src/modelo/passos.ts`).
 
 ### Pagas: o que ainda falta
 

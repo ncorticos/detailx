@@ -9,7 +9,9 @@ const teclas = (repor: () => void) => (e: KeyboardEvent<HTMLInputElement>) => {
   if (e.key === 'Escape') { repor(); e.stopPropagation() }
 }
 
-export function CampoNumero({ rotulo, valor, aoMudar, positivo = false, oculto = false }: {
+export function CampoNumero({ rotulo, valor, aoMudar, positivo = false, oculto = false, limites }: {
+  /** Fora disto fica o valor mais próximo. */
+  limites?: { min: number; max: number }
   rotulo: string; valor: number; aoMudar(v: number): void; positivo?: boolean; oculto?: boolean
 }) {
   const id = useId()
@@ -17,7 +19,7 @@ export function CampoNumero({ rotulo, valor, aoMudar, positivo = false, oculto =
   useEffect(() => setTexto(formatarMm(valor)), [valor])
   const confirmar = () => {
     if (texto === formatarMm(valor)) return
-    const n = positivo ? lerMedida(texto) : lerNumero(texto)
+    const lido = positivo ? lerMedida(texto) : lerNumero(texto), n = lido === null || !limites ? lido : Math.min(limites.max, Math.max(limites.min, lido))
     if (n === null) { setTexto(formatarMm(valor)); useEditor.setState({ aviso: positivo ? t.avisos.medida : t.avisos.numero }); return }
     useEditor.setState({ aviso: null })
     aoMudar(n)

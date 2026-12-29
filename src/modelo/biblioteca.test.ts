@@ -57,8 +57,8 @@ describe('ficheiro da biblioteca', () => {
   })
   it('filtra por texto, origem, dados e condutibilidade', () => {
     const l = todosMateriais([aspeto], []), ids = new Set(['meu-1']), n = (f: object) => filtrar(l, { ...SEM_FILTROS, ...f }, ids).length
-    expect(n({})).toBe(63); expect(n({ texto: 'ficticia placa' })).toBe(1); expect(n({ origem: 'meus' })).toBe(1); expect(n({ origem: 'genericos' })).toBe(62); expect(n({ dados: 'sem' })).toBe(7)
-    expect(n({ condutibilidadeMax: 0.5 })).toBe(29); expect(n({ condutibilidadeMax: 0.04 })).toBe(2); expect(n({ arte: 'isolamentos', dados: 'com' })).toBe(7)
+    expect(n({})).toBe(64); expect(n({ texto: 'ficticia placa' })).toBe(1); expect(n({ origem: 'meus' })).toBe(1); expect(n({ origem: 'genericos' })).toBe(63); expect(n({ dados: 'sem' })).toBe(7)
+    expect(n({ condutibilidadeMax: 0.5 })).toBe(30); expect(n({ condutibilidadeMax: 0.04 })).toBe(2); expect(n({ arte: 'isolamentos', dados: 'com' })).toBe(8)
   })
 })
 describe('materiais próprios no projeto', () => {

@@ -15,6 +15,11 @@ export const RRAE = 'RRAE (DL 129/2002, redação do DL 96/2008)'
 export const RT_SCIE = 'RT-SCIE (Portaria 1532/2008, redação da Portaria 135/2020)'
 export const CTE_HR = 'CTE DB-HR, Espanha, p. HR A-8, expressões A.15 e A.16'
 export const CTE_MATERIAIS = (pagina: number) => `Catálogo de Elementos Constructivos do CTE, Espanha, «Materiales y productos», p. ${pagina}`
+/** Som dos passos: a expressão, a correção, o quadro de K e os ensaios das camadas elásticas. */
+export const EN12354_LAJE = 'EN 12354-2:2000, com a correção de D. Mateus e P. Santos, Universidade de Coimbra, 2008 (169 em vez de 164)'
+export const EN12354_K = 'EN 12354-2:2000, quadro citado numa dissertação da FEUP de 2016, p. 87'
+export const CTE_FLUTUANTE = 'Catálogo de Elementos Constructivos do CTE, Espanha, 4.5.1, solução S01'
+export const ISEP_CORTICA = 'N. Silva, relatório de estágio, ISEP, 2016, tabela 3.7, p. 52 (betonilha de 40 mm com tacos de pinho)'
 export const CTE_CONDENSACOES = 'CTE, DA DB-HE/2, Espanha, p. 3 a 10 (baseado na EN ISO 13788)'
 export const ISO_13788 = 'EN ISO 13788:2012, secções 4 e 6 e anexo A'
 export const ERA5 = 'ERA5-Land (Copernicus), médias de 2015 a 2024, lidas em open-meteo.com'
@@ -38,6 +43,7 @@ const LIGACOES: [inicio: string, url: string][] = [
   [ARTEBEL['bloco-termoacustico'], 'https://www.artebel.pt/storage/uploads/base/ficheiros/declaracao_desempenho_bloco_termoacustico.pdf'], [ARTEBEL['bloco-termico'], 'https://www.artebel.pt/storage/uploads/base/ficheiros/declaracao_desempenho_bloco_termoproetics.pdf'],
   ['Manual SCE', 'https://www.sce.pt/wp-content/uploads/2024/02/Manual-SCE-05022023.pdf'],
   [PORTARIA_138I, 'https://files.diariodarepublica.pt/1s/2021/07/12602/0001200053.pdf'],
+  [EN12354_LAJE, 'https://www.sea-acustica.es/archivo/publicaciones/Coimbra08_id114.pdf'], [EN12354_K, 'https://repositorio-aberto.up.pt/bitstream/10216/85449/2/144117.pdf'],
   ['RRAE', 'https://files.diariodarepublica.pt/1s/2008/06/11000/0335903372.pdf'],
   ['RT-SCIE', 'https://files.dre.pt/1s/2020/06/10700/0000200214.pdf'],
 ]

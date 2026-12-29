@@ -3,6 +3,7 @@ import type { Textos } from '../textos/pt'
 import { CLIMAS } from './clima'
 import type { Exigencia, Exigencias, ExigenciaU } from './exigencias'
 import { ligacaoDe, MANUAL_ZONAS, PORTARIA_138I, RRAE, RT_SCIE } from './fontes'
+import { estadoPassos } from './passos'
 import { decimal, type LinhaRelatorio, type Relatorio } from './relatorio'
 
 export function relatorioExigencias(r: Exigencias, t: Textos): Relatorio {
@@ -19,9 +20,9 @@ export function relatorioExigencias(r: Exigencias, t: Textos): Relatorio {
   const linha = (e: Exigencia): LinhaRelatorio => ({
     numero: null, nome: x.casos[e.caso], fonte: fonte(e), ligacao: ligacaoDe(fonte(e)), falta: false, preencher: null,
     valores: e.tipo === 'U' ? [`U ≤ ${decimal(e.max, 2)}`, e.caso === 'plana' || !u ? '' : u, x.estados[e.estado]]
-      : [e.tipo === 'fogo' ? e.classe : e.caso.startsWith('passos') ? `L’nT,w ≤ ${e.dB} dB` : `${e.caso.startsWith('fachada') ? 'D2m,nT,w' : 'DnT,w'} ≥ ${e.dB} dB`, '', x.estados.porConfirmar],
+      : [e.tipo === 'fogo' ? e.classe : e.caso.startsWith('passos') ? `L’nT,w ≤ ${e.dB} dB` : `${e.caso.startsWith('fachada') ? 'D2m,nT,w' : 'DnT,w'} ≥ ${e.dB} dB`, ...(e.tipo === 'som' && e.estimativa !== undefined ? [`≈ ${decimal(e.estimativa, 0)} dB`, t.relatorios.passos.estados[estadoPassos(e.estimativa, e.dB)].toLowerCase()] : ['', x.estados.porConfirmar])],
   })
-  const i = r.inverno, comparadas = r.lista.filter((e) => e.tipo === 'U' && e.estado !== 'porConfirmar').length, sinal = i && i.z < i.ref[0] ? '–' : '+'
+  const i = r.inverno, comparadas = r.lista.filter((e) => (e.tipo === 'U' && e.estado !== 'porConfirmar') || (e.tipo === 'som' && e.estimativa !== undefined)).length, sinal = i && i.z < i.ref[0] ? '–' : '+'
   const aMao = r.legal.zona && r.legal.zona !== i?.zona
   return {
     titulo: x.titulo, resultado: r.terreno ? x.semComparacao : estado ? x.resultados[estado] : x.semComparacao, avisos,

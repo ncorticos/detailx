@@ -17,6 +17,8 @@ import { relatorioBalanco } from '../modelo/relatorioBalanco'
 import { LARGURA_GLASER, relatorioCondensacao } from '../modelo/relatorioCondensacao'
 import { relatorioCarbono } from '../modelo/relatorioCarbono'
 import { relatorioExigencias } from '../modelo/relatorioExigencias'
+import { calcularPassos } from '../modelo/passos'
+import { relatorioPassos } from '../modelo/relatorioPassos'
 import { relatorioSom } from '../modelo/relatorioSom'
 import { relatorioTermico } from '../modelo/relatorioTermico'
 import { calcularSom } from '../modelo/som'
@@ -26,6 +28,7 @@ import { atravessar, calcularTermica } from '../modelo/termica'
 import { novoId, VENTILACOES, type Documento, type LinhaCalculo, type Ponto, type Ventilacao } from '../modelo/tipos'
 import { t } from '../textos'
 import { RelatorioPontes } from './RelatorioPontes'
+import { SomPassos } from './SomPassos'
 import { Separadores } from './Separadores'
 import { BalancoAnual } from './BalancoAnual'
 import { Condensacao } from './Condensacao'
@@ -109,13 +112,14 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
   const conta = useMemo(() => (linha ? calcularTermica(doc, linha) : null), [doc, linha])
   const condensacao = useMemo(() => (conta && linha ? calcularCondensacao(conta, linha) : null), [conta, linha])
   const balanco = useMemo(() => (conta && linha && condensacao ? calcularBalancoAnual(conta, linha, condensacao) : null), [conta, linha, condensacao])
-  const exigencias = useMemo(() => (conta && linha ? calcularExigencias(conta, linha) : null), [conta, linha])
+  const passos = useMemo(() => (linha ? calcularPassos(doc, linha) : null), [doc, linha]), relPassos = useMemo(() => passos && relatorioPassos(passos.conta, t), [passos])
+  const exigencias = useMemo(() => (conta && linha ? calcularExigencias(conta, linha, passos?.conta.L ?? null) : null), [conta, linha, passos])
   const relatorios = useMemo(() => {
     const carbono = linha && calcularCarbono(doc, linha), som = linha && calcularSom(doc, linha)
     return conta && condensacao && balanco && carbono && som && exigencias ? { termica: relatorioTermico(conta, t), condensacao: relatorioCondensacao(condensacao, t), balanco: relatorioBalanco(balanco, LARGURA_GLASER, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos), exigencias: relatorioExigencias(exigencias, t) } : null
   }, [doc, linha, conta, condensacao, balanco, exigencias])
   const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
-  const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && FOLHAS.map((y) => relatorios[y]), [relatorios])
+  const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && FOLHAS.flatMap((y) => (y === 'som' && relPassos ? [relatorios.som, relPassos] : [relatorios[y]])), [relatorios, relPassos])
   const vazio = !d.objetos.length
   useEffect(() => {
     if (!marcar) return
@@ -169,6 +173,8 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           <h2>{x.naoInclui}</h2>
           <ul>{rel.exclusoes.map((e) => <li key={e}>{e}</li>)}</ul>
           {aba === 'termica' && condensacao && relatorios && <Condensacao doc={doc} linha={linha} conta={condensacao} rel={relatorios.condensacao} aoMudar={(vapor) => definirLinha(d.id, { ...guardada, vapor })} aoPreencher={(l) => preencher(l, condensacao.camadas[l.numero! - 1].R === null ? 'termica' : 'vapor')} />}
+          {aba === 'som' && (passos && relPassos ? <SomPassos doc={doc} linha={linha} relato={passos} rel={relPassos} aoMudar={(p) => definirLinha(d.id, { ...guardada, passos: p })} />
+            : conta.fluxo !== 'horizontal' && !conta.terreno && !conta.entreEspacos && <section className="condensacao"><h2>{x.passos.titulo}</h2><p className="nota">{x.passos.soInteriores}</p><label className="opcao"><input type="checkbox" checked={false} onChange={() => definirLinha(d.id, { ...guardada, entreEspacos: true })} />{x.entre}</label></section>)}
           {aba === 'termica' && balanco && relatorios && <BalancoAnual conta={balanco} rel={relatorios.balanco} />}
         </>}
         </div>

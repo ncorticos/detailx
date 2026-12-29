@@ -24,12 +24,12 @@ export interface ContaSom {
 /** CTE DB-HR, expressões A.15 e A.16. */
 export const leiDaMassa = (m: number) => (m <= 150 ? 16.6 * Math.log10(m) + 5 : 36.5 * Math.log10(m) - 38.5)
 
-const massaVolumicaDe = (m: Material): CamadaSom['massaVolumica'] => {
+export const massaVolumicaDe = (m: Material): CamadaSom['massaVolumica'] => {
   const c = m.propriedades.carbono
   return m.propriedades.massaVolumica ?? (c?.massaVolumica ? { valor: c.massaVolumica, fonte: c.fonte } : undefined)
 }
 // O que é solto ou mole separa as folhas; uma membrana não separa, mas também não pesa
-const POR_ARTE: Record<string, ForaSom> = { terreno: 'solto', isolamentos: 'isolamento', impermeabilizacao: 'membrana' }
+export const POR_ARTE: Record<string, ForaSom> = { terreno: 'solto', isolamentos: 'isolamento', impermeabilizacao: 'membrana' }
 
 export function calcularSom(doc: Documento, linha: LinhaCalculo): ContaSom | null {
   const travessia = atravessar(doc, linha)

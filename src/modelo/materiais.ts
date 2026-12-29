@@ -53,6 +53,7 @@ const CONDUTIBILIDADES: Record<string, [valor: number, pagina: number]> = {
 /** W/(m·K) e página do catálogo espanhol: só o que nem o Guia SCE nem o ITE 50 dão. Os blocos têm no ITE 50 a resistência por espessura; isto serve às outras espessuras. */
 const CONDUTIBILIDADES_CTE: Record<string, [valor: number, pagina: number, nota?: string]> = {
   'bloco-betao': [1.18, 7], 'bloco-leve': [0.45, 7], telha: [1, 12], 'terra-vegetal': [0.52, 2],
+  'polietileno-reticulado': [0.072, 9, 'espuma de polietileno reticulado, de 0,038 a 0,072: conta o mais alto'],
   'membrana-drenante': [0.5, 10, 'polietileno de alta densidade maciço; o ar entre os pitões isola mais'],
 }
 /** W/(m·K), página do ITE 50 e o que lá está escrito. Com intervalo, conta o valor mais alto, que isola menos. */
@@ -164,7 +165,7 @@ export const materiais: Material[] = [
     ['cortica', 'Aglomerado de cortiça expandida', '#d9b98c', 'cruzada'], ['xps', 'XPS (poliestireno extrudido)', '#cfe0ea', 'cruzada'],
     ['eps', 'EPS (poliestireno expandido)', '#eef1f2', 'cruzada-larga'], ['pir', 'PIR (poliisocianurato)', '#efe3b4', 'cruzada'],
     ['la-mineral', 'Lã mineral', '#eadf9f', 'la'], ['fibra-madeira', 'Fibra de madeira', '#d9c39b', 'la'],
-    ['banda-resiliente', 'Banda resiliente', '#8b9aa3', 'cheio'],
+    ['polietileno-reticulado', 'Polietileno reticulado', '#9fbfe0', 'cheio'], ['banda-resiliente', 'Banda resiliente', '#8b9aa3', 'cheio'],
   ]),
   ...grupo('impermeabilizacao', [
     ['membrana-betuminosa', 'Membrana betuminosa', '#3a4043', 'cheio'], ['membrana-pvc', 'Membrana de PVC', '#69757b', 'cheio'],

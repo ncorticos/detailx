@@ -36,7 +36,9 @@ export type Estado = 'cumpre' | 'naoCumpre' | 'porConfirmar'
 export type CasoU = 'exterior' | 'espacoFrio' | 'espacoTemperado' | 'plana'
 export interface ExigenciaU { tipo: 'U'; caso: CasoU; max: number; tabela: string; estado: Estado }
 export type CasoSom = 'fachadaMista' | 'fachadaSensivel' | 'fachadaEscritorio' | 'fachadaOutros' | 'fogos' | 'circulacao' | 'comercio' | 'passosFogos' | 'passosComercio' | 'passosEscritorio'
-export interface ExigenciaSom { tipo: 'som'; caso: CasoSom; dB: number }
+export interface ExigenciaSom { tipo: 'som'; caso: CasoSom; dB: number
+  /** Só nos passos: L'nT,w estimado, em dB. */
+  estimativa?: number }
 export type CasoFogo = 'semAberturas' | 'comAberturas' | 'caixilharia' | 'moradia' | 'etics' | 'eticsIsolante' | 'suporte' | 'ventilada' | 'ventiladaIsolante' | 'terraco' | 'inclinada'
 export interface ExigenciaFogo { tipo: 'fogo'; caso: CasoFogo; classe: string; onde: string }
 export type Exigencia = ExigenciaU | ExigenciaSom | ExigenciaFogo
@@ -62,11 +64,11 @@ export interface Exigencias {
   comConforto: boolean
 }
 
-export function calcularExigencias(r: Termica, linha: LinhaCalculo): Exigencias {
+export function calcularExigencias(r: Termica, linha: LinhaCalculo, passos: number | null = null): Exigencias {
   const legal = linha.legal ?? LEGAL_INICIAL, { edificio, altura } = legal, local = (linha.vapor ?? VAPOR_INICIAL).local, inverno = zonaDe(local), zona = legal.zona ?? inverno?.zona ?? null
   const casa = edificio !== 'servicos', vertical = r.fluxo === 'horizontal', { U, terreno, entreEspacos } = r, porExcesso = r.faltam.length > 0, lista: Exigencia[] = []
   const comparar = (max: number): Estado => (U === null ? 'porConfirmar' : Number(U.toFixed(2)) <= max ? 'cumpre' : porExcesso ? 'porConfirmar' : 'naoCumpre')
-  const som = (...casos: CasoSom[]) => lista.push(...casos.map((caso): Exigencia => ({ tipo: 'som', caso, dB: CASOS_SOM[caso] })))
+  const som = (...casos: CasoSom[]) => lista.push(...casos.map((caso): Exigencia => ({ tipo: 'som', caso, dB: CASOS_SOM[caso], ...(passos !== null && caso.startsWith('passos') ? { estimativa: passos } : {}) })))
   const fogo = (...casos: CasoFogo[]) => lista.push(...casos.map((caso): Exigencia => ({ tipo: 'fogo', caso, classe: FOGO[caso][COLUNA[altura]], onde: FOGO[caso][0] })))
   if (!terreno) {
     if (zona) {

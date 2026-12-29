@@ -42,7 +42,18 @@ export interface LinhaCalculo { id: string; a: Ponto; b: Ponto
   /** Da caixa de ar mais próxima do exterior. Sem isto conta como não ventilada. */
   ventilacao?: Ventilacao
   vapor?: Vapor
-  legal?: Legal }
+  legal?: Legal
+  passos?: Passos }
+export const CIMAS = ['fogo', 'comercio'] as const
+export const PAREDES_QUARTO = ['tijolo150', 'tijolo220', 'betao200'] as const
+/** Escolhas do som dos passos. O que faltar vale o valor inicial. */
+export interface Passos {
+  /** O que há por cima do quarto. */
+  cima?: (typeof CIMAS)[number]; paredes?: (typeof PAREDES_QUARTO)[number]; /** m³ */ volume?: number
+  /** ΔLw do fabricante, em dB, e a camada a que diz respeito. Só conta com fonte. */
+  delta?: { valor?: number; fonte?: string; materialId: string; espessura: number }
+  /** Ln,w do fabricante para o pavimento completo, em dB. Só conta com fonte. */
+  ensaio?: { valor?: number; fonte?: string } }
 export const EDIFICIOS = ['habitacao', 'isolada', 'servicos'] as const
 export type Edificio = (typeof EDIFICIOS)[number]
 /** Altura do edifício para a segurança contra incêndio: até 9 m, até 28 m e acima. */
