@@ -6,6 +6,7 @@ import { modeloCaixilho } from './caixilho'
 import { modeloClaraboia } from './claraboia'
 import { modeloCobertura } from './cobertura'
 import { modeloCoberturaAjardinada } from './coberturaAjardinada'
+import { modeloCorrimaoEscada, modeloCorrimaoParede } from './corrimao'
 import { modeloEscadaArranque, modeloEscadaChegada, type MedidasEscada } from './escada'
 import { modeloFundacao } from './fundacao'
 import { modeloGuardaFrente, modeloGuardaTopo } from './guarda'
@@ -39,7 +40,8 @@ const PARTES: Record<NomeModelo, Parte[]> = {
   caixilho: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }],
   fundacao: [{ id: 'isolamento', inicial: 'cortica', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   ventilada: DA_VENTILADA, ventiladaArranque: DA_VENTILADA, ventiladaTopo: DA_VENTILADA, ventiladaPeitoril: DA_VENTILADA, ventiladaPadieira: DA_VENTILADA, ventiladaOmbreira: DA_VENTILADA,
-  claraboia: [], guardaFrente: [], guardaTopo: [], escadaArranque: [], escadaChegada: [],
+  claraboia: [], guardaFrente: [], guardaTopo: [], escadaArranque: [], escadaChegada: [], corrimaoEscada: [],
+  corrimaoParede: [{ id: 'alvenaria', inicial: 'tijolo', opcoes: [...ALVENARIAS, 'betao-armado'] }],
   paredeBloco: [{ id: 'isolamento', inicial: 'xps', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'bloco-termico', opcoes: ['bloco-termico', 'bloco-termoacustico', 'tijolo-termico', 'bloco-leve', 'tijolo'] }],
   paredeNaoUtil: [{ id: 'isolamento', inicial: 'la-mineral', opcoes: ISOLANTES }, { id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
   banho: [{ id: 'alvenaria', inicial: 'tijolo', opcoes: ALVENARIAS }],
@@ -77,6 +79,7 @@ function definir<P extends NomeParametro>(id: NomeModelo, desenhar: (v: Record<P
 const PAREDE: [number, number[]] = [80, [60, 80, 100, 120]], CAIXA: [number, number[]] = [40, [40, 50, 60, 80]]
 
 const ESCADA: Record<keyof MedidasEscada, [number, number[]]> = { espelho: [170, [160, 170, 175, 180]], cobertor: [290, [280, 290, 300, 320]], garganta: [150, [150, 180, 200]], laje: [200, [180, 200, 220]], betonilha: [60, [50, 60, 80]] }
+const DIAMETRO: [number, number[]] = [40, [35, 40, 45, 50]]
 
 export const modelos: Modelo[] = [
   definir('parede', modeloParede, { isolamento: [80, [60, 80, 100, 120, 140, 160]], alvenaria: [220, [150, 200, 220, 240]], laje: [200, [150, 200, 250, 300]], betonilha: [60, [50, 60, 80]] }),
@@ -97,6 +100,9 @@ export const modelos: Modelo[] = [
   definir('guardaTopo', modeloGuardaTopo, { laje: [180, [150, 180, 200]], betonilha: [60, [50, 60, 80]] }),
   // Os limites são os do DL 163/2006, secção 2.4.3: espelho até 180 mm e cobertor a partir de 280 mm
   definir('escadaArranque', modeloEscadaArranque, ESCADA), definir('escadaChegada', modeloEscadaChegada, ESCADA),
+  // DL 163/2006: 850 a 900 mm acima do focinho (2.4.9), 35 a 50 mm de diâmetro (4.11.1) e pelo menos 35 mm até à parede (4.11.2)
+  definir('corrimaoEscada', modeloCorrimaoEscada, { alturaCorrimao: [870, [850, 870, 900]], diametro: DIAMETRO, espelho: ESCADA.espelho, cobertor: ESCADA.cobertor, betonilha: ESCADA.betonilha }),
+  definir('corrimaoParede', modeloCorrimaoParede, { diametro: DIAMETRO, afastamento: [50, [35, 40, 50, 60]], alvenaria: [150, [110, 150, 220]] }),
   definir('paredeBloco', modeloParedeBloco, { isolamento: [100, [60, 80, 100, 120, 140]] }),
   definir('paredeNaoUtil', modeloParedeNaoUtil, { isolamento: [80, [60, 80, 100]], alvenaria: [110, [110, 150]] }),
   // Pontes térmicas: abrem sem correção, para se ver o problema

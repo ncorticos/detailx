@@ -74,6 +74,19 @@ describe('regras de construção', () => {
     expect(r.faltam).toEqual([]); expect(r.total).toBeCloseTo(3.294, 2); expect(r.U).toBeCloseTo(0.304, 3)
     for (const local of ['lisboa', 'guarda', 'braganca'] as const) { const g = calcularCondensacao(r, { vapor: { local, uso: 55 } }); expect(g.estado).toBe('feito'); expect(g.risco, local).toEqual([]); expect(g.riscoNoMaximo, local).toBe(false) }
   })
+  it('corrimão: altura, prolongamentos e folgas do DL 163/2006 em todas as medidas', () => {
+    for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const alturaCorrimao of [850, 900]) for (const diametro of [35, 50]) {
+      const d = criar('corrimaoEscada', { espelho, cobertor, alturaCorrimao, diametro }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, topo = 5 * espelho + alturaCorrimao
+      for (let j = 0; j < 5; j++) { const y = (j + 1) * espelho; expect(em(j * cobertor + 1, y - 1)).toBe('pedra-natural'); expect(em(j * cobertor, y + alturaCorrimao - 3)).toBe('madeira'); expect(em(j * cobertor, y + alturaCorrimao + 2)).toBeUndefined() }
+      expect(em(-cobertor + 2, alturaCorrimao - 5)).toBe('madeira'); expect(em(-cobertor - 2, alturaCorrimao - 5)).toBeUndefined()
+      expect(em(4 * cobertor + 299, topo - 5)).toBe('madeira'); expect(em(4 * cobertor + 150, topo - diametro + 2)).toBe('madeira'); expect(em(4 * cobertor + 200, topo - diametro - 2)).toBeUndefined()
+    }
+    for (const diametro of [35, 50]) for (const afastamento of [35, 60]) {
+      const d = criar('corrimaoParede', { diametro, afastamento }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, r = diametro / 2
+      for (let x = 1; x < afastamento; x += 2) for (let y = -r - 34; y <= r; y += 4) expect(em(x, y), `${x},${y}`).toBe(x > afastamento + r - 13 && y < -r + 3 ? em(x, y) : undefined)
+      expect(em(afastamento + 1, 0)).toBe('madeira'); expect(em(afastamento + diametro - 1, 0)).toBe('madeira'); expect(em(3, -r - 76)).toBe('aco-inox')
+    }
+  })
   it('claraboia: membrana contínua até 200 mm acima da brita, isolamento sem falhas até ao aro e as duas contas completas', () => {
     for (const isolamentoCobertura of [80, 160]) for (const murete of [200, 300]) for (const isolamentoMurete of [40, 80]) {
       const d = criar('claraboia', { isolamentoCobertura, murete, isolamentoMurete }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, brita = 117 + isolamentoCobertura, topo = brita + murete

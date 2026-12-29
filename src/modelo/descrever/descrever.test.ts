@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { lerFrase } from './situacoes'
 import { t } from '../../textos'
 import { modelos } from '../modelos'
 import { propor, responder, type Interpretacao } from './interpretacao'
@@ -98,6 +99,14 @@ describe('regras', () => {
     }
     expect(lerDescricao('escada interior')).toEqual({ qual: ['escadaArranque', 'escadaChegada'] }); expect(propor(ler('arranque da escada com espelho de 20 cm'), t).faltas).toMatchObject([{ motivo: 'limites', min: 160, max: 180 }]); expect(propor(ler('arranque da escada em madeira'), t).faltas).toMatchObject([{ motivo: 'material' }])
     for (const f of ['parede para a caixa de escada', 'corrimão da escada', 'rampa e escada', 'fachada com capoto junto à escada', 'chuveiro sem degrau']) expect(JSON.stringify(lerDescricao(f)), f).not.toContain('escadaArranque')
+  })
+  it('lê o corrimão, pela escada ou pelo suporte', () => {
+    for (const [f, m, medidas] of [['corrimão da escada', 'corrimaoEscada', {}], ['corrimão da escada a 90 cm de altura, com diâmetro de 4,5 cm', 'corrimaoEscada', { alturaCorrimao: 900, diametro: 45 }], ['corrimão de escada com degraus de 17,5 x 28 cm', 'corrimaoEscada', { espelho: 175, cobertor: 280 }],
+      ['corrimão de madeira na parede da escada, com afastamento de 6 cm', 'corrimaoParede', { afastamento: 60 }], ['suporte do corrimão em aço inox', 'corrimaoParede', {}], ['corrimões da escada', 'corrimaoEscada', {}], ['corrimão a 5 cm da parede', 'corrimaoParede', { afastamento: 50 }]] as const) {
+      const i = ler(f); expect(i.modelo.valor, f).toBe(m); expect(Object.fromEntries(Object.entries(i.medidas).map(([k, v]) => [k, v.valor])), f).toEqual(medidas); expect([i.faltas, i.semUso, i.perguntas, propor(i, t).faltas], f).toEqual([[], [], [], []])
+    }
+    expect(lerDescricao('corrimão')).toEqual({ qual: ['corrimaoParede', 'corrimaoEscada'] }); expect(propor(ler('corrimão da escada em inox'), t).faltas).toMatchObject([{ motivo: 'material' }]); expect(propor(ler('corrimão da escada com 1 m de altura'), t).faltas).toMatchObject([{ motivo: 'limites', min: 850, max: 900 }])
+    expect(lerDescricao('parede exterior com corrimão')).toEqual({ fora: 'corrimão' }); expect(lerFrase('parede exterior com corrimão', t)).toMatchObject({ interpretacao: { modelo: { valor: 'parede' }, semUso: ['corrimão'] } }); expect(ler('arranque da escada com corrimão').modelo.valor).toBe('escadaArranque'); expect(ler('guarda de varanda à face da laje com corrimão').modelo.valor).toBe('guardaFrente')
   })
   it('lê a claraboia, com o murete e o isolamento dele', () => {
     for (const [f, medidas] of [['claraboia na cobertura plana', {}], ['claraboia em cobertura invertida com murete de 25 cm e 12 cm de XPS na cobertura', { murete: 250, isolamentoCobertura: 120 }], ['clarabóia com isolamento do murete de 8 cm', { isolamentoMurete: 80 }], ['claraboia com murete de 30 cm de altura', { murete: 300 }]] as const) {
