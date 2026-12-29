@@ -41,6 +41,26 @@ Regras:
 
 A app desenha as dimensões. Não verifica a resistência: as forças ficam aqui para quando houver essa verificação. As exceções para locais sem crianças (3.1.3 e 3.2.3) não são usadas.
 
+### Confirmação indireta da versão final da NP 4491
+
+Fonte: Inês Barreiro de Magalhães, «Guardas de proteção em edifícios de habitação», dissertação de mestrado, FEUP, 2021 (61 páginas, lida em 29/12/2026). Cita a NP 4491:2009 publicada, e não o projeto.
+
+| Regra | Na dissertação | Igual ao projeto? |
+|---|---|---|
+| 1100 mm em varandas e patamares; 1000 mm nos degraus e rampas | p. 17, 32 e quadro 20 | Sim |
+| Vãos de 90 mm e triângulo do degrau de 150 mm | p. 25, 32 e quadro 20 | Sim |
+| Elementos horizontais, só onde não se preveem crianças: 90 mm até 450 mm de altura, 180 mm acima | p. 25 e quadro 20 | Sim |
+| Forças de ensaio de 0,5 kN/m (horizontal, habitação) e 1,0 kN/m (vertical) | quadro 4 | Sim |
+| Apoios para trepar entre 120 e 1000 mm; guarda avançada a 50 mm, no máximo | não vem | Por confirmar |
+
+O quadro 20 junta regras portuguesas, francesas e inglesas sem as separar: só as linhas que o texto atribui à NP 4491, ou que coincidem com o projeto, servem de confirmação.
+
+Outros dados úteis da dissertação, que não são regra portuguesa:
+
+- Vidro preso só em baixo: laminado temperado (guia europeu para vidro estrutural, 2014; p. 15 e 16).
+- Fixações aparafusadas do vidro: discos com pelo menos 50 mm de diâmetro e 6 mm de espessura, a 80 mm ou mais do bordo ou de outro furo (BS 6180:2011; p. 20). A dissertação aplica-o a guardas com corrimão e apoio dos dois lados. Nas guardas de vidro das escadas da app, os discos têm 40 mm de diâmetro e o furo de baixo fica a 70 mm do bordo: por rever.
+- Janelas com peitoril até 800 mm: quando é precisa guarda (guias britânicos; quadro 19). A app não tem este caso.
+
 ## Em falta, por ordem de utilidade
 
 ### Gratuitas
@@ -88,8 +108,8 @@ Confirmar estes números na edição de 2017 antes de os pôr na app. Diferença
 
 | Prioridade | Documento | Para quê |
 |---|---|---|
-| 1 | NP 4491:2009, versão final | Tirar a reserva das notas das guardas. O PDF que temos é o projeto |
 | 1 | EN ISO 10456:2007, completa | Os quadros de λ e μ de projeto |
+| 2 | NP 4491:2009, versão final | Confirmar os apoios para trepar e a guarda avançada. O resto já tem confirmação indireta |
 | 2 | EN ISO 10077-2:2017 | Cálculo dos aros de janelas e claraboias |
 | 3 | EN ISO 10077-1:2017 | U de janelas |
 | 3 | EN ISO 12354-2:2017 | Som de percussão |
