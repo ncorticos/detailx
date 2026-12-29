@@ -12,6 +12,7 @@ import { formatarMm } from '../modelo/numeros'
 import type { Documento } from '../modelo/tipos'
 import { t } from '../textos'
 import { dizerOpcao, Ficha } from './EscolherSituacao'
+import { LigarIA } from './LigarIA'
 import { PorIA, textoErro, type Quem } from './PorIA'
 import { Previsao } from './Previsao'
 import { DesenhoDaIA, DesenhoRecusado } from './DesenhoDaIA'
@@ -84,7 +85,7 @@ export function Descrever({ aoUsar, daIA }: { aoUsar(): void; daIA: DaIA | 'estr
           : <button className="principal" disabled={vazia} onClick={() => regras(frase)}>{x.ver}</button>}
         </div>
         {veio ? <p className="nota">{x.daLigacao}</p> : quem === 'regras' ? <p className="nota">{x.regrasNota}</p> : (
-          <PorIA key={quem} quem={quem} nota={x.iaNota} pedido={vazia ? null : escreverPedido(frase, t)} aoMudar={() => setR(null)} aoLer={ler} />
+          <><PorIA key={quem} quem={quem} nota={x.iaNota} pedido={vazia ? null : escreverPedido(frase, t)} aoMudar={() => setR(null)} aoLer={ler} /><LigarIA key={`ligar-${quem}`} quem={quem} /></>
         )}
         <div aria-live="polite">
           {r?.tipo === 'erro' && <p className="erro">{r.texto}</p>}

@@ -429,6 +429,17 @@ export const pt = {
     frasesIA: ['Pala em betão de 70 cm numa fachada de tijolo de 22 com capoto de 8 cm, em Lisboa', 'Muro de cave enterrado em betão de 25 cm, com isolamento, drenagem e impermeabilização', 'Remate de uma chaminé de tijolo numa cobertura inclinada de telha'],
     exemploCampoIA: 'Por exemplo: pala em betão de 70 cm numa fachada com capoto', pedirIA: 'Pedir a uma IA',
     daLigacao: 'Veio da tua conversa com a IA. Para mudar alguma coisa, pede-o lá e abre a nova ligação.', ligacaoEstragada: 'A ligação está incompleta ou estragada. Pede à IA que desenhe outra vez, ou carrega no botão «Abrir na app» da conversa.',
+    ligar: {
+      titulo: 'Ligar a app à tua IA, uma só vez, sem copiar nem colar', nota: 'Usa a conta que já tens. Depois pedes o pormenor na conversa e ele abre aqui, desenhado.', copiar: 'Copiar endereço', copiado: 'Endereço copiado.', naoCopiou: 'O browser não deixou copiar. Seleciona o endereço e copia-o.',
+      passos: {
+        claude: ['No Claude, abre os conectores, carrega em «Add» e escolhe «Add custom connector».', 'Cola o endereço, dá-lhe o nome «Detalhes construtivos» e carrega em «Add». Não precisa de conta nem de chave.', 'Numa conversa nova, pede o pormenor pelas tuas palavras.'],
+        chatgpt: ['No ChatGPT, abre os plugins, carrega em + e escolhe «Add custom MCP server».', 'Dá-lhe o nome «Detalhes construtivos», cola o endereço e escolhe sem autenticação.', 'Numa conversa nova, escreve @, escolhe «Detalhes construtivos» e pede o pormenor.'],
+        outra: ['Na tua IA, procura onde se junta um servidor MCP remoto.', 'Dá-lhe o nome «Detalhes construtivos» e cola o endereço. Não precisa de conta nem de chave.', 'Numa conversa nova, pede o pormenor pelas tuas palavras.'],
+      },
+      abrir: { claude: 'Abrir os conectores do Claude', chatgpt: 'Abrir os plugins do ChatGPT' },
+      planos: { claude: 'A conta gratuita do Claude aceita um conector. Numa conta de equipa, é o administrador que o junta.', chatgpt: 'No ChatGPT depende do plano e do administrador da conta.', outra: 'Só funciona em IAs que aceitem servidores MCP.' },
+      privacidade: 'O pedido e o desenho passam pela tua IA e pelo servidor da app, que não os guarda. Não escrevas nomes nem dados pessoais.',
+    },
     livre: {
       semNome: 'Pormenor desenhado por uma IA', aviso: 'Desenhado por uma IA. Ainda não está no teu projeto.', juntar: 'Juntar ao projeto', confirma: 'Confirma o que a IA escolheu', valor: 'Valor',
       origens: { pedido: 'pediste', ia: 'escolha da IA', duvidosa: 'a IA diz que pediste, mas não está na tua frase' },

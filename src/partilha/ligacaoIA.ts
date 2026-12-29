@@ -1,6 +1,8 @@
 // Pormenor feito numa conversa com uma IA, escrito numa ligação que abre a app já com ele à vista. Vai depois do #, que não chega ao servidor.
 import { comprimir, descomprimir, ENDERECO } from './ligacao'
 
+/** Servidor MCP que se junta à IA de cada pessoa (pasta `servidor/`). */
+export const SERVIDOR = 'https://detalhes-construtivos.ncorticos.workers.dev/ligar'
 const MARCA = '#ia='
 /** `resposta` é o objeto que a IA escreveu, em JSON. A app volta a verificá-lo ao abrir. */
 export interface DaIA { frase: string; resposta: string }
