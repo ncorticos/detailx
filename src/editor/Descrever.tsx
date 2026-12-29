@@ -21,7 +21,7 @@ type Resultado = { tipo: 'situacao'; i: LeituraSituacao; duvidas: string[] } | {
 const origem = (o: Origem) => (o.tipo === 'frase' ? `${x.origens.frase} «${o.trecho}»${o.lido ? `, ${x.origens.lidoEm} ${o.lido}` : ''}` : o.tipo === 'ia' && o.duvidosa ? x.origens.duvidosa : x.origens[o.tipo])
 const parte = (l: Linha) => (l.tipo === 'modelo' ? x.pormenor : l.tipo === 'medida' ? m.parametros[l.id] : x.partes[l.id])
 const valor = (l: Linha) => (l.tipo === 'modelo' ? m.lista[l.valor].nome : l.tipo === 'medida' ? (l.valor ? `${formatarMm(l.valor)} mm` : m.nenhum) : material(l.valor, []).nome)
-export const motivo = (f: Falta) => x.motivos[f.motivo].replace('{min}', String(f.min)).replace('{max}', String(f.max))
+export const motivo = (f: Falta) => x.motivos[f.motivo].replace('{min}', f.min === undefined ? '' : formatarMm(f.min)).replace('{max}', f.max === undefined ? '' : formatarMm(f.max))
 
 export function Descrever({ aoUsar }: { aoUsar(): void }) {
   const id = useId()

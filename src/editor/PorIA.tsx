@@ -1,4 +1,5 @@
 // Copiar um pedido para uma IA de conversa e colar a resposta. Sem chaves: usa a conta de cada pessoa.
+import { formatarValor } from '../modelo/numeros'
 import { useId, useState } from 'react'
 import type { LeituraResposta } from '../modelo/descrever/pedidoIA'
 import { t } from '../textos'
@@ -7,7 +8,7 @@ const x = t.descrever
 export type Quem = keyof typeof x.quems
 const ENDERECOS: Partial<Record<Quem, string>> = { claude: 'https://claude.ai/new', chatgpt: 'https://chatgpt.com/' }
 const NOMES: Partial<Record<Quem, string>> = { claude: 'Claude', chatgpt: 'ChatGPT' }
-export const textoErro = (l: Extract<LeituraResposta, { erro: unknown }>) => (l.erro === 'ilegivel' ? x.erros.ilegivel : `${x.erros[l.erro]} «${l.onde}»${l.min === undefined ? '' : ` (${l.min} a ${l.max} mm)`}. ${x.erros.repetir}`)
+export const textoErro = (l: Extract<LeituraResposta, { erro: unknown }>) => (l.erro === 'ilegivel' ? x.erros.ilegivel : `${x.erros[l.erro]} «${l.onde}»${l.min === undefined ? '' : ` (${formatarValor(l.min)} a ${formatarValor(l.max!)} mm)`}. ${x.erros.repetir}`)
 
 /** `pedido` é null enquanto não houver frase. */
 export function PorIA({ quem, nota, pedido, aoMudar, aoLer }: { quem: Quem; nota: string; pedido: string | null; aoMudar(): void; aoLer(resposta: string): void }) {

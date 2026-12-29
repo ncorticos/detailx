@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { construirLegenda } from '../modelo/legenda'
 import { medidasIniciais, modelos, type GrupoPonte, type Medidas, type Modelo } from '../modelo/modelos'
+import { formatarValor } from '../modelo/numeros'
 import { t } from '../textos'
 import { criarSituacao, ligacoes, porParede, posicaoDe, desenhosDe, type Escolha, type Posicao, type TipoLigacao } from '../modelo/catalogo'
 import { Descrever } from './Descrever'
@@ -70,7 +71,7 @@ function Medir({ modelo, aoVoltar, aoUsar }: { modelo: Modelo; aoVoltar(): void;
         <h2>{x.medidas}</h2>
         {modelo.parametros.map((p) => (
           <div key={p.id} className="campo"><label htmlFor={`medida-${p.id}`}>{x.parametros[p.id]}, mm</label>
-            <select id={`medida-${p.id}`} value={medidas[p.id]} onChange={(e) => setMedidas({ ...medidas, [p.id]: Number(e.target.value) })}>{p.opcoes.map((v) => <option key={v} value={v}>{v || x.nenhum}</option>)}</select></div>
+            <select id={`medida-${p.id}`} value={medidas[p.id]} onChange={(e) => setMedidas({ ...medidas, [p.id]: Number(e.target.value) })}>{p.opcoes.map((v) => <option key={v} value={v}>{v ? formatarValor(v) : x.nenhum}</option>)}</select></div>
         ))}
         <button className="principal" onClick={() => { useEditor.getState().novoDetalhe(doc); aoUsar() }}>{x.usar}</button>
         <p className="nota">{x.aviso} {x.depois}</p>
