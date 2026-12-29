@@ -62,7 +62,7 @@ export function modeloEscadaGuardaCorte(v: { alturaCorrimao: number; pedraCobert
     etiqueta(220, -p / 2, 220, 110), etiqueta(300, -p - 2.5, 300, 110), etiqueta(380, -200, 380, 110),
   ]
   if (v.vidro) return montar(t.lista.escadaGuardaVidroCorte.nome, 10, [
-    ...lanco, ret('reboco', -15, fundo, 0, tosco), ...vidroCortado(v.vidro, dentro, 0, -310, cx, cy, r, [-140, -240], 110), etiqueta(-7, -338, -160, -338),
+    ...lanco, ret('reboco', -15, fundo, 0, tosco), ...vidroCortado(v.vidro, dentro, 0, -330, cx, cy, r, [-140, -240], 110), etiqueta(-7, -338, -160, -338),
   ])
   return montar(t.lista.escadaGuardaCorte.nome, 10, [
     ...lanco,

@@ -52,7 +52,7 @@ function corte(nome: string, v: Corte, t: T, material: string, espessura: number
   const cima = F + acima, base = meio(cima - v.perna * Math.hypot(1, E / C)), D = camadas.reduce((n, [, m]) => n + m, 0), braco = cy - r - 76
   /** Parafuso que atravessa a perna, com porca e anilha do lado de dentro, por baixo do cobertor. */
   const porca = (y: number) => [ret('aco-inox', e, y - 15, e + 4, y + 15), ret('aco-inox', e + 4, y - 10, e + 14, y + 10)], parafuso = (y: number) => [ret('aco-inox', -10, y - 6, e + 20, y + 6), ret('aco-inox', -20, y - 10, -10, y + 10), ...porca(y)]
-  const guarda = v.vidro ? [...vidroCortado(v.vidro, dentro, F, -235, cx, cy, r, [-85, -165], e + 20), ...porca(-85), ...porca(-165)] : [
+  const guarda = v.vidro ? [...vidroCortado(v.vidro, dentro, F, -245, cx, cy, r, [-85, -165], e + 20), ...porca(-85), ...porca(-165)] : [
     ret('aco', -10, -190, 0, -60), ret('aco', dentro, -135, -10, -115), ...parafuso(-85), ...parafuso(-165),
     ret('aco', fora, -195, dentro, topo - TRAVESSA), ret('aco', fora - 5, topo - TRAVESSA, dentro + 5, topo),
     ...corrimaoCortado(dentro, cx, cy, r), ...cotasV(-250, fora - 10, [F, topo]), etiqueta(dentro - 20, 300, -160, 300), etiqueta(cx + 8, cy + 8, cx + 80, cy + 75), etiqueta(cx, braco, cx + 50, braco - 130),

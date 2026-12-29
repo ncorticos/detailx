@@ -135,6 +135,15 @@ describe('regras de construção', () => {
       }
     }
   })
+  it('vidro preso por pontos: discos de 50 mm e furos a 80 mm ou mais do bordo do vidro e uns dos outros', () => {
+    for (const id of ['escadaGuardaVidroCorte', 'escadaMadeiraGuardaVidroCorte', 'escadaMetalicaGuardaVidroCorte', 'escadaGuardaPatamarVidro'] as const) for (const m of [{}, { laje: 180 }, { laje: 220 }]) {
+      const r = criar(id, m).objetos.flatMap((o) => (o.tipo === 'retangulo' ? [o] : [])), v = r.find((o) => o.materialId === 'vidro')!
+      const furos = r.filter((o) => o.materialId === 'epdm' && o.x === v.x && o.largura === v.largura).map((o) => o.y + o.altura / 2).sort((a, b) => a - b)
+      expect(furos).toHaveLength(3); expect(furos[0] - v.y).toBeGreaterThanOrEqual(80); expect(v.y + v.altura - furos[2]).toBeGreaterThanOrEqual(80)
+      expect(furos[1] - furos[0]).toBeGreaterThanOrEqual(80); expect(furos[2] - furos[1]).toBeGreaterThanOrEqual(80)
+      for (const y of furos) expect(r.some((o) => o.materialId === 'aco-inox' && o.x + o.largura < v.x && o.y + o.altura / 2 === y && o.altura === 50 && o.largura >= 6), `${id} ${y}`).toBe(true)
+    }
+  })
   it('o remate das guardas é uma só peça e passa do lanço ao patamar sem salto', () => {
     for (const id of ['escadaGuarda', 'escadaMadeiraGuarda', 'escadaMetalicaGuarda', 'escadaGuardaVidro', 'escadaMadeiraGuardaVidro', 'escadaMetalicaGuardaVidro'] as const) for (const espelho of [160, 180]) for (const cobertor of [280, 320]) {
       const d = criar(id, { espelho, cobertor }), material = id.endsWith('Vidro') ? 'aco-inox' : 'aco', topo = 5 * espelho + 1100
@@ -151,7 +160,7 @@ describe('regras de construção', () => {
     for (const laje of [180, 220]) for (const betonilha of [50, 80]) for (const id of ['escadaGuardaPatamar', 'escadaGuardaPatamarVidro'] as const) {
       const d = criar(id, { laje, betonilha }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId, piso = betonilha + 30, vidro = id.endsWith('Vidro')
       expect(em(-45, piso + 1098)).toBe(vidro ? 'aco-inox' : 'aco'); expect(em(-45, piso + 1102)).toBeUndefined(); expect(em(-45, piso + 400)).toBe(vidro ? 'vidro' : 'aco'); expect(em(35, piso + 868)).toBe('madeira'); expect(em(35, piso + 872)).toBeUndefined()
-      for (const y of [-60, 60 - laje]) { expect(em(60, y)).toBe('aco-inox'); expect(em(130, y)).toBe('betao-armado') }
+      for (const y of vidro ? [-50, 50 - laje] : [-60, 60 - laje]) { expect(em(60, y)).toBe('aco-inox'); expect(em(130, y)).toBe('betao-armado') }
       for (let x = -14; x < 500; x += 40) expect(em(x, 2.5), `${x}`).toBe('banda-resiliente')
       expect(em(-20, piso - 10)).toBe('pedra-natural'); expect(em(-30, piso - 10)).toBeUndefined(); expect(em(-8, 20)).toBe('pedra-natural'); expect(em(-5, -laje - 5)).toBe('reboco')
     }

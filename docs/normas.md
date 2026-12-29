@@ -58,7 +58,7 @@ O quadro 20 junta regras portuguesas, francesas e inglesas sem as separar: só a
 Outros dados úteis da dissertação, que não são regra portuguesa:
 
 - Vidro preso só em baixo: laminado temperado (guia europeu para vidro estrutural, 2014; p. 15 e 16).
-- Fixações aparafusadas do vidro: discos com pelo menos 50 mm de diâmetro e 6 mm de espessura, a 80 mm ou mais do bordo ou de outro furo (BS 6180:2011; p. 20). A dissertação aplica-o a guardas com corrimão e apoio dos dois lados. Nas guardas de vidro das escadas da app, os discos têm 40 mm de diâmetro e o furo de baixo fica a 70 mm do bordo: por rever.
+- Fixações aparafusadas do vidro: discos com pelo menos 50 mm de diâmetro e 6 mm de espessura, a 80 mm ou mais do bordo ou de outro furo (BS 6180:2011; p. 20). A dissertação aplica-o a guardas com corrimão e apoio dos dois lados. As guardas de vidro das escadas da app seguem estes mínimos desde 29/12/2026, com a distância medida ao eixo do furo.
 - Janelas com peitoril até 800 mm: quando é precisa guarda (guias britânicos; quadro 19). A app não tem este caso.
 
 ## Em falta, por ordem de utilidade
@@ -93,6 +93,22 @@ Recebidas do Nuno em 29/12/2026, para consulta. Várias são rascunhos, ediçõe
 | EN 13252 | DIN EN 13252:2016, 49 páginas. Só vi a capa | Provavelmente sim |
 | Isostud e Blackproof | Fichas comerciais de membranas | Não são normas. Úteis como exemplo de produto |
 | Eurocódigos 1-4 (vento), 2-1-1, 2-1-2, 2-2, 3-1-8 e 5-1-2 | Só pré-visualizações bloqueadas | Não. Exceto a 2-1-1, também não são as partes da lista |
+
+### Teses e relatórios recebidos
+
+Recebidos do Nuno em 29/12/2026. Nenhum é norma nem traz os quadros da EN ISO 10456 ou o texto da EN ISO 12354-2. Pesquisados por tema, não lidos de ponta a ponta.
+
+| Documento | O que serve |
+|---|---|
+| N. Flexeder, «Monitoring wood moisture content», TU Munique, 2024 | Cita dois λ da EN ISO 10456 para madeira: 0,12 W/(m·K) com 450 kg/m³ e 0,13 com 500 kg/m³ (p. 41). A app usa 0,15, do ITE 50: do lado da segurança |
+| M. El Assaad, tese da Universidade Bretagne Sud, 2024 | Humidade e isolantes de base vegetal. Em paredes leves de madeira, a passagem de vapor chegou a subir o U medido em 30% (p. 137). A app não conta este efeito |
+| H. Johra, «Thermal properties of common building materials», Universidade de Aalborg, 2019 | Só gráficos: os valores estão num ficheiro Excel à parte, que não veio. Sem μ. Mistura fontes, incluindo a EN ISO 10456 |
+| C. Simmons, tese da Universidade de Luleå, 2009 | Margem a deixar entre o cálculo pela EN 12354 e a exigência, em construção pesada: 2 dB no som aéreo (R′w) e na percussão (L′n,w), verificada por uma só medição (quadro 6, p. 41). Casos nórdicos |
+| C. Andrade, tese da Universidade de Valladolid, 2009 | Num caso real de tijolo em Espanha, o método detalhado da EN 12354-1 deu o valor medido (39 dB) e o simplificado deu 41 dB (p. 257 e 258) |
+| M. Anjos, dissertação da FCT-UNL, 2013 | Inquérito sobre conforto acústico em três empreendimentos de Lisboa. Contexto, sem dados para a app |
+| F. Couto, resumo alargado | Som abaixo de 200 Hz. Fora do que a app calcula |
+
+Se a app passar a estimar o som entre compartimentos, usar o método detalhado e mostrar a margem de 2 dB.
 
 ### Correções da EN ISO 6946 que a app pode passar a fazer
 

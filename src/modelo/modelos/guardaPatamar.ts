@@ -10,9 +10,9 @@ type T = Textos['modelos']
 export interface MedidasPatamar { alturaCorrimao: number; laje: number; betonilha: number; vidro?: number }
 
 export function modeloGuardaPatamar({ alturaCorrimao: H, laje: l, betonilha: b, vidro }: MedidasPatamar, t: T) {
-  const L = 580, r = 20, dentro = -35, fora = dentro - PRUMO, cx = dentro + 50 + r, piso = b + 30, cy = piso + H - r, topo = piso + ALTURA_PATAMAR, yb = cy - r - 76, ys = [-60, 60 - l]
+  const L = 580, r = 20, dentro = -35, fora = dentro - PRUMO, cx = dentro + 50 + r, piso = b + 30, cy = piso + H - r, topo = piso + ALTURA_PATAMAR, yb = cy - r - 76, borda = vidro ? 50 : 60, ys = [-borda, borda - l]
   const chumbador = (y: number) => [ret('aco-inox', -12, y - 6, 110, y + 6), ret('aco-inox', -22, y - 10, -12, y + 10)]
-  const guarda = vidro ? vidroCortado(vidro, dentro, piso, -l - 15, cx, cy, r, ys, 110, ALTURA_PATAMAR) : [
+  const guarda = vidro ? vidroCortado(vidro, dentro, piso, -l - 30, cx, cy, r, ys, 110, ALTURA_PATAMAR) : [
     ret('aco', -12, 30 - l, 0, -30), ret('aco', dentro, -l / 2 - 10, -12, -l / 2 + 10), ...ys.flatMap(chumbador),
     ret('aco', fora, 10 - l, dentro, topo - TRAVESSA), ret('aco', fora - 5, topo - TRAVESSA, dentro + 5, topo), ...corrimaoCortado(dentro, cx, cy, r),
     ...cotasV(-250, fora - 10, [piso, topo]), etiqueta(dentro - 20, piso + 300, -160, piso + 300), etiqueta(cx + 8, cy + 8, cx + 80, cy + 75), etiqueta(cx, yb, cx + 50, yb - 130),

@@ -7,6 +7,8 @@ import { area, cotasV, etiqueta, ret, traco } from './pecasModelo'
 type P = [x: number, y: number]
 /** Altura do perfil que remata o vidro em cima, junta entre painéis e anilha de borracha. */
 const REMATE = 25, FOLGA = 10, ANILHA = 3
+/** Meio disco e meia borracha. Discos de 50 mm e, em quem chama, furos com o eixo a 80 mm ou mais do bordo do vidro e uns dos outros: BS 6180:2011, por fonte indireta (docs/normas.md). */
+const DISCO = 25, BORRACHA = 28
 
 /** Três painéis, com juntas verticais, a última onde o remate dobra. `pe(x1, x2)` é o bordo de baixo que se vê entre `x1` e `x2`. */
 export function vidroEmAlcado(v: MedidasLanco, R: number, pe: (x1: number, x2: number) => P[]): Objeto[] {
@@ -25,15 +27,15 @@ export function vidroCortado(vidro: number, dentro: number, F: number, pe: numbe
   const furo = (y: number) => ret('epdm', fora, y - 9, dentro, y + 9)
   /** Manga de borracha no furo, disco e anilha por fora, casquilho entre o vidro e a escada, e o parafuso que os atravessa. */
   const ponto = (y: number) => [
-    furo(y), ret('epdm', fora - ANILHA, y - 25, fora, y + 25), ret('aco-inox', fora - ANILHA - 8, y - 20, fora - ANILHA, y + 20), ret('epdm', dentro, y - 25, dentro + ANILHA, y + 25),
-    ret('aco-inox', dentro + ANILHA, y - 20, 0, y + 20), ret('aco-inox', fora - ANILHA, y - 6, ate, y + 6),
+    furo(y), ret('epdm', fora - ANILHA, y - BORRACHA, fora, y + BORRACHA), ret('aco-inox', fora - ANILHA - 8, y - DISCO, fora - ANILHA, y + DISCO), ret('epdm', dentro, y - BORRACHA, dentro + ANILHA, y + BORRACHA),
+    ret('aco-inox', dentro + ANILHA, y - DISCO, 0, y + DISCO), ret('aco-inox', fora - ANILHA, y - 6, ate, y + 6),
   ]
   return [
     ret('vidro', fora, pe, dentro, topo - 4), traco([c, pe], [c, topo - 4]),
     area('aco-inox', [[fora - 3, topo - REMATE], [fora - 3, topo], [dentro + 3, topo], [dentro + 3, topo - REMATE], [dentro, topo - REMATE], [dentro, topo - 4], [fora, topo - 4], [fora, topo - REMATE]]),
     ...ys.flatMap(ponto),
-    furo(yb), ret('epdm', fora - ANILHA, yb - 20, fora, yb + 20), ret('aco-inox', fora - ANILHA - 6, yb - 20, fora - ANILHA, yb + 20), ret('epdm', dentro, yb - 20, dentro + ANILHA, yb + 20), ret('aco-inox', dentro + ANILHA, yb - 20, dentro + ANILHA + 6, yb + 20),
+    furo(yb), ret('epdm', fora - ANILHA, yb - BORRACHA, fora, yb + BORRACHA), ret('aco-inox', fora - ANILHA - 6, yb - DISCO, fora - ANILHA, yb + DISCO), ret('epdm', dentro, yb - BORRACHA, dentro + ANILHA, yb + BORRACHA), ret('aco-inox', dentro + ANILHA, yb - DISCO, dentro + ANILHA + 6, yb + DISCO),
     ret('aco-inox', fora - ANILHA, yb - 6, dentro, yb + 6), ...corrimaoCortado(dentro, cx, cy, r),
-    ...cotasV(-250, fora - 20, [F, topo]), etiqueta(c - 3, 300, -160, 300), etiqueta(cx + 8, cy + 8, cx + 80, cy + 75), etiqueta(cx, yb, cx + 50, yb - 130), etiqueta(fora - 1.5, ys[0] + 23, -160, ys[0] + 60),
+    ...cotasV(-250, fora - 20, [F, topo]), etiqueta(c - 3, 300, -160, 300), etiqueta(cx + 8, cy + 8, cx + 80, cy + 75), etiqueta(cx, yb, cx + 50, yb - 130), etiqueta(fora - 1.5, ys[0] + 26.5, -160, ys[0] + 60),
   ]
 }
