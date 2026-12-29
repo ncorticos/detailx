@@ -51,7 +51,9 @@ Fonte: Inês Barreiro de Magalhães, «Guardas de proteção em edifícios de ha
 | Vãos de 90 mm e triângulo do degrau de 150 mm | p. 25, 32 e quadro 20 | Sim |
 | Elementos horizontais, só onde não se preveem crianças: 90 mm até 450 mm de altura, 180 mm acima | p. 25 e quadro 20 | Sim |
 | Forças de ensaio de 0,5 kN/m (horizontal, habitação) e 1,0 kN/m (vertical) | quadro 4 | Sim |
-| Apoios para trepar entre 120 e 1000 mm; guarda avançada a 50 mm, no máximo | não vem | Por confirmar |
+| Apoios para trepar entre 120 e 1000 mm; guarda avançada a 50 mm, no máximo | não vem | Sim, por outra dissertação (abaixo) |
+
+Segunda fonte: Margarida Neves Pereira, dissertação de mestrado, [FEUP, 2024](https://repositorio-aberto.up.pt/bitstream/10216/159685/2/679245.pdf), tabela 10 (p. 35 e 36). Também cita a NP 4491:2009 publicada e dá as mesmas alturas, o triângulo de 150 mm, a proibição de apoios entre 120 e 1000 mm e o avanço máximo de 50 mm. Todas as medidas que a app usa ficam assim confirmadas por via indireta.
 
 O quadro 20 junta regras portuguesas, francesas e inglesas sem as separar: só as linhas que o texto atribui à NP 4491, ou que coincidem com o projeto, servem de confirmação.
 
@@ -106,6 +108,7 @@ Recebidos do Nuno em 29/12/2026. Nenhum é norma nem traz os quadros da EN ISO 1
 | C. Simmons, tese da Universidade de Luleå, 2009 | Margem a deixar entre o cálculo pela EN 12354 e a exigência, em construção pesada: 2 dB no som aéreo (R′w) e na percussão (L′n,w), verificada por uma só medição (quadro 6, p. 41). Casos nórdicos |
 | C. Andrade, tese da Universidade de Valladolid, 2009 | Num caso real de tijolo em Espanha, o método detalhado da EN 12354-1 deu o valor medido (39 dB) e o simplificado deu 41 dB (p. 257 e 258) |
 | M. Anjos, dissertação da FCT-UNL, 2013 | Inquérito sobre conforto acústico em três empreendimentos de Lisboa. Contexto, sem dados para a app |
+| G. Lopes, «Isolamento activo a ruídos de percussão em pavimento flutuante», IST, 2009 | Traz as fórmulas da EN 12354-2:2000 para a percussão, incluindo a simplificada (p. 7 a 10) |
 | F. Couto, resumo alargado | Som abaixo de 200 Hz. Fora do que a app calcula |
 
 Se a app passar a estimar o som entre compartimentos, usar o método detalhado e mostrar a margem de 2 dB.
@@ -120,15 +123,31 @@ Se a app passar a estimar o som entre compartimentos, usar o método detalhado e
 
 Confirmar estes números na edição de 2017 antes de os pôr na app. Diferença conhecida: em caixas de ar com menos de 5 mm a norma interpola a partir de zero; a app conta zero, do lado da segurança.
 
+### Método de cálculo tirado de teses e relatórios públicos
+
+Procura feita em 29/12/2026. Servem para programar o cálculo; num projeto, a norma a citar continua a ser a publicada.
+
+| Norma | O que se encontrou | Fecha a falta? |
+|---|---|---|
+| EN ISO 10077-2 | [Relatório LNEC 238/2019](https://repositorio.lnec.pt/bitstream/123456789/1011734/2/Rel%20238_2019%20dspace.pdf): fórmulas de Uf e Ψ, condições de fronteira, λ dos materiais e intervalos aceites nos dez casos de teste da edição de 2017. Avisa que os desenhos dos casos 6 e 10 dessa edição não batem certo com os resultados | Quase: falta a fórmula das caixas de ar, que está no rascunho de 2000 já recebido |
+| EN ISO 10077-1 | [Relatório de estágio de A. Amaral, IPP, 2017](https://recipp.ipp.pt/bitstreams/ecb6783f-4e0f-4908-b13d-23b906f9ca2b/download): fórmula de Uw. A [edição de 2006 adotada pela Etiópia](https://archive.org/details/et.iso.10077.1.2006), publicada como ato oficial, traz os anexos com Ug, Uf e Ψg | Sim para o método; os quadros são da edição de 2006 |
+| EN ISO 12354-2 | Fórmula simplificada em G. Lopes (IST, 2009): L = 164 − 35·log(m′) + K − ΔLw. Vale para lajes de betão de 100 a 600 kg/m² ([FEUP](https://repositorio-aberto.up.pt/bitstream/10216/127988/2/410010.pdf), p. 43 do PDF) | Em parte: é a edição de 2000 e falta o quadro de K (de 0 a 6 dB) |
+| NP 4491 | Dissertações da FEUP de 2021 e 2024 | Sim, para as medidas que a app usa |
+| EN ISO 10456 | Nenhuma tese encontrada reproduz os quadros | Não. A app já tem λ do ITE 50 e do CTE, e μ de fonte citada: serve só para comparar |
+| EN 13969 | Só fichas de produto | Não. Usos: tipo A contra a humidade do solo, tipo T contra a água no terreno |
+
+Aviso para a percussão: ensaios em edifícios portugueses deram cerca de 5 dB pior do que a fórmula simplificada. D. Mateus e P. Santos ([Universidade de Coimbra, 2008](https://www.sea-acustica.es/archivo/publicaciones/Coimbra08_id114.pdf)) aconselham trocar 164 por 169. Se a app passar a fazer esta conta, usar 169 e dizer porquê.
+
 ### Pagas: o que ainda falta
+
+Nenhuma impede o que a app faz hoje.
 
 | Prioridade | Documento | Para quê |
 |---|---|---|
-| 1 | EN ISO 10456:2007, completa | Os quadros de λ e μ de projeto |
-| 2 | NP 4491:2009, versão final | Confirmar os apoios para trepar e a guarda avançada. O resto já tem confirmação indireta |
-| 2 | EN ISO 10077-2:2017 | Cálculo dos aros de janelas e claraboias |
-| 3 | EN ISO 10077-1:2017 | U de janelas |
-| 3 | EN ISO 12354-2:2017 | Som de percussão |
+| 1 | EN ISO 12354-2:2017 | Quadro de K e edição em vigor, para o som de percussão |
+| 2 | EN ISO 10456:2007, completa | Comparar os λ e μ da app |
+| 3 | EN ISO 10077-1:2017 e EN ISO 10077-2:2017 | Confirmar os quadros e as caixas de ar na edição em vigor |
 | 3 | EN 13969 | Membranas betuminosas enterradas |
+| 3 | NP 4491:2009, versão final | Só para a citar diretamente |
 
 Não fazem falta: EN ISO 13370 e EN ISO 14683 (o Manual SCE cobre o que a app usa) e os Eurocódigos 2, 3 e 5 (a app não verifica estruturas). As edições indicadas vêm de memória, salvo as de documentos recebidos: confirmar no IPQ.
