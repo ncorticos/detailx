@@ -1,4 +1,5 @@
 // Separador «Revisão»: comentários presos ao desenho e versões do detalhe.
+import { EN, REGIAO } from '../textos/idioma'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { mesmoDesenho, proximaVersao } from '../modelo/versoes'
@@ -6,7 +7,7 @@ import { t } from '../textos'
 import { CompararVersao } from './CompararVersao'
 
 const x = t.revisao
-export const diaHora = (iso: string, comHora = true) => new Date(iso).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric', ...(comHora ? { hour: '2-digit', minute: '2-digit' } : {}) })
+export const diaHora = (iso: string, comHora = true) => new Date(iso).toLocaleString(REGIAO, { day: EN ? 'numeric' : '2-digit', month: EN ? 'short' : '2-digit', year: 'numeric', ...(comHora ? { hour: '2-digit', minute: '2-digit' } : {}) })
 
 function EscreverComentario() {
   const [texto, setTexto] = useState(''), campo = useRef<HTMLTextAreaElement>(null)

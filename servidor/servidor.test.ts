@@ -5,8 +5,9 @@ import { escreverModelos, escreverRegras, lerResposta } from '../src/modelo/desc
 import { escreverLigacaoIA, lerLigacaoIA } from '../src/partilha/ligacaoIA'
 import { t } from '../src/textos'
 import { criarServidor } from './servidor'
+import regras from '../docs/regras-da-app.md?raw'
 
-const servidor = criarServidor({ vista: '<p>vista</p>', regras: escreverRegras(t.servidor.inicio, t), modelos: escreverModelos(t) }), cliente = new Client({ name: 'teste', version: '1' })
+const servidor = criarServidor({ vista: '<p>vista</p>', regras: escreverRegras(t.servidor.inicio, regras, t), modelos: escreverModelos(t) }), cliente = new Client({ name: 'teste', version: '1' })
 const pedido = 'Pala em betão de 70 cm numa fachada com capoto de 8 cm, em Lisboa'
 const chamar = async (name: string, args: Record<string, unknown> = {}) => { const r = await cliente.callTool({ name, arguments: args }); return { mau: !!r.isError, texto: (r.content as { text: string }[]).map((c) => c.text).join('\n') } }
 const ligacaoEm = (s: string) => s.match(/https:\S+#ia=\S+/)?.[0] ?? ''

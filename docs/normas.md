@@ -28,7 +28,7 @@ Regras:
 | EN ISO 10211:2017 | Pontes térmicas lineares: cálculo do ψ em duas dimensões (`calor2d.ts`, `psi.ts`) | O anexo C, com os casos 1 e 2, que a app passa: temperaturas a 0,1 °C e fluxo a 0,1 W/m. Valores conferidos nas validações públicas do [BISCO](https://www.physibel.be/uploads/knowledge_bases/document/40/A2-Validation_BISCO_EN10211.pdf?t=1786353156) e do [HEAT2](https://www.buildingphysics.ru/download/iso/ISO_10211_HEAT2_HEAT3.pdf) |
 | EN ISO 13370 | U do pavimento térreo na conta do ψ: terreno com 2,0 W/(m·K) e dimensão característica de 8 m | Só a amostra de 2017 e fontes indiretas. A norma completa não foi lida |
 | EN 1992-1-1 (Eurocódigo 2), quadro 7.4N | Altura da verga: vão/14 de altura útil, para uma viga apoiada nas pontas e muito armada. A app usa 10% do vão, no mínimo 150 mm | Só por fontes indiretas. É pré-dimensionamento, não verificação |
-| ISO 21542 e ISO 14122-3, escadas | Regra do passo: duas vezes o espelho mais o cobertor entre 600 e 640 mm | Só por um resumo recebido em 30/12/2026, não confirmado nas normas. O DL 163/2006, 2.4.6, prevalece: sem focinho saído nas escadas que abrange |
+| ISO 21542 e ISO 14122-3, escadas | Regra do passo: duas vezes o espelho mais o cobertor entre 600 e 640 mm | Só por um resumo recebido em 30/12/2026, não confirmado nas normas. O DL 163/2006, 2.4.6, não quer elementos salientes entre o espelho e o cobertor: por isso o espelho é inclinado e encontra o focinho em cima (30/12/2026). A ADA (EUA, 504.5) aceita espelhos inclinados até 30° com a vertical |
 
 ### Números da prNP 4491:2009
 

@@ -5,7 +5,7 @@ import { area as poligono, chamada, cotasH, cotasV, etiqueta, laje, montar, ret,
 
 type T = Textos['modelos']
 type P = [x: number, y: number]
-export interface MedidasEscada { espelho: number; cobertor: number; garganta: number; laje: number; betonilha: number; /** Quanto o espelho fica para dentro do focinho. */ recuo: number }
+export interface MedidasEscada { espelho: number; cobertor: number; garganta: number; laje: number; betonilha: number; /** Quanto o pé do espelho fica para dentro do focinho. Em cima o espelho encontra-o, sem saliência. */ recuo: number }
 /** Pedra do cobertor e do espelho, cola e raio do focinho (o DL 163/2006 pede 5 a 10 mm). */
 const PEDRA = 30, FRENTE = 20, COLA = 5, RAIO = 8, FACE = FRENTE + COLA, FUNDO = PEDRA + COLA, REBOCO = 15, JUNTA = 8
 /** Os pontos da inclinação ficam ao meio milímetro, para o desenho se partilhar e refazer sem diferenças. */
@@ -18,7 +18,7 @@ export const focinho = (x: number, y: number) => [90, 67.5, 45, 22.5, 0].map((g)
 
 /** Degraus numerados a partir de 0. `x0` é a face do espelho 0 e `base` o piso de onde ele sai. */
 function lanco({ espelho: E, cobertor: C, garganta, recuo }: MedidasEscada, x0: number, base: number) {
-  // F: face do betão, medida a partir do focinho
+  // F: face do betão no pé do espelho, medida a partir do focinho. Em cima fica a FACE dele
   const F = recuo + FACE
   const h = Math.hypot(1, E / C), topo = (j: number) => base + (j + 1) * E, face = (j: number) => x0 + j * C
   // A garganta mede-se na perpendicular, do canto de dentro dos degraus à face de baixo
@@ -27,12 +27,19 @@ function lanco({ espelho: E, cobertor: C, garganta, recuo }: MedidasEscada, x0: 
   const degrau = (j: number, ate = face(j + 1) + F, de?: number): Objeto[] => {
     const a = face(j), t = topo(j), i = de ?? a
     const canto: P[] = de === undefined ? focinho(a, t) : [[i, t]]
-    return [area('pedra-natural', [[i, t - PEDRA], ...canto, [ate, t], [ate, t - PEDRA]]), ret('cimento-cola', de ?? a + F, t - FUNDO, ate, t - PEDRA),
+    return [area('pedra-natural', [[i, t - PEDRA], ...canto, [ate, t], [ate, t - PEDRA]]), ret('cimento-cola', de ?? a + FACE, t - FUNDO, ate, t - PEDRA),
       ...(de === undefined ? [ret('faixa-antiderrapante', a + 10, t - 3, a + 50, t)] : [])]
   }
-  const espelho = (j: number, folga = 0) => [ret('pedra-natural', face(j) + recuo, topo(j - 1) + folga, face(j) + F - COLA, topo(j) - PEDRA), ret('cimento-cola', face(j) + F - COLA, topo(j - 1) + folga, face(j) + F, topo(j) - PEDRA)]
-  /** Contorno do betão por cima, do espelho `j1` ao `j2`. */
-  const dentes = (j1: number, j2: number) => Array.from({ length: j2 - j1 + 1 }, (_, k): P[] => [[face(j1 + k) + F, k + j1 === 0 && x0 === 0 ? 0 : topo(j1 + k - 1) - FUNDO], [face(j1 + k) + F, topo(j1 + k) - FUNDO]]).flat()
+  /** Pedra e cola do espelho, inclinadas: recuam em baixo e encontram o focinho em cima. */
+  const espelho = (j: number, folga = 0) => {
+    const a = face(j), b = topo(j - 1) + folga, c = topo(j) - FUNDO, t = topo(j) - PEDRA
+    return [area('pedra-natural', [[a + recuo, b], [a, t], [a + FRENTE, t], [a + FRENTE, c], [a + F - COLA, b]]), area('cimento-cola', [[a + F - COLA, b], [a + FRENTE, c], [a + FRENTE, t], [a + FACE, t], [a + FACE, c], [a + F, b]])]
+  }
+  /** Contorno do betão por cima, do espelho `j1` ao `j2`. O primeiro espelho do arranque assenta numa junta de 5 mm. */
+  const dentes = (j1: number, j2: number) => Array.from({ length: j2 - j1 + 1 }, (_, k): P[] => {
+    const j = j1 + k, arranque = j === 0 && x0 === 0
+    return [[face(j) + F, arranque ? 0 : topo(j - 1) - FUNDO], [face(j) + F, topo(j - 1) + (arranque ? 5 : 0)], [face(j) + FACE, topo(j) - FUNDO]]
+  }).flat()
   /** Traço na perpendicular, que diz onde se mede a garganta. */
   const medir = (j: number): [P, P] => { const px = face(j) + F, py = topo(j - 1) - FUNDO; return [[px, py], [px + (garganta * E) / C / h, py - garganta / h]] }
   return { F, y, x, topo, face, degrau, espelho, dentes, medir }

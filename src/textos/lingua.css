@@ -1,0 +1,8 @@
+/* Botão PT | EN, igual no site e na app. */
+.lingua { display: inline-flex; flex: none; border: 1px solid #9aa7ab; border-radius: 6px; overflow: hidden; }
+.lingua button, .app header .lingua button { font: 600 13px/1 system-ui, sans-serif; letter-spacing: .02em; margin: 0; padding: 0 9px; min-width: 34px; min-height: 30px; border: 0; border-radius: 0; background: #fff; color: #1f2937; cursor: pointer; }
+.lingua button:hover { background: #eef2f3; }
+.lingua button[aria-pressed=true], .app header .lingua button[aria-pressed=true] { background: #1f2937; color: #fff; cursor: default; }
+.lingua button:focus-visible { outline: 2px solid #1d5fd1; outline-offset: -2px; }
+@media (pointer: coarse) { .lingua button { min-height: 44px; min-width: 44px; } }
+@media print { .lingua { display: none; } }

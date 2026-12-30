@@ -4,6 +4,10 @@ import { escreverFragmento } from '../partilha/ligacao'
 import { t } from '../textos'
 import './entrada.css'
 import { corpoEntrada } from './pagina'
+import { ligarBotaoLingua, vestirPagina } from '../textos/idioma'
+import '../textos/lingua.css'
+
+vestirPagina(t.site.entrada, t.site.entradaNota); ligarBotaoLingua()
 
 const versao = { numero: 1, data: '2026-12-28T12:00:00Z' }
 async function mostrar() {

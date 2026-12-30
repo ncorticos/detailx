@@ -2,6 +2,10 @@ import { t } from '../textos'
 import '../contas/contas.css'
 import './opiniao.css'
 import { corpoOpiniao, escreverRespostas, type Respostas } from './pagina'
+import { ligarBotaoLingua, vestirPagina } from '../textos/idioma'
+import '../textos/lingua.css'
+
+vestirPagina(t.site.opiniao); ligarBotaoLingua()
 
 document.body.innerHTML = corpoOpiniao(t)
 const CHAVE = 'detalhes-construtivos:opiniao', form = document.querySelector('form')!

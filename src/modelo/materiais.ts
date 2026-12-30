@@ -1,5 +1,6 @@
 // Biblioteca genérica: nome, arte, cor, trama e espessura do contorno (mm de papel).
 // Propriedades físicas só entram com fonte citada; até lá mostram-se «por preencher».
+import { citar, solto } from '../textos/soltos'
 import { ARTEBEL, CANHAMOR, CTE_MATERIAIS, DO_U, GUIA, ITE50, MOODLAM, PRECERAM, REVISAO, REVISAO_CARBONO } from './fontes'
 import { fonteRegisto, REGISTOS } from './registosCarbono'
 import type { NomeTrama } from './tramas'
@@ -41,9 +42,9 @@ export interface Material {
 export interface Arte { id: string; nome: string }
 
 export const artesIniciais = (): Arte[] => [
-  { id: 'terreno', nome: 'Terreno e enchimentos' }, { id: 'estruturas', nome: 'Estruturas' }, { id: 'alvenarias', nome: 'Alvenarias' },
-  { id: 'isolamentos', nome: 'Isolamentos' }, { id: 'impermeabilizacao', nome: 'Impermeabilização' }, { id: 'revestimentos', nome: 'Revestimentos' },
-  { id: 'carpintaria', nome: 'Carpintaria' }, { id: 'serralharia', nome: 'Serralharia' }, { id: 'vidro', nome: 'Vidro' }, { id: 'instalacoes', nome: 'Instalações' },
+  { id: 'terreno', nome: solto('Terreno e enchimentos') }, { id: 'estruturas', nome: solto('Estruturas') }, { id: 'alvenarias', nome: solto('Alvenarias') },
+  { id: 'isolamentos', nome: solto('Isolamentos') }, { id: 'impermeabilizacao', nome: solto('Impermeabilização') }, { id: 'revestimentos', nome: solto('Revestimentos') },
+  { id: 'carpintaria', nome: solto('Carpintaria') }, { id: 'serralharia', nome: solto('Serralharia') }, { id: 'vidro', nome: solto('Vidro') }, { id: 'instalacoes', nome: solto('Instalações') },
 ]
 
 /** W/(m·K) e página do Guia SCE. */
@@ -87,8 +88,8 @@ const DIFUSAO: Record<string, [valor: number, pagina: number, ate?: number, nota
 const comPagina = (id: string): Pick<Material['propriedades'], 'condutibilidade' | 'difusao'> => {
   const l = CONDUTIBILIDADES[id], c = CONDUTIBILIDADES_CTE[id], i = CONDUTIBILIDADES_ITE[id], d = DIFUSAO[id]
   return {
-    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]) + (c[2] ? ` (${c[2]})` : ''), revisao: REVISAO_CARBONO } } : i ? { condutibilidade: { valor: i[0], fonte: `${ITE50(i[1] === 'I.3' ? 'I.1' : 'I.2', i[1])} (${i[2]})`, revisao: REVISAO_CARBONO } } : {}),
-    ...(d ? { difusao: { valor: d[0], fonte: CTE_MATERIAIS(d[1]) + (d[3] ? ` (${d[3]})` : ''), revisao: REVISAO_CARBONO, ...(d[2] ? { ate: d[2] } : {}) } } : {}),
+    ...(l ? { condutibilidade: { valor: l[0], fonte: GUIA(l[1]), revisao: REVISAO } } : c ? { condutibilidade: { valor: c[0], fonte: CTE_MATERIAIS(c[1]) + (c[2] ? ` (${solto(c[2])})` : ''), revisao: REVISAO_CARBONO } } : i ? { condutibilidade: { valor: i[0], fonte: `${ITE50(i[1] === 'I.3' ? 'I.1' : 'I.2', i[1])} (${solto(i[2])})`, revisao: REVISAO_CARBONO } } : {}),
+    ...(d ? { difusao: { valor: d[0], fonte: CTE_MATERIAIS(d[1]) + (d[3] ? ` (${solto(d[3])})` : ''), revisao: REVISAO_CARBONO, ...(d[2] ? { ate: d[2] } : {}) } } : {}),
   }
 }
 /** Paredes inteiras de tijolo maciço, com as juntas: mm e m²·K/W (catálogo espanhol, p. 14). */
@@ -115,14 +116,14 @@ const resistenciasDe = (id: string): Resistencia[] => {
 const daFicha = (valor: number, fonte: string): Propriedade => ({ valor, fonte, revisao: REVISAO_CARBONO })
 const semSuperficies = (u: number) => Math.round((1 / u - 0.17) * 100) / 100
 const artebel = (id: keyof typeof ARTEBEL, referencia: string, massa: [espessura: number, valor: number], us: [espessura: number, u: number][]): Partial<Material> => ({
-  fabricante: 'Artebel', referencia, espessuras: us.map(([e]) => e), resistencias: us.map(([espessura, u]) => ({ espessura, ...daFicha(semSuperficies(u), ARTEBEL[id] + DO_U(u)) })), propriedades: { massaVolumica: daFicha(massa[1], `${ARTEBEL[id]}, bloco de ${massa[0]} mm, massa volúmica aparente`) },
+  fabricante: 'Artebel', referencia, espessuras: us.map(([e]) => e), resistencias: us.map(([espessura, u]) => ({ espessura, ...daFicha(semSuperficies(u), ARTEBEL[id] + DO_U(u)) })), propriedades: { massaVolumica: daFicha(massa[1], citar(`${ARTEBEL[id]}, bloco de ${massa[0]} mm, massa volúmica aparente`)) },
 })
 const PRODUTOS: Record<string, Partial<Material>> = {
   'tijolo-termico': { fabricante: 'Preceram', referencia: 'Térmico e Acústico', espessuras: [140, 190, 240, 290], resistencias: ([[140, 0.79], [190, 0.9], [240, 1.07], [290, 1.4]] as const).map(([espessura, valor]) => ({ espessura, ...daFicha(valor, PRECERAM) })),
-    propriedades: { massaVolumica: daFicha(757, `${PRECERAM}, tijolo de 240 mm`) } },
+    propriedades: { massaVolumica: daFicha(757, citar(`${PRECERAM}, tijolo de 240 mm`)) } },
   'bloco-termoacustico': artebel('bloco-termoacustico', 'BTA.4031', [315, 888], [[315, 0.51]]),
   'bloco-termico': artebel('bloco-termico', 'BTE', [250, 562], [[150, 1.28], [200, 0.99], [250, 0.93], [300, 0.89]]),
-  'bloco-canhamo': { fabricante: 'Cânhamor', referencia: 'ECObloco', espessuras: [70, 110, 150, 200, 250, 285, 320], propriedades: { condutibilidade: daFicha(0.069, `${CANHAMOR}, valor a seco`), difusao: daFicha(6.51, CANHAMOR), massaVolumica: daFicha(318, CANHAMOR) } },
+  'bloco-canhamo': { fabricante: 'Cânhamor', referencia: 'ECObloco', espessuras: [70, 110, 150, 200, 250, 285, 320], propriedades: { condutibilidade: daFicha(0.069, citar(`${CANHAMOR}, valor a seco`)), difusao: daFicha(6.51, CANHAMOR), massaVolumica: daFicha(318, CANHAMOR) } },
   'clt-criptomeria': { fabricante: 'Moodlam', referencia: 'ETA 23/0367', propriedades: { condutibilidade: daFicha(0.12, MOODLAM), difusao: { ...daFicha(20, MOODLAM), ate: 50 }, massaVolumica: daFicha(450, MOODLAM) } },
 }
 
@@ -137,7 +138,7 @@ const doRegisto = (id: string): { massaVolumica?: Propriedade; carbono?: Carbono
 type Linha = [id: string, nome: string, cor: string, trama: NomeTrama, contorno?: number]
 const grupo = (arte: string, linhas: Linha[]): Material[] =>
   linhas.map(([id, nome, cor, trama, contorno = 0.2]) => ({
-    id, nome, arte, cor, trama, contorno,
+    id, nome: solto(nome), arte, cor, trama, contorno,
     ...(resistenciasDe(id).length ? { resistencias: resistenciasDe(id) } : {}), ...PRODUTOS[id],
     propriedades: { ...comPagina(id), ...doRegisto(id), ...PRODUTOS[id]?.propriedades },
   }))
@@ -195,4 +196,6 @@ const porId = new Map(materiais.map((m) => [m.id, m]))
 export const material = (id: string, proprios: Material[]): Material =>
   proprios.find((m) => m.id === id) ?? porId.get(id) ?? { id, nome: id, arte: '', cor: '#ffffff', trama: 'vazio', contorno: 0.2, propriedades: {} }
 
+/** Para o meio de uma frase. As siglas, como XPS, ficam em maiúsculas. */
+export const minuscula = (nome: string) => (/^.\p{Lu}/u.test(nome) ? nome : nome.replace(/^./, (c) => c.toLowerCase()))
 export const simplificar = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

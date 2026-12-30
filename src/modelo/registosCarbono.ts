@@ -1,5 +1,7 @@
 // Fatores genéricos de carbono incorporado, copiados da ÖKOBAUDAT (BMWSB, Alemanha), edição 2024-III, módulos A1 a A3.
 // Dados gratuitos e sem restrições; a fonte tem de vir citada e os valores não se alteram (aqui, só com 4 algarismos).
+import { citado, comVirgula } from '../textos/idioma'
+import { solto } from '../textos/soltos'
 export interface RegistoCarbono {
   nome: string; uuid: string; versao: string
   /** Unidade a que se refere o fator, em kg CO₂e. */
@@ -16,7 +18,7 @@ export const EDICAO = 'ÖKOBAUDAT 2024-III'
 export const REGISTOS: Record<string, RegistoCarbono> = {
   brita: { nome: "Schotter 16/32", uuid: 'f4461491-586a-4770-9a04-716565e58c24', versao: '20.26.070', por: 'kg', fossil: 0.008247, biogenico: -2.908e-05, ate: 2026, massaVolumica: 1400 },
   areia: { nome: "Sand 0/2", uuid: '286b0072-1001-4e5f-baa2-282230755243', versao: '20.26.070', por: 'kg', fossil: 0.002741, biogenico: -3.363e-05, ate: 2026, massaVolumica: 1350 },
-  'betao-armado': { nome: "Transportbeton C25/30", uuid: 'a71e60a5-b64b-4715-ae8a-c8c8819149d2', versao: '20.26.070', por: 'm³', fossil: 221.8, biogenico: -0.3489, ate: 2026, massaVolumica: 2300, nota: 'sem armaduras' },
+  'betao-armado': { nome: "Transportbeton C25/30", uuid: 'a71e60a5-b64b-4715-ae8a-c8c8819149d2', versao: '20.26.070', por: 'm³', fossil: 221.8, biogenico: -0.3489, ate: 2026, massaVolumica: 2300, nota: solto('sem armaduras') },
   tijolo: { nome: "Mauerziegel (ungefüllt)", uuid: '30514538-fcb4-483b-b5d5-c108d2037536', versao: '00.04.000', por: 'm³', fossil: 112.8, biogenico: 0.18, ate: 2026, massaVolumica: 575 },
   'bloco-betao': { nome: "Beton-Mauersteine", uuid: '2cdcffc6-84e9-4238-b8af-beebabea9a2d', versao: '20.26.070', por: 'm³', fossil: 229.1, biogenico: -0.6538, ate: 2026, massaVolumica: 2000 },
   argamassa: { nome: "Zementmörtel", uuid: '96171066-34d9-4b33-b1e6-3af1ea11db61', versao: '20.26.070', por: 'm³', fossil: 314.9, biogenico: -0.6216, ate: 2026, massaVolumica: 2000 },
@@ -45,7 +47,7 @@ export const REGISTOS: Record<string, RegistoCarbono> = {
   silicone: { nome: "Silikon-Dichtmasse", uuid: 'c5a154b1-c5af-4c43-a1a8-51113f608131', versao: '20.26.070', por: 'kg', fossil: 9.43, biogenico: 0.1096, ate: 2026, massaVolumica: 1100 },
 }
 export const ligacaoRegisto = ({ uuid, versao }: RegistoCarbono) => `https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?uuid=${uuid}&version=${versao}&stock=OBD_2024_III`
-const descrever = (r: RegistoCarbono) => [r.massaVolumica && `${String(r.massaVolumica).replace('.', ',')} kg/m³`, r.espessura && `${r.espessura} mm`, r.nota].filter(Boolean).join(', ')
-export const fonteRegisto = (r: RegistoCarbono) => `${EDICAO}, «${r.nome}», ${descrever(r)}`
+const descrever = (r: RegistoCarbono) => [r.massaVolumica && `${comVirgula(String(r.massaVolumica))} kg/m³`, r.espessura && `${r.espessura} mm`, r.nota].filter(Boolean).join(', ')
+export const fonteRegisto = (r: RegistoCarbono) => `${EDICAO}, ${citado(r.nome)}, ${descrever(r)}`
 /** O registo citado num texto de fonte, também depois de copiado para um material próprio. */
-export const registoCitado = (fonte: string) => (fonte.startsWith(EDICAO) ? Object.values(REGISTOS).find((r) => fonte.startsWith(`${EDICAO}, «${r.nome}»`)) : undefined)
+export const registoCitado = (fonte: string) => (fonte.startsWith(EDICAO) ? Object.values(REGISTOS).find((r) => fonte.startsWith(`${EDICAO}, «${r.nome}»`) || fonte.startsWith(`${EDICAO}, “${r.nome}”`)) : undefined)

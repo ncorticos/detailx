@@ -1,4 +1,6 @@
 // Conteúdo da página de entrada, em HTML simples. Desenhos e valores saem dos mesmos cálculos que a app usa.
+import { minuscula } from '../modelo/materiais'
+import { botaoLingua } from '../textos/idioma'
 import { escreverSvg } from '../exportar/svg'
 import { calcularCarbono } from '../modelo/carbono'
 import { caixaFormas, formasDesenho, transformar } from '../modelo/desenho'
@@ -12,7 +14,7 @@ import type { Documento } from '../modelo/tipos'
 import type { Textos } from '../textos/pt'
 
 const seguro = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
-const nomes = (l: { material: { nome: string } | null }[]) => l.map((c) => c.material!.nome.toLowerCase())
+const nomes = (l: { material: { nome: string } | null }[]) => l.map((c) => minuscula(c.material!.nome))
 
 function desenho(doc: Documento): string {
   const formas = formasDesenho(doc), c = caixaFormas(formas)!, k = 1 / doc.escala, m = 3
@@ -31,7 +33,7 @@ function cartao(id: Exemplo, t: Textos, ano: number, obra: string | null): strin
 
 export function corpoEntrada(t: Textos, ano: number, obra: Record<Exemplo, string | null>): string {
   const x = t.entrada, lista = (l: string[]) => `<ul>${l.map((s) => `<li>${seguro(s)}</li>`).join('')}</ul>`
-  return `<header><b>${t.contas.app}</b><nav aria-label="${x.menu}"><a href="#exemplos">${x.verExemplosCurto}</a><a href="./contas/">${x.contas}</a><a href="./opiniao/">${t.opiniao.menu}</a><a class="botao principal computador" href="./app/">${x.abrir}</a></nav></header>
+  return `<header><b>${t.contas.app}</b><nav aria-label="${x.menu}"><a href="#exemplos">${x.verExemplosCurto}</a><a href="./contas/">${x.contas}</a><a href="./opiniao/">${t.opiniao.menu}</a><a class="botao principal computador" href="./app/">${x.abrir}</a>${botaoLingua(t.site.lingua)}</nav></header>
 <main><div class="abertura"><div><h1>${seguro(x.titulo)}</h1><p>${seguro(x.resumo)}</p>
 <p class="ligacoes"><a class="botao principal computador" href="./app/">${x.abrir}</a><a class="botao" href="#exemplos">${x.verExemplos}</a></p><p class="nota computador">${seguro(x.gratuita)}</p><p class="nota telemovel">${seguro(x.noTelemovel)}</p></div>
 <div class="desenho" aria-hidden="true">${desenho(criarExemplo('parede', t))}</div></div>

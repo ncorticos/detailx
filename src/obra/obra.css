@@ -1,7 +1,8 @@
 * { box-sizing: border-box; }
 html { color-scheme: light; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; background: #fff; color: #22282b; font: 16px/1.4 "Helvetica Neue", Arial, sans-serif; }
-header { padding: 12px 16px; border-bottom: 1px solid #cbd5d8; }
+header { position: relative; padding: 12px 16px; border-bottom: 1px solid #cbd5d8; }
+header .lingua { position: absolute; right: 16px; top: 10px; } header:has(.lingua) { padding-right: 116px; }
 h1 { font-size: 18px; margin: 0; overflow-wrap: anywhere; } header p { margin: 2px 0 0; font-size: 15px; color: #4c585c; overflow-wrap: anywhere; }
 button { font: inherit; color: inherit; cursor: pointer; } :focus-visible { outline: 3px solid #1d5fd1; outline-offset: -3px; }
 .desenho { position: relative; height: 48vh; height: 48svh; min-height: 260px; border-bottom: 1px solid #cbd5d8; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }

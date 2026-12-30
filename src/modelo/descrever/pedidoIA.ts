@@ -28,23 +28,24 @@ ${t.descrever.pedido.situacoes}
 ${situacoes}`
 }
 
-/** Como se desenha de raiz. `inicio` diz por onde se entrega o desenho. */
-export const escreverRegras = (inicio: string, t: Textos) => { const p = t.descrever.livre.pedido; return `${inicio}
-${p.regras.replace('{locais}', CLIMAS.map((c) => c.id).join(', '))}
+/** Como se desenha de raiz. `inicio` diz por onde se entrega o desenho e `regras` é o texto de `docs/regras-da-app.md`. */
+export const escreverRegras = (inicio: string, regras: string, t: Textos) => { const p = t.descrever.livre.pedido; return `${inicio}
+
+${regras.trim().replace('{locais}', CLIMAS.map((c) => c.id).join(', '))}
 
 ${p.exemplo}
 ${escreverExemplo()}
 
 ${p.materiais} ${materiais.map((m) => `"${m.id}" = ${m.nome}`).join('; ')}` }
 
-export function escreverPedido(frase: string, t: Textos): string {
+export function escreverPedido(frase: string, regrasDaApp: string, t: Textos): string {
   return `${t.descrever.pedido.inicio}
 
 {"modelo": "parede", "medidas": {"isolamento": 80}, "materiais": {"isolamento": "cortica"}, "duvidas": []}
 
 ${t.descrever.pedido.regras}
 
-${escreverRegras(t.descrever.livre.pedido.inicio, t)}
+${escreverRegras(t.descrever.livre.pedido.inicio, regrasDaApp, t)}
 
 ${escreverModelos(t)}
 

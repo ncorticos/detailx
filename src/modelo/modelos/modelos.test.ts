@@ -253,7 +253,10 @@ describe('regras de construção', () => {
         const d = criar(id, { espelho, cobertor, garganta, recuo }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
         for (const j of [1, 2]) {
           const f = x0 + j * cobertor, y = base + j * espelho
-          expect(em(f + recuo + 5, y + 5)).toBe('pedra-natural'); expect(em(f + recuo - 5, y + 5)).toBeUndefined(); expect(em(f + 60, y + espelho - 1)).toBe('pedra-natural'); expect(em(f + 60, y + espelho + 1)).toBeUndefined()
+          expect(em(f + recuo + 5, y + 5)).toBe('pedra-natural'); expect(em(f + recuo - 5, y + 5)).toBeUndefined();
+          // Espelho inclinado: em cima encontra o focinho, sem saliência, e nunca passa dos 30° com a vertical
+          expect(em(f + 2, y + espelho - 32)).toBe('pedra-natural'); expect(em(f - 2, y + espelho - 32)).toBeUndefined(); expect(recuo / (espelho - 30)).toBeLessThan(Math.tan(Math.PI / 6))
+          expect(em(f + 60, y + espelho - 1)).toBe('pedra-natural'); expect(em(f + 60, y + espelho + 1)).toBeUndefined()
           expect(em(f + 30, y + espelho - 1)).toBe('faixa-antiderrapante')
         }
         // Do canto de dentro do degrau, na perpendicular à inclinação

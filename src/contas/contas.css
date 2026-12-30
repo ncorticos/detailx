@@ -3,7 +3,7 @@ html { color-scheme: light; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: #22282b; font: 16px/1.5 "Helvetica Neue", Arial, sans-serif; }
 a { color: #174ca8; } :focus-visible { outline: 2px solid #1d5fd1; outline-offset: 2px; }
 header, main { max-width: 860px; margin: auto; padding: 0 20px; }
-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; border-bottom: 1px solid #cbd5d8; font-size: 17px; } header a { min-height: 44px; display: inline-flex; align-items: center; font-size: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; border-bottom: 1px solid #cbd5d8; font-size: 17px; } header span { display: inline-flex; align-items: center; gap: 18px; } header a { min-height: 44px; display: inline-flex; align-items: center; font-size: 16px; }
 h1 { font-size: 34px; line-height: 1.15; letter-spacing: -.015em; margin: 34px 0 12px; } h2 { font-size: 21px; line-height: 1.25; margin: 0 0 6px; }
 main p { margin: 0 0 12px; max-width: 42em; } main > nav ul { list-style: none; margin: 18px 0 0; padding: 0; columns: 2; } main > nav a { display: inline-flex; min-height: 32px; align-items: center; }
 section { padding: 32px 0 0; margin-top: 32px; border-top: 1px solid #cbd5d8; } main { padding-bottom: 64px; }

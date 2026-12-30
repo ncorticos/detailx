@@ -1,4 +1,5 @@
 // Compõe a folha A4 horizontal: desenho à escala, legenda por arte, escala gráfica e legenda da folha.
+import { escreverData } from '../textos/idioma'
 import { caixaFormas, formasDesenho, formasMaterial, TINTA, transformar, type Forma } from './desenho'
 import { formasQr, ladoImpresso, type Qr } from '../partilha/qr'
 import { construirLegenda } from './legenda'
@@ -59,7 +60,7 @@ export function formasMoldura(doc: Documento, t: Textos, data: Date, nome: strin
   const colunas = [
     { x: 10, titulo: t.folha.projeto, valor: doc.projeto }, { x: 120, titulo: t.folha.detalhe, valor: nome },
     { x: 200, titulo: t.barra.escala, valor: `1:${escala}` },
-    { x: 228, titulo: t.folha.data, valor: [data.getDate(), data.getMonth() + 1].map((n) => String(n).padStart(2, '0')).join('/') + `/${data.getFullYear()}` },
+    { x: 228, titulo: t.folha.data, valor: escreverData(data) },
     { x: 262, titulo: t.folha.folha, valor: `${numero} ${t.folha.de} ${total}` },
   ]
   return [

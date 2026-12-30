@@ -1,4 +1,5 @@
 // Compõe os relatórios em A4 vertical, cada um a começar na sua folha: resultado, fórmula, dados e fontes. O primeiro leva o desenho com a linha de cálculo e as camadas à escala.
+import { escreverData } from '../textos/idioma'
 import type { Textos } from '../textos/pt'
 import { caixaFormas, formasDesenho, formasMaterial, TINTA, transformar, type Forma } from './desenho'
 import { codigo1252, larguraHelvetica, SYMBOL } from './letras'
@@ -165,7 +166,7 @@ export function comporRelatorios(doc: Documento, corte: (Corte & { travessia: Tr
     if (ligacoes.length) { titulo(x.fontes); (ligacoes.length > 4 ? [ligacoes.join(' | ')] : ligacoes).forEach((l) => paragrafo(l, 2.5, SUAVE)) }
   })
 
-  const dia = [data.getDate(), data.getMonth() + 1].map((n) => String(n).padStart(2, '0')).join('/') + `/${data.getFullYear()}`
+  const dia = escreverData(data)
   const prontas = paginas.map((p, i) => {
     const direito = `${dia}. ${t.folha.folha} ${i + 1} ${t.folha.de} ${paginas.length}`, nome = [doc.projeto, nomeCompleto(doc)].filter(Boolean).join('. '), max = L - largura(direito, 3) - 6
     return [escrever(M, 278, nome, Math.min(3, (3 * max) / Math.max(largura(nome, 3), 1)), { cor: SUAVE }), direita(M + L, 278, direito, 3, { cor: SUAVE }), fio(275, TINTA), ...p].flatMap(baixarIndices)

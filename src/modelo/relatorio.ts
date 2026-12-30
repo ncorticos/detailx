@@ -1,4 +1,5 @@
 // Forma comum a todos os relatórios: o mesmo conteúdo serve o ecrã e a folha A4.
+import { comVirgula } from '../textos/idioma'
 import type { Forma } from './desenho'
 import type { Material } from './materiais'
 import type { Fluxo } from './termica'
@@ -26,5 +27,5 @@ export interface Relatorio {
 /** O que o esquema das camadas precisa de saber. */
 export interface Corte { camadas: { material: Material | null; espessura: number }[]; fluxo: Fluxo; entreEspacos: boolean }
 
-export const decimal = (v: number, casas: number) => { const s = v.toFixed(casas); return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',') }
+export const decimal = (v: number, casas: number) => { const s = v.toFixed(casas); return comVirgula(Number(s) === 0 ? s.replace('-', '') : s) }
 export const enumerar = (l: string[], e: string) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ${e} ${l[l.length - 1]}`)

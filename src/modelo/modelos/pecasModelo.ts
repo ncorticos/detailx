@@ -1,4 +1,5 @@
 // Peças para desenhar modelos: cada função devolve um ou mais objetos do documento. Medidas em mm.
+import { solto } from '../../textos/soltos'
 import { espessuraTotal } from '../camadas'
 import { documentoVazio } from '../exemplo'
 import { pecaEm } from '../pecas'
@@ -20,7 +21,7 @@ export const chamada = (...pontos: P[]): Objeto => ({ ...traco(...pontos), ...K 
 
 type Camadas = [materialId: string, espessura: number][]
 const elemento = (nome: string, direcao: Direcao, x: number, y: number, comprimento: number, camadas: Camadas): Objeto =>
-  ({ ...C, id: novoId(), tipo: 'elemento', nome, x, y, comprimento, direcao, cotas: false, camadas: camadas.map(([materialId, espessura]) => ({ id: novoId(), materialId, espessura })) })
+  ({ ...C, id: novoId(), tipo: 'elemento', nome: solto(nome), x, y, comprimento, direcao, cotas: false, camadas: camadas.map(([materialId, espessura]) => ({ id: novoId(), materialId, espessura })) })
 /** Parede entre `y1` e `y2`, a partir de `x`, com as camadas da esquerda para a direita. */
 export const parede = (nome: string, x: number, y1: number, y2: number, camadas: Camadas) => elemento(nome, 'vertical', x, y1, y2 - y1, camadas)
 /** Laje ou pavimento entre `x1` e `x2`, com a face de cima em `topo` e as camadas de cima para baixo. */

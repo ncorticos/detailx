@@ -1,4 +1,5 @@
 // Pormenor que chegou por uma ligação, feito na conversa com a IA: vê-se e confirma-se antes de entrar no projeto.
+import { citado } from '../textos/idioma'
 import { useMemo, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { propor, responder, type Falta, type Interpretacao, type Linha, type Origem, type Pergunta } from '../modelo/descrever/interpretacao'
@@ -15,8 +16,8 @@ import { dizerOpcao, Ficha } from './EscolherSituacao'
 import { Previsao } from './Previsao'
 
 const x = t.descrever, m = t.modelos
-const textoErro = (l: Extract<LeituraResposta, { erro: unknown }>) => (l.erro === 'ilegivel' ? x.ligacaoEstragada : `${x.erros[l.erro]} «${l.onde}»${l.min === undefined ? '' : ` (${formatarValor(l.min)} a ${formatarValor(l.max!)} mm)`}. ${x.erros.repetir}`)
-const origem = (o: Origem) => (o.tipo === 'frase' ? `${x.origens.frase} «${o.trecho}»${o.lido ? `, ${x.origens.lidoEm} ${o.lido}` : ''}` : o.tipo === 'ia' && o.duvidosa ? x.origens.duvidosa : x.origens[o.tipo])
+const textoErro = (l: Extract<LeituraResposta, { erro: unknown }>) => (l.erro === 'ilegivel' ? x.ligacaoEstragada : `${x.erros[l.erro]} ${citado(l.onde)}${l.min === undefined ? '' : ` (${formatarValor(l.min)} a ${formatarValor(l.max!)} mm)`}. ${x.erros.repetir}`)
+const origem = (o: Origem) => (o.tipo === 'frase' ? `${x.origens.frase} ${citado(o.trecho)}${o.lido ? `, ${x.origens.lidoEm} ${o.lido}` : ''}` : o.tipo === 'ia' && o.duvidosa ? x.origens.duvidosa : x.origens[o.tipo])
 const parte = (l: Linha) => (l.tipo === 'modelo' ? x.pormenor : l.tipo === 'medida' ? m.parametros[l.id] : x.partes[l.id])
 const valor = (l: Linha) => (l.tipo === 'modelo' ? m.lista[l.valor].nome : l.tipo === 'medida' ? (l.valor ? `${formatarMm(l.valor)} mm` : m.nenhum) : material(l.valor, []).nome)
 export const motivo = (f: Falta) => x.motivos[f.motivo].replace('{min}', f.min === undefined ? '' : formatarMm(f.min)).replace('{max}', f.max === undefined ? '' : formatarMm(f.max))
@@ -29,7 +30,7 @@ export function DaConversa({ daIA, aoUsar }: { daIA: DaIA; aoUsar(): void }) {
   return (
     <div className="descrever">
       <div>
-        {daIA.frase && <p className="pedido">«{daIA.frase}»</p>}
+        {daIA.frase && <p className="pedido">{citado(daIA.frase)}</p>}
         <p className="nota">{x.daLigacao}</p>
         {'erro' in l && <p className="erro">{textoErro(l)}</p>}
         {'nenhum' in l && <div className="realce"><strong>{x.iaNenhum}</strong><p>{l.duvidas.join(' ')}</p></div>}
@@ -53,8 +54,8 @@ export function DaConversa({ daIA, aoUsar }: { daIA: DaIA; aoUsar(): void }) {
 function NaoEntrou({ faltas, semUso, duvidas }: { faltas: Falta[]; semUso: string[]; duvidas: string[] }) {
   if (!faltas.length && !semUso.length && !duvidas.length) return null
   return <div className="realce">
-    {faltas.length > 0 && <><strong>{x.naoEntrou}</strong><ul>{faltas.map((f, k) => <li key={k}>«{f.trecho}»: {motivo(f)}.</li>)}</ul></>}
-    {semUso.length > 0 && <p>{x.semUso} {semUso.map((s) => `«${s}»`).join(', ')}.</p>}
+    {faltas.length > 0 && <><strong>{x.naoEntrou}</strong><ul>{faltas.map((f, k) => <li key={k}>{citado(f.trecho)}: {motivo(f)}.</li>)}</ul></>}
+    {semUso.length > 0 && <p>{x.semUso} {semUso.map((s) => citado(s)).join(', ')}.</p>}
     {duvidas.length > 0 && <p>{x.duvidas} {duvidas.join(' ')}</p>}
   </div>
 }

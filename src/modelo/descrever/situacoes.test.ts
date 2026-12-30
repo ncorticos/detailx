@@ -4,6 +4,7 @@ import { ligacaoDe, ligacoes, situacoesDe } from '../catalogo'
 import { propor } from './interpretacao'
 import { escreverPedido, lerResposta } from './pedidoIA'
 import { alterarSituacao, lerFrase, opcoesDe, proporSituacao } from './situacoes'
+import regras from '../../../docs/regras-da-app.md?raw'
 
 const ler = (f: string) => { const r = lerFrase(f, t); if (!('situacao' in r)) throw new Error(`${f}: ${JSON.stringify(r).slice(0, 200)}`); return { i: r.situacao, p: proporSituacao(r.situacao, t) } }
 const NUNO = 'Podes fazer um pormenor entre uma varanda, a pedra de soleira e um quarto? Não te esqueças de, portanto, estamos a falar num corte pelo vão. Podes fazer um pormenor genérico com ethics, lado exterior, um bloco de 22 cm, o isolamento térmico para aí com uns 10 e depois no interior temos enchimento e temos parede e temos estuque.'
@@ -55,7 +56,7 @@ describe('alterar uma situação', () => {
 
 describe('pedido e resposta da IA, com o catálogo', () => {
   it('o pedido leva todos os tipos, e o que não existe é recusado', () => {
-    const p = escreverPedido('x', t); for (const l of ligacoes) expect(p).toContain(`"${l.id}"`)
+    const p = escreverPedido('x', regras, t); for (const l of ligacoes) expect(p).toContain(`"${l.id}"`)
     const r = lerResposta('{"ligacao":"soleira","escolha":{"parede":"exterior","alvenaria":"bloco-betao","espessura":220,"isolamento":100},"duvidas":["Material do isolamento?"]}', NUNO, t); if (!('situacao' in r)) throw new Error(JSON.stringify(r))
     expect(proporSituacao(r.situacao, t).escolha).toEqual(ler(NUNO).p.escolha); expect(r.duvidas).toHaveLength(1); expect(r.situacao.faltas).toEqual([])
     expect(lerResposta('{"ligacao":"escada"}', 'x', t)).toMatchObject({ erro: 'modelo' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"parede":"vidro"}}', 'x', t)).toMatchObject({ erro: 'material' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"isolamento":900}}', 'x', t)).toMatchObject({ erro: 'limites' }); expect(lerResposta('{"ligacao":"soleira","escolha":{"cor":"azul"}}', 'x', t)).toMatchObject({ erro: 'medida' })

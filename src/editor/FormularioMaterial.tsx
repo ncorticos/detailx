@@ -1,4 +1,5 @@
 // Formulário de um material próprio. O aspeto e a arte vêm do material de partida.
+import { citado } from '../textos/idioma'
 import { useId, useRef, useState } from 'react'
 import { formularioDe, lerFormulario, type CamposCarbono, type CamposPropriedade, type CamposResistencia, type ErroForm } from '../modelo/fichaMaterial'
 import { UNIDADES, UNIDADES_CARBONO, type Carbono, type Material, type NomePropriedade, type Unidade } from '../modelo/materiais'
@@ -69,8 +70,8 @@ export function FormularioMaterial({ m, base, espessura, outras: abertas, para, 
   return (
     <form ref={form} onSubmit={guardar} noValidate>
       <h2>{base ? x.novoTitulo : x.editarTitulo}</h2>
-      <p className="nota">{base ? `${x.copiado} «${base}». ${x.novoNota}` : x.editarNota}</p>
-      {para && base && <p className="diferente">{x.substitui} «{base}».</p>}
+      <p className="nota">{base ? `${x.copiado} ${citado(base)}. ${x.novoNota}` : x.editarNota}</p>
+      {para && base && <p className="diferente">{x.substitui} {citado(base)}.</p>}
       {campo('nome', x.nome, f.nome, (nome) => setF({ ...f, nome }), { autoFocus: true })}
       <div className="grelha2">{campo('fabricante', x.fabricanteOpcional, f.fabricante, (fabricante) => setF({ ...f, fabricante }))}{campo('referencia', x.referencia, f.referencia, (referencia) => setF({ ...f, referencia }))}</div>
       <div className="grelha2">

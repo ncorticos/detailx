@@ -1,4 +1,5 @@
 // Pormenor desenhado de raiz por uma IA: lê a lista de peças, verifica-a e avalia-a. Só entra o que a app sabe desenhar.
+import { citado, EN } from '../../textos/idioma'
 import type { Textos } from '../../textos/pt'
 import { CLIMAS } from '../clima'
 import { calcularCondensacao } from '../condensacao'
@@ -161,7 +162,7 @@ export function lerDesenhoLivre(v: unknown, frase: string, t: Textos): LeituraDe
 
 export const dizerProblema = (p: Problema, t: Textos) => {
   const x = t.descrever.livre
-  return `${p.peca ? `${x.peca} ${p.peca}${p.de ? `, «${p.de}»` : ''}: ` : ''}${x.problemas[p.tipo].replace('{x}', () => p.x ?? '')}`
+  return `${p.peca ? `${x.peca} ${p.peca}${p.de ? `, ${citado(p.de)}` : ''}: ` : ''}${x.problemas[p.tipo].replace('{x}', () => (EN ? p.x?.replaceAll('«', '“').replaceAll('»', '”') : p.x) ?? '')}`
 }
 /** O que se cola na conversa para a IA corrigir o que fez. */
 export const escreverCorrecao = (l: Problema[], t: Textos) => `${t.descrever.livre.corrigir}\n${l.map((p) => `- ${dizerProblema(p, t)}`).join('\n')}`

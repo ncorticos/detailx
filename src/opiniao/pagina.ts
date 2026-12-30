@@ -1,4 +1,5 @@
 // Página «A tua opinião»: quatro perguntas. As respostas só se copiam; a página não envia nada.
+import { botaoLingua } from '../textos/idioma'
 import type { Textos } from '../textos/pt'
 
 const seguro = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -9,7 +10,7 @@ export function corpoOpiniao(t: Textos): string {
   const pergunta = (p: Textos['opiniao']['perguntas'][number]) => p.opcoes
     ? `<fieldset><legend>${seguro(p.texto)}</legend><div class="opcoes">${p.opcoes.map((o) => `<label><input type="radio" name="${p.id}" value="${seguro(o)}">${seguro(o)}</label>`).join('')}</div></fieldset>`
     : `<label class="pergunta" for="${p.id}">${seguro(p.texto)}</label><textarea id="${p.id}" name="${p.id}" rows="3"></textarea>`
-  return `<header><b><a href="../">${t.contas.app}</a></b><a href="../#exemplos">${x.exemplos}</a></header>
+  return `<header><b><a href="../">${t.contas.app}</a></b><span><a href="../#exemplos">${x.exemplos}</a>${botaoLingua(t.site.lingua)}</span></header>
 <main><h1>${x.titulo}</h1><p>${seguro(x.intro)}</p><p class="nota">${seguro(x.dados)}</p>
 <form>${x.perguntas.map(pergunta).join('\n')}
 <button>${x.copiar}</button><p class="nota">${seguro(x.nada)}</p></form>

@@ -1,4 +1,5 @@
 // Decide em que layer do DXF fica cada coisa: por arte, por arte e material, ou como no desenho.
+import { citado } from '../textos/idioma'
 import { formasDesenho, type Forma } from '../modelo/desenho'
 import { arteDe, construirLegenda } from '../modelo/legenda'
 import { material } from '../modelo/materiais'
@@ -38,6 +39,6 @@ export function layersDxf(doc: Documento, t: Textos, modo: ModoDxf): { layers: L
   })
   if (presentes.has('notas')) criar('notas', nomeSimples(t.dxf.notas), t.dxf.levaNotas, 7)
   // Como no desenho vão todos, mesmo vazios
-  for (const l of doc.layers) if (modo === 'desenho' || presentes.has(`l:${l.id}`)) criar(`l:${l.id}`, nomeSimples(l.nome), modo === 'desenho' ? `${t.dxf.levaLayer} «${l.nome}»` : `${t.dxf.levaSoltos} «${l.nome}»`, corAci(l.cor))
+  for (const l of doc.layers) if (modo === 'desenho' || presentes.has(`l:${l.id}`)) criar(`l:${l.id}`, nomeSimples(l.nome), modo === 'desenho' ? `${t.dxf.levaLayer} ${citado(l.nome)}` : `${t.dxf.levaSoltos} ${citado(l.nome)}`, corAci(l.cor))
   return { layers, de: (f) => nomes.get(chave(f))! }
 }

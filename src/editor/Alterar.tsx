@@ -1,7 +1,9 @@
 // Alterar o detalhe aberto a partir de uma frase, com o antes e o depois à vista. Nada muda sem confirmar.
+import { citado, EN } from '../textos/idioma'
 import { useId, useMemo, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { diferencas, lerAlteracao, type Troco } from '../modelo/descrever/alteracao'
+import { comoEscrito, paraPortugues } from '../modelo/descrever/ingles'
 import { responder, respondida, type Interpretacao, type Pergunta } from '../modelo/descrever/interpretacao'
 import { material } from '../modelo/materiais'
 import type { NomeParametro, NomeParte } from '../modelo/modelos'
@@ -21,6 +23,9 @@ const x = t.alterar, d = t.descrever, m = t.modelos
 type Resultado = { doc: Documento } & ({ tipo: 'leitura'; i: Interpretacao; duvidas: string[] } | { tipo: 'feito' })
 const contar = (n: number, [um, varios]: readonly string[]) => (n === 1 ? um : varios.replace('{n}', String(n)))
 
+/** Em inglês, as regras leem o pedido passado para português. */
+const lerPedido = (f: string) => (EN ? paraPortugues(f) : { pt: f, original: (s: string) => s })
+
 export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f: string): void }) {
   const id = useId()
   const doc = useEditor((s) => s.doc)
@@ -36,7 +41,7 @@ export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f
   if (!atual) return <p className="nota">{x.semModelo}</p>
 
   const vazia = !frase.trim()
-  const ver = (f: string) => setR({ doc, tipo: 'leitura', i: lerAlteracao(f, atual), duvidas: [] })
+  const ver = (f: string) => { const p = lerPedido(f); setR({ doc, tipo: 'leitura', i: comoEscrito(lerAlteracao(p.pt, atual), p), duvidas: [] }) }
   const mudar = (f: string) => { aoMudarFrase(f); setR(null) }
   const aplicar = (novo: Documento) => {
     useEditor.getState().alterarDesenho(novo)
@@ -57,8 +62,8 @@ export function Alterar({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(f
         {r?.tipo === 'leitura' && mudanca && <>
           {r.i.perguntas.map((p, k) => p.tipo === 'qualIsolamento' && <Qual key={k} i={r.i} p={p} aoResponder={(n) => setR({ ...r, i: responder(r.i, p, n) })} />)}
           {(r.i.faltas.length > 0 || r.i.semUso.length > 0 || r.duvidas.length > 0) && <div className="realce">
-            {r.i.faltas.length > 0 && <><strong>{x.naoEntrou}</strong><ul>{r.i.faltas.map((f, k) => <li key={k}>«{f.trecho}»: {motivo(f)}.</li>)}</ul></>}
-            {r.i.semUso.length > 0 && <p>{d.semUso} {r.i.semUso.map((s) => `«${s}»`).join(', ')}.</p>}
+            {r.i.faltas.length > 0 && <><strong>{x.naoEntrou}</strong><ul>{r.i.faltas.map((f, k) => <li key={k}>{citado(f.trecho)}: {motivo(f)}.</li>)}</ul></>}
+            {r.i.semUso.length > 0 && <p>{d.semUso} {r.i.semUso.map((s) => citado(s)).join(', ')}.</p>}
             {r.duvidas.length > 0 && <p>{d.duvidas} {r.duvidas.join(' ')}</p>}
           </div>}
           {novo ? <>
@@ -85,7 +90,7 @@ function AlterarSituacao({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(
   const depois = useMemo(() => (r?.i ? acertar(tipo, { ...antes, ...Object.fromEntries(Object.entries(r.i.escolha).map(([k, v]) => [k, v.valor])) }) : null), [r, tipo, antes])
   const valor = (e: Escolha, k: NomeEixo) => { const o = [...tipo.eixos(e), ...ajustesDe(tipo, e)].find(([x]) => x === k); return o ? dizerOpcao(k, e[k] ?? o[2] ?? o[1][0]) : '–' }
   const mudam = depois ? (Object.keys(t.catalogo.eixos) as NomeEixo[]).filter((k) => valor(antes, k) !== valor(depois, k)) : [], novo = depois && mudam.length ? trocarSituacao(doc, depois, t) : null
-  const vazia = !frase.trim(), ver = (f: string) => setR({ doc, i: alterarSituacao(f, ligacao, antes) }), mudar = (f: string) => { aoMudarFrase(f); setR(null) }
+  const vazia = !frase.trim(), ver = (f: string) => { const p = lerPedido(f); setR({ doc, i: comoEscrito(alterarSituacao(p.pt, ligacao, antes), p) }) }, mudar = (f: string) => { aoMudarFrase(f); setR(null) }
   const faltas = [...(r?.i?.faltas ?? []), ...(r?.i?.porVerificar ?? []).map((v): { trecho: string; motivo: 'naoMuda' } => ({ trecho: v.trecho, motivo: 'naoMuda' }))]
   return (
     <div className="descrever alterar">
@@ -97,8 +102,8 @@ function AlterarSituacao({ frase, aoMudarFrase }: { frase: string; aoMudarFrase(
         {r && !r.i && <p>{x.feito}</p>}
         {r?.i && <>
           {(faltas.length > 0 || r.i.semUso.length > 0) && <div className="realce">
-            {faltas.length > 0 && <><strong>{x.naoEntrou}</strong><ul>{faltas.map((f, k) => <li key={k}>«{f.trecho}»: {motivo(f)}.</li>)}</ul></>}
-            {r.i.semUso.length > 0 && <p>{d.semUso} {r.i.semUso.map((s) => `«${s}»`).join(', ')}.</p>}
+            {faltas.length > 0 && <><strong>{x.naoEntrou}</strong><ul>{faltas.map((f, k) => <li key={k}>{citado(f.trecho)}: {motivo(f)}.</li>)}</ul></>}
+            {r.i.semUso.length > 0 && <p>{d.semUso} {r.i.semUso.map((s) => citado(s)).join(', ')}.</p>}
           </div>}
           {novo ? <>
             <h2>{x.confirma}</h2>

@@ -5,6 +5,7 @@ import { modelos } from '../modelos'
 import { propor, responder, type Interpretacao } from './interpretacao'
 import { escreverPedido, lerResposta } from './pedidoIA'
 import { lerDescricao, medidasDe } from './regras'
+import regras from '../../../docs/regras-da-app.md?raw'
 
 const ler = (f: string): Interpretacao => { const r = lerDescricao(f); if (!('interpretacao' in r)) throw new Error(`${f}: ${JSON.stringify(r)}`); return r.interpretacao }
 const resumo = (i: Interpretacao) => ({ modelo: i.modelo.valor, ...Object.fromEntries(Object.entries({ ...i.medidas }).map(([k, v]) => [k, v.valor])), ...Object.fromEntries(Object.entries(i.materiais).map(([k, v]) => [`m:${k}`, v.valor])) })
@@ -174,7 +175,7 @@ describe('regras', () => {
 describe('pedido e resposta da IA', () => {
   const frase = 'Onde o chão do primeiro andar encosta à rua, com 12 cm de cortiça', boa = '{"modelo":"parede","medidas":{"isolamento":120},"materiais":{"isolamento":"cortica"},"duvidas":[]}'
   it('o pedido leva a frase, todos os modelos e todos os materiais permitidos', () => {
-    const p = escreverPedido(frase, t); expect(p).toContain(frase)
+    const p = escreverPedido(frase, regras, t); expect(p).toContain(frase)
     for (const m of modelos) { expect(p).toContain(`"${m.id}"`); for (const x of m.parametros) expect(p).toContain(`"${x.id}"`); for (const x of m.partes) for (const o of x.opcoes) expect(p).toContain(`"${o}"`) }
   })
   it('lê a resposta com texto e bloco de código à volta', () => {

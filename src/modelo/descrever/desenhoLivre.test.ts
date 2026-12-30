@@ -4,6 +4,7 @@ import { comporFolha } from '../folha'
 import { avaliar, dizerProblema, escreverCorrecao, lerDesenhoLivre, TIPOS_PECA, type LeituraDesenho } from './desenhoLivre'
 import { escreverExemplo, EXEMPLO_DESENHO } from './exemploDesenho'
 import { escreverPedido, lerResposta } from './pedidoIA'
+import regras from '../../../docs/regras-da-app.md?raw'
 
 const frase = 'pala em betão de 70 cm na fachada com capoto de 8 cm', base = EXEMPLO_DESENHO.desenho
 const com = (mudar: object, f = frase) => lerDesenhoLivre({ ...base, ...mudar }, f, t)
@@ -64,7 +65,7 @@ describe('desenho de raiz por uma IA', () => {
   })
   it('limpa e corta os textos', () => { const l = com({ nome: `a\u0000<b>${'x'.repeat(200)}` }); expect('desenho' in l && l.desenho.doc.nome).toMatch(/^a <b>x{75}$/) })
   it('o pedido explica todos os tipos de peça e não deixa marcas por preencher', () => {
-    const p = escreverPedido(frase, t)
+    const p = escreverPedido(frase, regras, t)
     for (const k of TIPOS_PECA) expect(p).toContain(`"${k}"`)
     expect(p).toContain('lisboa'); expect(p).not.toMatch(/\{(x|locais)\}/); expect(p).toContain('"betao-armado" = Betão armado')
   })

@@ -1,4 +1,7 @@
 // Ligação ao browser: abrir, guardar, descarregar e cópia automática de recurso.
+import { projetoNaLingua } from '../textos/projetoNaLingua'
+import type { DaIA } from '../partilha/ligacaoIA'
+import { citado } from '../textos/idioma'
 import { escreverBiblioteca, lerBiblioteca } from '../modelo/biblioteca'
 import { escreverProjeto, lerProjeto, nomeFicheiro, type Leitura } from '../modelo/ficheiro'
 import { useBiblioteca } from './biblioteca'
@@ -58,7 +61,7 @@ export async function escolherFicheiro(tipo: string, extensao = 'json', mime = '
   })
 }
 
-export const mensagemErro = (l: Extract<Leitura, { erro: unknown }>) => (l.erro === 'invalido' ? `${t.ficheiro.erros.invalido} «${l.onde}».` : t.ficheiro.erros[l.erro])
+export const mensagemErro = (l: Extract<Leitura, { erro: unknown }>) => (l.erro === 'invalido' ? `${t.ficheiro.erros.invalido} ${citado(l.onde)}.` : t.ficheiro.erros[l.erro])
 
 /** Diz se abriu um projeto. */
 export async function abrir(): Promise<boolean> {
@@ -67,7 +70,7 @@ export async function abrir(): Promise<boolean> {
     if (!escolha) return false
     const l = lerProjeto(await escolha.ficheiro.text())
     if ('erro' in l) { useEditor.setState({ aviso: mensagemErro(l) }); return false }
-    useEditor.getState().carregar(l.projeto, { nome: escolha.ficheiro.name, destino: escolha.destino })
+    useEditor.getState().carregar(projetoNaLingua(l.projeto), { nome: escolha.ficheiro.name, destino: escolha.destino })
     return true
   } catch { useEditor.setState({ aviso: t.ficheiro.erros.ilegivel }); return false }
 }
@@ -86,7 +89,7 @@ export async function abrirBiblioteca() {
     const escolha = await escolherFicheiro(t.biblioteca.tipo)
     if (!escolha) return
     const l = lerBiblioteca(await escolha.ficheiro.text())
-    if ('erro' in l) { avisar(l.erro === 'invalido' ? `${erros.invalido} «${l.onde}».` : erros[l.erro], true); return }
+    if ('erro' in l) { avisar(l.erro === 'invalido' ? `${erros.invalido} ${citado(l.onde)}.` : erros[l.erro], true); return }
     const n = juntar(l.materiais)
     // Se a gravação falhou, fica à vista esse aviso
     if (!useBiblioteca.getState().mensagem?.erro) avisar(n ? `${t.biblioteca.juntou} ${n}.` : t.biblioteca.nadaNovo)
@@ -95,11 +98,32 @@ export async function abrirBiblioteca() {
 
 const CHAVE = 'detalhes-construtivos:copia'
 
-/** Repõe a cópia automática, se houver, e passa a mantê-la enquanto houver alterações por guardar. */
-export function ligarCopiaAutomatica(): () => void {
+/** O que se repõe depois de mudar de língua, para se continuar no mesmo sítio. */
+export interface Volta { ativo: string; guardado: boolean; pagina: string; porUsar: DaIA | null }
+const VOLTA = 'detailx:volta'
+/** Copia o projeto, mesmo já guardado, porque a página vai abrir outra vez. Falso se não couber: nesse caso o browser pergunta antes de sair. */
+export function prepararVolta(pagina: string, porUsar: DaIA | null): boolean {
+  const { projeto, guardado, ativo } = useEditor.getState()
   try {
-    const l = lerProjeto(localStorage.getItem(CHAVE) ?? '')
-    if ('projeto' in l) useEditor.getState().carregar(l.projeto, null)
+    localStorage.setItem(CHAVE, escreverProjeto(projeto))
+    sessionStorage.setItem(VOLTA, JSON.stringify({ ativo, guardado: projeto === guardado, pagina, porUsar } satisfies Volta))
+    return true
+  } catch { return false }
+}
+export function lerVolta(): Volta | null {
+  try { const v = sessionStorage.getItem(VOLTA); sessionStorage.removeItem(VOLTA); return v ? (JSON.parse(v) as Volta) : null } catch { return null }
+}
+
+/** Repõe a cópia automática, se houver, e passa a mantê-la enquanto houver alterações por guardar. */
+export function ligarCopiaAutomatica(volta: Volta | null = null): () => void {
+  try {
+    const l = lerProjeto(localStorage.getItem(CHAVE) ?? ''), s = useEditor.getState()
+    if ('projeto' in l) {
+      const projeto = projetoNaLingua(l.projeto)
+      s.carregar(projeto, null)
+      if (volta?.guardado) useEditor.setState({ guardado: projeto, recuperado: false })
+      if (volta && projeto.detalhes.some((d) => d.id === volta.ativo)) s.abrirDetalhe(volta.ativo)
+    }
   } catch { /* sem acesso ao armazenamento: o aviso aparece na primeira cópia */ }
   let espera: ReturnType<typeof setTimeout> | undefined
   const copiar = () => {

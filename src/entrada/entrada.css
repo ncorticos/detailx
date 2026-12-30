@@ -19,7 +19,7 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 
 footer { font-size: 14px; } footer { display: flex; flex-wrap: wrap; gap: 0 24px; padding-bottom: 32px; } footer::before { content: ""; width: 100%; border-top: 1px solid #cbd5d8; margin-bottom: 14px; }
 .telemovel { display: none; }
 @media (max-width: 860px) {
-  header, main, footer { padding-left: 18px; padding-right: 18px; } nav { gap: 18px; }
+  header, main, footer { padding-left: 18px; padding-right: 18px; } nav { flex-wrap: wrap; max-width: 100%; gap: 0 18px; }
   .abertura { grid-template-columns: minmax(0, 1fr); padding: 26px 0 34px; gap: 22px; } h1 { font-size: 33px; } .abertura p { font-size: 17px; } .exemplos, .dois { grid-template-columns: minmax(0, 1fr); } .dois { gap: 30px; } main > section, .dois { padding: 32px 0; }
 }
 /* Num telemóvel não se desenha: ficam os exemplos. Uma janela estreita ou ampliada num computador continua a poder abrir a app. */

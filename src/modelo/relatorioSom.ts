@@ -1,4 +1,5 @@
 // Põe a estimativa do som em palavras.
+import { decimaisDe } from '../textos/idioma'
 import type { Textos } from '../textos/pt'
 import { CTE_HR, ligacaoDe } from './fontes'
 import { formatarMm, formatarValor } from './numeros'
@@ -20,7 +21,7 @@ export function relatorioSom(r: ContaSom, t: Textos, entreEspacos = false): Rela
     valores: [formatarMm(c.espessura), c.massaVolumica ? formatarValor(c.massaVolumica.valor) : c.falta ? t.materiais.porPreencher : '', c.massa === null ? (c.falta ? x.naoContada : '') : decimal(c.massa, 1)],
   })
   const m = r.massa, soma = m === null ? '' : ` = ${contadas.length > 1 ? `${contadas.map((c) => decimal(c.massa!, 1)).join(' + ')} = ` : ''}${decimal(m, 1)} kg/m²`
-  const leve = 'm ≤ 150 kg/m²: RA = 16,6 × log m + 5', pesada = 'm > 150 kg/m²: RA = 36,5 × log m - 38,5'
+  const leve = decimaisDe('m ≤ 150 kg/m²: RA = 16,6 × log m + 5'), pesada = decimaisDe('m > 150 kg/m²: RA = 36,5 × log m - 38,5')
   return {
     titulo: s.titulo, resultado: r.RA === null ? s.semRA : `RA ≈ ${decimal(r.RA, 0)} dBA`, nota: r.RA === null ? '' : s.estimativa,
     ...(r.RA === null ? {} : { complemento: s.indice }), avisos,

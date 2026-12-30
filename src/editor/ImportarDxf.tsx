@@ -1,4 +1,5 @@
 // Janela para importar um DXF como fundo: unidades, layers a trazer e o que fica de fora.
+import { REGIAO } from '../textos/idioma'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useEditor } from '../estado/editor'
 import { caixaTracos, caminho, criarFundo, ESCALAS_FOLHA, escolher, MAX_FUNDO, pesoDe, UNIDADES_FUNDO, unidadeProvavel } from '../modelo/fundo'
@@ -18,7 +19,7 @@ export function ImportarDxf({ nome, dxf, aoFechar }: { nome: string; dxf: DxfLid
   const grande = pesoDe(escolhido) > MAX_FUNDO, desenho = useMemo(() => caminho(escolhido.tracos), [escolhido])
   const opcoes = [...new Set([...UNIDADES_FUNDO, unidade, ...(dxf.unidade ? [dxf.unidade] : [])])].sort((a, b) => a - b)
   const fora = Object.entries(Object.entries(dxf.fora).reduce<Record<string, number>>((s, [k, n]) => { const q = x.tipos[k] ? k : 'outros'; return { ...s, [q]: (s[q] ?? 0) + n } }, {})).map(([k, n]) => quantos(n, x.tipos[k]))
-  const milimetros = (v: number) => Math.round(v * unidade * escala).toLocaleString('pt-PT')
+  const milimetros = (v: number) => Math.round(v * unidade * escala).toLocaleString(REGIAO)
   const por = () => {
     const e = useEditor.getState(), f = criarFundo(dxf, nome, unidade, layers, e.doc, escala)
     if (typeof f === 'object') { e.porFundo(f); aoFechar() }

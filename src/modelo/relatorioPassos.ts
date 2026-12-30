@@ -1,4 +1,5 @@
 // Põe a estimativa do som dos passos em palavras: as parcelas para o ecrã e a folha do PDF.
+import { decimaisDe } from '../textos/idioma'
 import type { Textos } from '../textos/pt'
 import { EN12354_K, EN12354_LAJE, ligacaoDe } from './fontes'
 import { formatarMm, formatarValor } from './numeros'
@@ -10,7 +11,7 @@ const comSinal = (v: number, casas = 0) => (Number(v.toFixed(casas)) === 0 ? '0'
 
 export function parcelasPassos(r: ContaPassos, t: Textos): ParcelaPassos[] {
   if (r.L === null) return []
-  const p = t.relatorios.passos, x = p.parcelas, quarto = { nome: x.quarto, conta: `10 × log (0,032 × ${formatarValor(r.volume)} m³)`, fonte: x.quartoFonte, dB: comSinal(-r.correcao, 1) }
+  const p = t.relatorios.passos, x = p.parcelas, quarto = { nome: x.quarto, conta: `10 × log (${decimaisDe('0,032')} × ${formatarValor(r.volume)} m³)`, fonte: x.quartoFonte, dB: comSinal(-r.correcao, 1) }
   if (r.ensaio) return [{ nome: x.ensaio, conta: x.ensaioConta, fonte: r.ensaio.fonte, dB: decimal(r.ensaio.valor, 1) }, quarto]
   const e = r.elastica, nome = e && `${e.material?.nome ?? t.relatorios.vazio}, ${formatarMm(e.espessura)} mm`
   const somas = r.parcelas.map((k) => `${k.material.nome} ${decimal(k.massa, 0)}`), m = Math.min(r.massa, MASSA.max)
@@ -35,7 +36,7 @@ export function relatorioPassos(r: ContaPassos, t: Textos): Relatorio {
   return {
     titulo: p.titulo, resultado: L === null ? p.semL : `L’nT,w ≈ ${decimal(L, 0)} dB`, nota: L === null ? '' : `${p.estados[estadoPassos(L, r.limite)]}: ${r.limite} dB`,
     ...(L === null ? {} : { complemento: p.baixo }), avisos,
-    formula: r.ensaio || r.estado === 'outra' ? ['L’nT,w = Ln,w - 10 × log (0,032 × V)'] : ['L’nT,w = 169 - 35 × log m + K - ΔLw - 10 × log (0,032 × V)'],
+    formula: r.ensaio || r.estado === 'outra' ? [decimaisDe('L’nT,w = Ln,w - 10 × log (0,032 × V)')] : [decimaisDe('L’nT,w = 169 - 35 × log m + K - ΔLw - 10 × log (0,032 × V)')],
     dados: p.como, colunaNome: p.parcela, colunas: [[p.valor, 'dB']], linhas, total: p.total, totais: [L === null ? '' : decimal(L, 1)], exclusoes: p.exclusoes,
   }
 }

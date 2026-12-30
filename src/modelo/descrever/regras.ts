@@ -46,9 +46,9 @@ const guardaEscadaEm = (s: string): Trecho | undefined => { const [g] = achar(s,
 const daGuarda = (id?: NomeModelo) => /^escada(Madeira|Metalica)?Guarda/.test(id ?? '')
 const temDegraus = (id: NomeModelo) => id.startsWith('escada') || id === 'corrimaoEscada'
 /** O que a frase pede e nenhum modelo sabe desenhar. */
-const semModelo = (s: string, pontes = PONTES): Trecho | undefined => { const ventilada = achar(s, VENTILADA).length > 0, l = pontes.flatMap(([, re]) => achar(s, re)); return achar(s, FORA).find((x) => !(ventilada && /^caixa/.test(s.slice(x.de, x.ate))) && !l.some((p) => x.de >= p.de && x.ate <= p.ate)) }
+const semModelo = (s: string, pontes = PONTES, id?: NomeModelo): Trecho | undefined => { const ventilada = id?.startsWith('ventilada') || achar(s, VENTILADA).length > 0, l = pontes.flatMap(([, re]) => achar(s, re)); return achar(s, FORA).find((x) => !(ventilada && /^caixa/.test(s.slice(x.de, x.ate))) && !l.some((p) => x.de >= p.de && x.ate <= p.ate)) }
 /** `id` é o pormenor em que se está: o nome dele não fica de fora. */
-export function foraDe(frase: string, id?: NomeModelo): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = (id?.startsWith('guarda') && guardaEm(s)) || (id?.startsWith('escada') && !NAO_ESCADA.test(s)) || (id === 'claraboia' && achar(s, CLARABOIA).length) || (id?.startsWith('corrimao') && corrimaoEm(s)) || (daGuarda(id) && guardaEscadaEm(s)) ? undefined : semModelo(s, PONTES.filter(([p]) => p === id)); return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
+export function foraDe(frase: string, id?: NomeModelo): string | null { const o = frase.normalize('NFC'), { s, pos } = corrigida(o), x = (id?.startsWith('guarda') && guardaEm(s)) || (id?.startsWith('escada') && !NAO_ESCADA.test(s)) || (id === 'claraboia' && achar(s, CLARABOIA).length) || (id?.startsWith('corrimao') && corrimaoEm(s)) || (daGuarda(id) && guardaEscadaEm(s)) ? undefined : semModelo(s, PONTES.filter(([p]) => p === id), id); return x ? o.slice(pos[x.de], pos[x.ate]).trim() : null }
 
 export type Leitura = { interpretacao: Interpretacao } | { fora: string } | { qual: NomeModelo[] }
 

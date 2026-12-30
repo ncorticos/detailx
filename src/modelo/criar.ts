@@ -1,4 +1,5 @@
 // Transforma os pontos marcados com uma ferramenta num objeto. Devolve null se não tiver dimensão.
+import { solto } from '../textos/soltos'
 import { espessuraTotal } from './camadas'
 import { direcaoCota, medirCota } from './cotas'
 import { distancia } from './geometria'
@@ -16,7 +17,7 @@ export function criarObjeto(ferramenta: Ferramenta, pontos: Ponto[], layerId: st
   const base = { id: novoId(), layerId }
   const [a, b, c] = pontos
   if (!a) return null
-  if (ferramenta === 'texto') return { ...base, tipo: 'texto', pos: a, conteudo: 'Texto', altura: 2.5 }
+  if (ferramenta === 'texto') return { ...base, tipo: 'texto', pos: a, conteudo: solto('Texto'), altura: 2.5 }
   if (!b) return null
   const l = Math.abs(b.x - a.x)
   const h = Math.abs(b.y - a.y)
@@ -33,9 +34,9 @@ export function criarObjeto(ferramenta: Ferramenta, pontos: Ponto[], layerId: st
     }
     case 'camadas': {
       if (l === 0 && h === 0) return null
-      if (h >= l) return { ...base, tipo: 'elemento', nome: 'Parede', x: a.x, y: Math.min(a.y, b.y), comprimento: h, direcao: 'vertical', camadas: camadasParede(), cotas: true }
+      if (h >= l) return { ...base, tipo: 'elemento', nome: solto('Parede'), x: a.x, y: Math.min(a.y, b.y), comprimento: h, direcao: 'vertical', camadas: camadasParede(), cotas: true }
       const camadas = camadasLaje()
-      return { ...base, tipo: 'elemento', nome: 'Laje', x: Math.min(a.x, b.x), y: a.y - espessuraTotal(camadas), comprimento: l, direcao: 'horizontal', camadas, cotas: true }
+      return { ...base, tipo: 'elemento', nome: solto('Laje'), x: Math.min(a.x, b.x), y: a.y - espessuraTotal(camadas), comprimento: l, direcao: 'horizontal', camadas, cotas: true }
     }
     case 'cota': {
       if (!c) return null

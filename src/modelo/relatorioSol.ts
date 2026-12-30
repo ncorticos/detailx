@@ -1,4 +1,5 @@
 // Põe o sol na janela em palavras: serve o ecrã e a folha A4.
+import { citar } from '../textos/soltos'
 import type { Textos } from '../textos/pt'
 import { formasSombra, PAREDE_EXEMPLO, type CamadaParede } from './desenhoJanela'
 import { ligacaoDe, MANUAL_FF, MANUAL_FO, MANUAL_GI, MANUAL_GTOT, MANUAL_GV, MANUAL_RECUO, MANUAL_VERAO, PORTARIA_SOL, PORTARIA_SOL_ALINEA, PORTARIA_SOL_CONTA } from './fontes'
@@ -37,9 +38,9 @@ export function parcelasSol(c: Janela, t: Textos): ParcelaJanela[] {
 /** Fatores que o cálculo do edifício pede. */
 export function fatoresEdificio(c: Janela, t: Textos): ParcelaJanela[] {
   const s = t.relatorios.janelas.sol, { sol } = c, r: ParcelaJanela[] = [], n = (v: number) => decimal(v, 2), fixas = sol.gtotFixas !== null
-  if (sol.gi !== null) r.push({ nome: s.gi, conta: fixas ? s.deFixas : `0,90 × ${n(sol.g!)}`, fonte: MANUAL_GI, valor: decimal(sol.gi, 3) })
+  if (sol.gi !== null) r.push({ nome: s.gi, conta: fixas ? s.deFixas : `${decimal(0.9, 2)} × ${n(sol.g!)}`, fonte: MANUAL_GI, valor: decimal(sol.gi, 3) })
   if (sol.gv !== null) r.push({ nome: s.gv, conta: sol.protecoes.some((d) => !d.fixa) ? `${s.fechadas} ${decimal(sol.fmv * 100, 0)}% ${s.doTempo}` : fixas ? s.deFixas : `${n(sol.fw)} × ${n(sol.g!)}`, fonte: MANUAL_GV, valor: decimal(sol.gv, 3) })
-  if (sol.sombra) r.push({ nome: s.fof, conta: s.pelosAngulos, fonte: 'Manual SCE, p. 83 a 88, tabelas 54 a 57', valor: `${n(sol.sombra.total.inverno)} ${t.relatorios.janelas.e} ${n(sol.sombra.total.verao)}` })
+  if (sol.sombra) r.push({ nome: s.fof, conta: s.pelosAngulos, fonte: citar('Manual SCE, p. 83 a 88, tabelas 54 a 57'), valor: `${n(sol.sombra.total.inverno)} ${t.relatorios.janelas.e} ${n(sol.sombra.total.verao)}` })
   return r
 }
 export function avisosSol(c: Janela, t: Textos): string[] {

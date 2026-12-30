@@ -1,4 +1,5 @@
 // Põe as exigências legais em palavras: o que pede cada diploma e o que a app consegue comparar.
+import { citar } from '../textos/soltos'
 import type { Textos } from '../textos/pt'
 import { resumoU, type Exigencia, type Exigencias, type ExigenciaU } from './exigencias'
 import { ligacaoDe, MANUAL_ZONAS, PORTARIA_138I, RRAE, RT_SCIE } from './fontes'
@@ -17,7 +18,7 @@ export function relatorioExigencias(r: Exigencias, t: Textos): Relatorio {
   if (r.chuva) avisos.push(...avisoChuva(r.chuva, t))
   if (r.comConforto) avisos.push(x.comConforto)
   if (r.entreEspacos && us.length) avisos.push(x.espacos)
-  const fonte = (e: Exigencia) => (e.tipo === 'U' ? `${PORTARIA_138I}, ${e.tabela.includes(' ') ? 'tabelas' : 'tabela'} ${e.tabela}` : e.tipo === 'som' ? `${RRAE}, artigo ${r.legal.edificio === 'servicos' ? '6.º' : '5.º'}` : `${RT_SCIE}, artigo ${e.onde}`)
+  const fonte = (e: Exigencia) => citar(e.tipo === 'U' ? `${PORTARIA_138I}, ${e.tabela.includes(' ') ? 'tabelas' : 'tabela'} ${e.tabela}` : e.tipo === 'som' ? `${RRAE}, artigo ${r.legal.edificio === 'servicos' ? '6.º' : '5.º'}` : `${RT_SCIE}, artigo ${e.onde}`)
   const linha = (e: Exigencia): LinhaRelatorio => ({
     numero: null, nome: x.casos[e.caso], fonte: fonte(e), ligacao: ligacaoDe(fonte(e)), falta: false, preencher: null,
     valores: e.tipo === 'U' ? [`U ≤ ${decimal(e.max, 2)}`, e.caso === 'plana' || !u ? '' : u, x.estados[e.estado]]

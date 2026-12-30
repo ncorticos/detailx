@@ -1,12 +1,14 @@
 // Estrutura do editor: barra superior, ferramentas, área de desenho e painel lateral.
 import { useEffect, useRef, useState } from 'react'
 import { useEditor } from '../estado/editor'
-import { abrir, guardar } from '../estado/ficheiros'
+import { abrir, guardar, prepararVolta } from '../estado/ficheiros'
 import { passoDaSeta } from '../modelo/teclado'
 import { nomeCompleto } from '../modelo/projeto'
 import { ESCALAS, type Escala, type Ferramenta } from '../modelo/tipos'
 import { t } from '../textos'
+import { mudarLingua } from '../textos/idioma'
 import { Biblioteca } from './Biblioteca'
+import { BotaoLingua } from './BotaoLingua'
 import { Alterar } from './Alterar'
 import { AreaDesenho, emCampo } from './AreaDesenho'
 import { CampoTexto } from './Campos'
@@ -41,8 +43,11 @@ const ferramentas: { id: Ferramenta; tecla: string; icone: string }[] = [
 
 const PAGINAS = ['detalhes', 'desenho', 'relatorios', 'modelos', 'biblioteca'] as const
 type Pagina = (typeof PAGINAS)[number]
+export const paginaValida = (p?: string) => PAGINAS.find((x) => x === p)
 /** Páginas em que se altera o projeto e, por isso, se pode anular. */
 const COM_HISTORICO: Pagina[] = ['detalhes', 'desenho', 'relatorios']
+/** A mudar de língua com o trabalho já copiado: o browser não precisa de perguntar antes de sair. */
+let mudaLingua = false
 const porGuardar = () => { const s = useEditor.getState(); return s.projeto !== s.guardado }
 
 function EstadoFicheiro({ comAviso }: { comAviso: boolean }) {
@@ -112,7 +117,7 @@ export function App({ inicial, daIA }: { inicial: Pagina; daIA: DaIA | 'estragad
       const f = ferramentas.find((x) => x.tecla.toLowerCase() === k)
       if (f) e_.escolherFerramenta(f.id)
     }
-    const sair = (e: BeforeUnloadEvent) => { if (porGuardar()) e.preventDefault() }
+    const sair = (e: BeforeUnloadEvent) => { if (porGuardar() && !mudaLingua) e.preventDefault() }
     window.addEventListener('keydown', tecla); window.addEventListener('beforeunload', sair)
     return () => { window.removeEventListener('keydown', tecla); window.removeEventListener('beforeunload', sair) }
   }, [])
@@ -141,6 +146,7 @@ export function App({ inicial, daIA }: { inicial: Pagina; daIA: DaIA | 'estragad
           {ESCALAS.map((v) => <option key={v} value={v}>1:{v}</option>)}</select></label>
         <button onClick={() => setPartilha(true)}>{t.barra.partilhar}</button>
         <button ref={exportar} className="principal" onClick={() => setFolha(true)}>{t.barra.exportar}</button></>}
+        <BotaoLingua aoMudar={(l) => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); mudaLingua = prepararVolta(pagina, porUsar === 'estragada' ? null : porUsar); mudarLingua(l) }} />
       </header>
       <nav aria-label={t.ferramentas.rotulo} inert={!noDesenho}>
         {ferramentas.map((f) => (

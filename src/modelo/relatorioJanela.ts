@@ -1,4 +1,5 @@
 // Põe a janela em palavras e em desenho: serve o ecrã e a folha A4.
+import { decimaisDe } from '../textos/idioma'
 import type { Textos } from '../textos/pt'
 import { TINTA, type Forma } from './desenho'
 import { ligacaoDe, MANUAL_HORIZONTAL, MANUAL_MEDIA, MANUAL_PROTECAO, MANUAL_PSI, MANUAL_UW, PORTARIA_JANELAS } from './fontes'
@@ -27,7 +28,7 @@ export function parcelasJanela(c: Janela, t: Textos): ParcelaJanela[] {
     r.push({ nome: `${p.vidro}: ${x.vidros[j.vidro].toLowerCase()}`, conta: `${decimal(vidro, 2)} m² × ${decimal(c.Ug!, 1)}`, fonte: c.fonteUg, valor: `${u(vidro * c.Ug!)} W/K` }, { nome: `${p.caixilho}: ${x.caixilhos[j.caixilho].replace(/^[AM]/, (s) => s.toLowerCase())}`, conta: `${decimal(caixilho, 2)} m² × ${decimal(c.Uf!, 1)}`, fonte: c.fonteUf, valor: `${u(caixilho * c.Uf!)} W/K` },
       { nome: p.bordo, conta: `${decimal(bordo, 2)} m × ${decimal(c.psi, 2)}`, fonte: MANUAL_PSI, valor: `${u(bordo * c.psi)} W/K` }, { nome: 'Uw', conta: `${p.soma} / ${decimal(janela, 2)} m²`, fonte: MANUAL_UW, valor: u(c.vertical!) })
   }
-  if (j.horizontal) r.push({ nome: p.horizontal, conta: '1 / (1 / Uw – 0,13 + 0,10)', fonte: MANUAL_HORIZONTAL, valor: u(c.aberta) })
+  if (j.horizontal) r.push({ nome: p.horizontal, conta: decimaisDe('1 / (1 / Uw – 0,13 + 0,10)'), fonte: MANUAL_HORIZONTAL, valor: u(c.aberta) })
   if (c.fechada !== null) r.push({ nome: `${p.fechada}: ${x.protecoes[c.noite!.posicao][c.noite!.tipo].toLowerCase()}`, conta: `1 / (1 / Uw + ${decimal(c.noite!.dR, 2)})`, fonte: MANUAL_PROTECAO, valor: u(c.fechada) }, { nome: p.media, conta: p.mediaConta, fonte: MANUAL_MEDIA, valor: u(c.media!) })
   return r
 }

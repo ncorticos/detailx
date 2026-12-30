@@ -1,4 +1,5 @@
 // Escreve os textos fixos do servidor e junta a vista da conversa num só ficheiro HTML, com o código lá dentro: a conversa não a deixa ir buscar nada à rede.
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { escreverModelos, escreverRegras } from '../src/modelo/descrever/pedidoIA'
 import { t } from '../src/textos'
@@ -16,7 +17,7 @@ export default defineConfig({
       if (depois.includes('src="')) throw new Error('ficou código por juntar')
       html.source = depois
       delete saida[js[0].fileName]
-      this.emitFile({ type: 'asset', fileName: 'regras.txt', source: escreverRegras(t.servidor.inicio, t) })
+      this.emitFile({ type: 'asset', fileName: 'regras.txt', source: escreverRegras(t.servidor.inicio, readFileSync('docs/regras-da-app.md', 'utf8'), t) })
       this.emitFile({ type: 'asset', fileName: 'modelos.txt', source: escreverModelos(t) })
     },
   }],

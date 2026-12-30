@@ -39,7 +39,7 @@ Página: https://ncorticos.github.io/detailx/ (a app está em `app/`)
 - `modelos/guardaPatamar.ts`: guarda do patamar, de aço ou de vidro, presa à frente da laje. Serve as três escadas.
 - `modelos/guardaEscadaVidro.ts`: painéis e fixações da guarda em vidro, usados nas escadas de betão, de madeira e de aço.
 - `modelos/guardaEscada.ts`: guarda metálica do lado aberto da escada, em alçado e em corte pela fixação. As alturas, 1000 e 1100 mm, vêm do projeto da norma, prNP 4491:2009; falta confirmá-las na versão final (ver `docs/normas.md`).
-- `modelos/escada.ts`: escada interior de betão forrada a pedra, no arranque e na chegada. Os limites do espelho, do cobertor e do focinho são os do DL 163/2006, secção 2.4.3. O recuo do espelho e as costas a prumo são indicação do autor; a regra do passo está em `src/modelo/passoEscada.ts`.
+- `modelos/escada.ts`: escada interior de betão forrada a pedra, no arranque e na chegada. Os limites do espelho, do cobertor e do focinho são os do DL 163/2006, secção 2.4.3. O espelho inclinado encontra o focinho sem saliência. O recuo na base e as costas a prumo são indicação do autor. a regra do passo está em `src/modelo/passoEscada.ts`.
 - `modelos/guarda.ts`: guarda de varanda à face da laje ou por cima dela. A altura é a do projeto da norma, prNP 4491:2009.
 - `src/modelo/balancoAnual.ts`: água que condensa e seca em cada mês, pela EN ISO 13788:2012. Os testes comparam com os exemplos dos anexos C e D. O texto e o gráfico estão em `relatorioBalanco.ts`.
 - `src/modelo/carbono.ts`: carbono incorporado (A1 a A3) por camada. Fatores da ÖKOBAUDAT 2024-III em `registosCarbono.ts`; quase todos são válidos até 2026 e a app avisa quando passam de validade.
@@ -50,3 +50,7 @@ Página: https://ncorticos.github.io/detailx/ (a app está em `app/`)
 - `src/modelo/teclado.ts`: desenhar só com o teclado e o que o leitor de ecrã diz. No desenho: Enter escolhe ou marca, setas movem (Shift, 10 vezes mais), + − 0 ampliam. `src/editor/Separadores.tsx`: separadores com setas.
 - `src/editor`: interface. `src/textos`: textos em PT-PT.
 - Cada envio para `main` corre os testes e publica a app (`.github/workflows/publicar.yml`).
+
+O botão **PT | EN** muda a língua do site e da app. Em inglês americano, as medidas são apresentadas com ponto decimal.
+
+As [regras do conector](docs/regras-da-app.md) são incorporadas na compilação e disponibilizadas pela ferramenta `como_desenhar`. Para pôr uma atualização das regras em vigor, publica o conector com `npm run servidor:publicar`.

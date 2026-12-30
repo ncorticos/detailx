@@ -1,4 +1,6 @@
 // Um detalhe escrito dentro de uma ligação: vai na parte depois do #, que o browser não envia a nenhum servidor.
+import { EN } from '../textos/idioma'
+import { projetoNaLingua } from '../textos/projetoNaLingua'
 import { lerProjeto } from '../modelo/ficheiro'
 import { construirLegenda, objetosVisiveis } from '../modelo/legenda'
 import { artesIniciais } from '../modelo/materiais'
@@ -74,7 +76,7 @@ export function descompactar(v: unknown): LeituraLigacao {
       materiais: proprios === 0 ? [] : proprios.map(([id, n, arte, cor, trama, contorno]: any[]) => ({ id, nome: n, arte, cor, trama, contorno, propriedades: {} })),
       detalhes: [{ id: 'd', codigo, nome, nota: '', escala, layers: (cores.length ? cores : ['#000000']).map((cor: unknown, i: number) => ({ id: `l${i}`, nome: '', cor, visivel: true, bloqueado: false })), objetos: objetos.map(de) }],
     }))
-    return 'projeto' in l ? { doc: documentoDe(l.projeto, 'd'), versao: { numero, data: new Date(minutos * 60_000).toISOString() } } : { erro: 'estragada' }
+    return 'projeto' in l ? { doc: documentoDe(projetoNaLingua(l.projeto), 'd'), versao: { numero, data: new Date(minutos * 60_000).toISOString() } } : { erro: 'estragada' }
   } catch { return { erro: 'estragada' } }
 }
 
@@ -108,7 +110,7 @@ export async function lerFragmento(s: string): Promise<LeituraLigacao> {
     return descompactar(JSON.parse(await descomprimir(s)))
   } catch { return { erro: 'estragada' } }
 }
-export const ligacao = (fragmento: string) => `${ENDERECO}v/#${fragmento}`
+export const ligacao = (fragmento: string) => `${ENDERECO}v/${EN ? '?lang=en' : ''}#${fragmento}`
 
 /** Versão guardada que é igual ao desenho atual: só essas se partilham, para se saber sempre o que está na obra. */
 export function versaoAtual(p: Projeto, id: string): Versao | undefined {

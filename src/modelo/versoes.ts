@@ -1,4 +1,5 @@
 // Versões e comentários de um detalhe: guardar, comparar com o desenho atual e repor.
+import { citado } from '../textos/idioma'
 import { material } from './materiais'
 import { formatarMm } from './numeros'
 import { documentoDe, letras } from './projeto'
@@ -59,11 +60,11 @@ export function mudancas(a: Documento, b: Documento, t: Textos): Mudanca[] {
   const contagem = new Map<Objeto['tipo'], [number, number]>()
   const conta = (o: Objeto, i: 0 | 1) => { const c = contagem.get(o.tipo) ?? [0, 0]; c[i]++; contagem.set(o.tipo, c) }
   const importa = (o: Objeto) => o.tipo === 'elemento' || ('materialId' in o && !!o.materialId)
-  for (const o of a.objetos) { if (!importa(o)) conta(o, 0); if (!novos.has(o.id)) { if (importa(o)) junta(titulo(o, a), tamanho(o), x.nada); else if (o.tipo === 'texto') junta(t.tipos.texto, `«${o.conteudo}»`, x.nada) } }
+  for (const o of a.objetos) { if (!importa(o)) conta(o, 0); if (!novos.has(o.id)) { if (importa(o)) junta(titulo(o, a), tamanho(o), x.nada); else if (o.tipo === 'texto') junta(t.tipos.texto, citado(o.conteudo), x.nada) } }
   for (const o of b.objetos) {
     if (!importa(o)) conta(o, 1)
     const v = antigos.get(o.id)
-    if (!v || v.tipo !== o.tipo) { if (importa(o)) junta(titulo(o, b), x.nada, tamanho(o)); else if (o.tipo === 'texto') junta(t.tipos.texto, x.nada, `«${o.conteudo}»`); continue }
+    if (!v || v.tipo !== o.tipo) { if (importa(o)) junta(titulo(o, b), x.nada, tamanho(o)); else if (o.tipo === 'texto') junta(t.tipos.texto, x.nada, citado(o.conteudo)); continue }
     if (canonico(v) === canonico(o)) continue
     const n = r.length
     if (o.tipo === 'elemento' && v.tipo === 'elemento') {
@@ -77,7 +78,7 @@ export function mudancas(a: Documento, b: Documento, t: Textos): Mudanca[] {
       }
       if (r.length === n && v.camadas.map((c) => c.id).join() !== o.camadas.map((c) => c.id).join()) r.push({ oque: `${o.nome}, ${x.ordem}`, antes: v.camadas.map((c) => nome(c.materialId, a)).join(', '), depois: o.camadas.map((c) => nome(c.materialId, b)).join(', ') })
       junta(`${o.nome}, ${x.comprimento}`, mm(v.comprimento), mm(o.comprimento))
-    } else if (o.tipo === 'texto' && v.tipo === 'texto') junta(t.tipos.texto, `«${v.conteudo}»`, `«${o.conteudo}»`)
+    } else if (o.tipo === 'texto' && v.tipo === 'texto') junta(t.tipos.texto, citado(v.conteudo), citado(o.conteudo))
     else if ('materialId' in o || 'materialId' in v) {
       const [m, k] = ['materialId' in v ? v.materialId : undefined, 'materialId' in o ? o.materialId : undefined]
       if (m !== k) junta(`${t.tipos[o.tipo]}, ${x.material}`, nome(m, a), nome(k, b))
