@@ -20,6 +20,7 @@ import { relatorioExigencias } from '../modelo/relatorioExigencias'
 import { comLocalDaObra, JANELA, localDaJanela } from '../modelo/comparaU'
 import { calcularJanela } from '../modelo/janela'
 import { relatorioJanela } from '../modelo/relatorioJanela'
+import { relatorioSol } from '../modelo/relatorioSol'
 import { calcularPassos } from '../modelo/passos'
 import { relatorioPassos } from '../modelo/relatorioPassos'
 import { relatorioSom } from '../modelo/relatorioSom'
@@ -33,7 +34,7 @@ import { t } from '../textos'
 import { RelatorioPontes } from './RelatorioPontes'
 import { SomPassos } from './SomPassos'
 import { Separadores } from './Separadores'
-import { AlcadoJanela, Janela, JuntarJanela } from './Janela'
+import { DesenhoJanela, Janela, JuntarJanela } from './Janela'
 import { BalancoAnual } from './BalancoAnual'
 import { Chuva } from './Chuva'
 import { Condensacao } from './Condensacao'
@@ -121,8 +122,10 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
     return conta && condensacao && balanco && carbono && som && exigencias ? { termica: relatorioTermico(conta, t, exigencias.chuva), condensacao: relatorioCondensacao(condensacao, t), balanco: relatorioBalanco(balanco, LARGURA_GLASER, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos), exigencias: relatorioExigencias(exigencias, t) } : null
   }, [doc, linha, conta, condensacao, balanco, exigencias])
   const daJanela = aba === 'janela', localJanela = useMemo(() => localDaJanela(projeto, d), [projeto, d]), janela = useMemo(() => (d.janela ? calcularJanela(d.janela, localJanela) : null), [d.janela, localJanela]), relJanela = useMemo(() => janela && relatorioJanela(janela, t), [janela])
+  /** A parede que a linha atravessa desenha-se à volta da janela. */
+  const parede = useMemo(() => (conta && conta.fluxo === 'horizontal' && !conta.terreno && conta.camadas.length ? conta.camadas : null), [conta]), relSol = useMemo(() => janela && relatorioSol(janela, parede, t), [janela, parede])
   const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
-  const rel = aba === 'pontes' || aba === 'janela' ? null : relatorios?.[aba], todos = useMemo(() => [...(relatorios ? FOLHAS.flatMap((y) => (y === 'som' && relPassos ? [relatorios.som, relPassos] : [relatorios[y]])) : []), ...(relJanela ? [relJanela] : [])], [relatorios, relPassos, relJanela])
+  const rel = aba === 'pontes' || aba === 'janela' ? null : relatorios?.[aba], todos = useMemo(() => [...(relatorios ? FOLHAS.flatMap((y) => (y === 'som' && relPassos ? [relatorios.som, relPassos] : [relatorios[y]])) : []), ...(relJanela ? [relJanela] : []), ...(relSol ? [relSol] : [])], [relatorios, relPassos, relJanela, relSol])
   const vazio = !d.objetos.length
   useEffect(() => {
     if (!marcar) return
@@ -156,7 +159,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           {linha && !marcar && <><button className="simples" onClick={() => definirLinha(d.id, { ...guardada, a: linha.b, b: linha.a })}>{x.trocar}</button><button className="simples" onClick={() => { apagarLinha(d.id, linha.id); setLinhaId(null) }}>{x.apagar}</button></>}
         </div>
         <p className={erro ? 'erro' : 'nota'} role="status">{erro ?? (marcar ? x.marca : x.ajuda)}</p></>}
-        {daJanela && janela?.areas ? <AlcadoJanela janela={janela.escolha} /> : <Desenho key={d.id} doc={doc} linha={daPonte || daJanela ? undefined : linha} marcar={marcar} aoMarcar={aoMarcar} comPonte={daPonte} />}
+        {daJanela && janela && (janela.areas || !janela.escolha.horizontal) ? <DesenhoJanela janela={janela.escolha} parede={parede} /> : <Desenho key={d.id} doc={doc} linha={daPonte || daJanela ? undefined : linha} marcar={marcar} aoMarcar={aoMarcar} comPonte={daPonte} />}
       </div>
       <div className="direita">
         <div className="topo"><h1>{daPonte ? projeto.nome || t.documento.projetoSemNome : nomeCompleto(d)}</h1><button className="principal" disabled={daPonte ? !ligacoes.length : !todos.length} onClick={() => setFolha(true)}>{x.ver}</button></div>

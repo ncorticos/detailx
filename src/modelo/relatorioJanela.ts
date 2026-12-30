@@ -2,7 +2,7 @@
 import type { Textos } from '../textos/pt'
 import { TINTA, type Forma } from './desenho'
 import { ligacaoDe, MANUAL_HORIZONTAL, MANUAL_MEDIA, MANUAL_PROTECAO, MANUAL_PSI, MANUAL_UW, PORTARIA_JANELAS } from './fontes'
-import { DELTA_R, ufQueCumpre, type Janela } from './janela'
+import { ufQueCumpre, type Janela } from './janela'
 import { decimal, enumerar, type LinhaRelatorio, type Relatorio } from './relatorio'
 import type { EscolhaJanela } from './tipos'
 
@@ -28,7 +28,7 @@ export function parcelasJanela(c: Janela, t: Textos): ParcelaJanela[] {
       { nome: p.bordo, conta: `${decimal(bordo, 2)} m × ${decimal(c.psi, 2)}`, fonte: MANUAL_PSI, valor: `${u(bordo * c.psi)} W/K` }, { nome: 'Uw', conta: `${p.soma} / ${decimal(janela, 2)} m²`, fonte: MANUAL_UW, valor: u(c.vertical!) })
   }
   if (j.horizontal) r.push({ nome: p.horizontal, conta: '1 / (1 / Uw – 0,13 + 0,10)', fonte: MANUAL_HORIZONTAL, valor: u(c.aberta) })
-  if (c.fechada !== null) r.push({ nome: `${p.fechada}: ${x.protecoes[j.protecao!].toLowerCase()}`, conta: `1 / (1 / Uw + ${decimal(DELTA_R[j.protecao!], 2)})`, fonte: MANUAL_PROTECAO, valor: u(c.fechada) }, { nome: p.media, conta: p.mediaConta, fonte: MANUAL_MEDIA, valor: u(c.media!) })
+  if (c.fechada !== null) r.push({ nome: `${p.fechada}: ${x.protecoes[c.noite!.posicao][c.noite!.tipo].toLowerCase()}`, conta: `1 / (1 / Uw + ${decimal(c.noite!.dR, 2)})`, fonte: MANUAL_PROTECAO, valor: u(c.fechada) }, { nome: p.media, conta: p.mediaConta, fonte: MANUAL_MEDIA, valor: u(c.media!) })
   return r
 }
 export function avisosJanela(c: Janela, t: Textos): string[] {
@@ -44,7 +44,7 @@ export const notaJanela = (c: Janela, t: Textos): string => {
   const x = t.relatorios.janelas
   return c.U === null ? '' : c.media !== null ? `${x.aberta} ${decimal(c.aberta!, 2)}. ${x.fechada} ${decimal(c.fechada!, 2)}` : c.escolha.horizontal ? `${x.naVertical} ${decimal(c.vertical!, 2)}` : c.escolha.modo === 'ficha' ? x.daFicha : t.relatorios.estimativa
 }
-export const exclusoesJanela = (c: Janela, t: Textos): string[] => { const x = t.relatorios.janelas.exclusoes; return [x.sol, x.junta, c.escolha.modo === 'ficha' ? x.ficha : x.pecas, x.obras, x.ce] }
+export const exclusoesJanela = (c: Janela, t: Textos): string[] => { const x = t.relatorios.janelas.exclusoes; return [...(c.sol.valor === null ? [t.relatorios.janelas.sol.exclusoes.falta] : []), x.junta, c.escolha.modo === 'ficha' ? x.ficha : x.pecas, x.obras, x.ce] }
 
 export function relatorioJanela(c: Janela, t: Textos): Relatorio {
   const x = t.relatorios.janelas, p = x.parcelas, e = t.relatorios.exigencias, j = c.escolha, l = c.lugar

@@ -29,6 +29,14 @@ export function zonaDe(lugar: Lugar | null): ZonaInverno | null {
   return { zona: gd <= 1300 ? 1 : gd <= 1800 ? 2 : 3, gd, z, ref }
 }
 
+export interface ZonaVerao { zona: Zona; /** Temperatura média do ar de junho a setembro, em °C. */ t: number }
+/** Zona climática de verão, pela mesma via (Manual SCE, tabelas 8 e 10). */
+export function zonaVeraoDe(lugar: Lugar | null): ZonaVerao | null {
+  if (!lugar || lugar.altitude === null) return null
+  const { ref, verao: [r, a] } = NUTS[lugar.nuts], t = r + (a * (lugar.altitude - ref[0])) / 1000
+  return { zona: t <= 20 ? 1 : t <= 22 ? 2 : 3, t }
+}
+
 type Tres = [I1: number, I2: number, I3: number]
 interface Limites { exterior: Tres; /** Para um espaço interior com bztu até 0,7. */ interior: Tres | null; tabela: string; /** Zona de ponte térmica plana, para o exterior. */ plana: number | null }
 /** Portaria 138-I/2021, anexo I, 1.2, tabelas 1 a 4: zona corrente, em W/(m²·°C). */

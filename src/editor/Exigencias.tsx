@@ -1,9 +1,10 @@
 // Escolhas de que dependem as exigências legais, e o U das soluções comparado com o máximo.
-import { useId, useMemo } from 'react'
+import { Fragment, useId, useMemo } from 'react'
 import { compararSolucoes } from '../modelo/comparaU'
 import { ALTITUDE_MAX, CONCELHOS, nutsDe } from '../modelo/concelhos'
 import { resumoU, type EstadoU, type Exigencias as Conta } from '../modelo/exigencias'
 import { decimal } from '../modelo/relatorio'
+import { estadoSol } from '../modelo/relatorioSol'
 import { ALTURAS, EDIFICIOS, ZONAS, type Altura, type Edificio, type Legal, type Projeto, type Zona } from '../modelo/tipos'
 import { t } from '../textos'
 import { CampoOpcional } from './Campos'
@@ -40,13 +41,14 @@ export function MaximoLegal({ conta, aoAbrir }: { conta: Conta; aoAbrir(): void 
 export function ComparaSolucoes({ projeto, atual, aoEscolher }: { projeto: Projeto; atual: string; aoEscolher(detalhe: string, linha: string): void }) {
   const todas = useMemo(() => compararSolucoes(projeto), [projeto])
   if (todas.length < 2) return null
-  const comChuva = todas.some((s) => s.conta.chuva?.delta)
+  const comChuva = todas.some((s) => s.conta.chuva?.delta), comJanela = todas.some((s) => s.janela)
   return <><h2>{x.solucoes}</h2>
     <table className="solucoes">
-      <thead><tr><th scope="col">{x.solucao}</th><th scope="col">{x.local}</th>{comChuva && <th scope="col" className="num">{t.relatorios.chuvas.semChuva}<br />W/(m²·°C)</th>}<th scope="col" className="num">{comChuva ? <>{t.relatorios.chuvas.comChuva}<br /></> : <>U<br /></>}W/(m²·°C)</th><th scope="col" className="num">{x.maximoCurto}<br />W/(m²·°C)</th><th scope="col">{x.resultado}</th></tr></thead>
-      <tbody>{todas.map(({ detalheId, linhaId, nome, ordem, conta: c, janela, resumo }) => <tr key={detalheId + linhaId} className={detalheId + linhaId === atual ? 'atual' : undefined}>
-        <td><button className="simples" onClick={() => aoEscolher(detalheId, linhaId)}>{ordem ? `${nome}, ${t.relatorios.linha.toLowerCase()} ${ordem}` : janela ? `${nome}, ${x.janela}${janela.media === null ? '' : ` (${x.diaNoite})`}` : nome}</button></td>
-        <td>{[c.lugar?.concelho, c.zona && `I${c.zona}`].filter(Boolean).join(', ')}</td>{comChuva && <td className="num">{c.U === null ? '' : decimal(c.chuva?.delta ? c.U - c.chuva.delta : c.U, 2)}</td>}<td className="num">{c.U === null ? '' : decimal(c.U, 2)}</td><td className="num">{resumo && decimal(resumo.max, 2)}</td>
-        <td>{resumo ? (janela ? <span className={`estado ${COR[janela.estado]}`}>{t.relatorios.janelas.resultados[janela.estado]}</span> : <Resultado estado={resumo.estado} />) : c.terreno ? x.noTerreno : x.semComparacao}</td></tr>)}</tbody>
+      <thead><tr><th scope="col">{x.solucao}</th><th scope="col">{x.local}</th>{comJanela && <th scope="col">{x.exigencia}</th>}{comChuva && <th scope="col" className="num">{t.relatorios.chuvas.semChuva}<br />W/(m²·°C)</th>}<th scope="col" className="num">{comJanela ? <>{t.relatorios.passos.valor}</> : comChuva ? <>{t.relatorios.chuvas.comChuva}<br />W/(m²·°C)</> : <>U<br />W/(m²·°C)</>}</th><th scope="col" className="num">{x.maximoCurto}{!comJanela && <><br />W/(m²·°C)</>}</th><th scope="col">{x.resultado}</th></tr></thead>
+      <tbody>{todas.map(({ detalheId, linhaId, nome, ordem, conta: c, janela, resumo }) => <Fragment key={detalheId + linhaId}><tr className={detalheId + linhaId === atual ? 'atual' : undefined}>
+        <td rowSpan={janela ? 2 : 1}><button className="simples" onClick={() => aoEscolher(detalheId, linhaId)}>{ordem ? `${nome}, ${t.relatorios.linha.toLowerCase()} ${ordem}` : janela ? `${nome}, ${x.janela}` : nome}</button></td>
+        <td>{[c.lugar?.concelho, c.zona && `I${c.zona}`].filter(Boolean).join(', ')}</td>{comJanela && <td>{janela ? (janela.media === null ? 'Uw' : `Uw ${x.diaNoite}`) : comChuva ? t.relatorios.chuvas.comChuva : 'U'}, W/(m²·°C)</td>}{comChuva && <td className="num">{c.U === null ? '' : decimal(c.chuva?.delta ? c.U - c.chuva.delta : c.U, 2)}</td>}<td className="num">{c.U === null ? '' : decimal(c.U, 2)}</td><td className="num">{resumo && decimal(resumo.max, 2)}</td>
+        <td>{resumo ? (janela ? <span className={`estado ${COR[janela.estado]}`}>{t.relatorios.janelas.resultados[janela.estado]}</span> : <Resultado estado={resumo.estado} />) : c.terreno ? x.noTerreno : x.semComparacao}</td></tr>
+        {janela && <tr className={detalheId + linhaId === atual ? 'atual' : undefined}><td>{[c.lugar?.concelho, janela.sol.verao && `V${janela.sol.verao.zona}`].filter(Boolean).join(', ')}</td><td>{t.relatorios.janelas.sol.verao}</td>{comChuva && <td />}<td className="num">{janela.sol.valor !== null && decimal(janela.sol.valor, 2)}</td><td className="num">{janela.sol.max !== null && !janela.sol.isenta && decimal(janela.sol.max, 2)}</td><td><span className={`estado ${COR[janela.sol.estado]}`}>{estadoSol(janela, t)}</span></td></tr>}</Fragment>)}</tbody>
     </table></>
 }

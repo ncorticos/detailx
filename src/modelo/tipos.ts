@@ -105,17 +105,39 @@ export const VIDROS = ['simples', 'duplo', 'baixo', 'ficha'] as const
 export type Vidro = (typeof VIDROS)[number]
 export const CAIXILHOS = ['aluCorte', 'aluSem', 'pvc3', 'pvc2', 'madeira'] as const
 export type Caixilho = (typeof CAIXILHOS)[number]
-/** Proteções que fecham de noite. */
-export const PROTECOES = ['plastico', 'plasticoIsolado', 'metal', 'madeira', 'veneziano', 'cortina', 'portada'] as const
-export type Protecao = (typeof PROTECOES)[number]
-/** Em W/(m²·K). Só conta com fonte. */
+/** Proteções solares por posição, de fora para dentro. */
+export const PROTECOES = {
+  fora: ['persianaPlastica', 'persianaIsolada', 'persianaMetal', 'persianaMadeira', 'venezianoMetal', 'venezianoMadeira', 'lonaOpaca', 'lonaPouco', 'lonaMuito', 'portadaOpaca', 'portadaRegulavel', 'portadaFixa'],
+  entre: ['veneziano'],
+  dentro: ['cortinaOpaca', 'cortinaLigeira', 'cortinaTransparente', 'cortinaMuito', 'estore', 'persiana', 'portadaOpaca'],
+} as const
+export const POSICOES = ['fora', 'entre', 'dentro'] as const
+export type Posicao = (typeof POSICOES)[number]
+export const CORES = ['clara', 'media', 'escura'] as const
+export type Cor = (typeof CORES)[number]
+export type TipoProtecao = (typeof PROTECOES)[Posicao][number]
+/** Clara e móvel, se nada disser o contrário. */
+export interface Protecao { tipo: TipoProtecao; cor?: Exclude<Cor, 'clara'>; fixa?: true }
+export const ORIENTACOES = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'] as const
+export type Orientacao = (typeof ORIENTACOES)[number]
+/** Só conta com fonte. */
 export interface ValorComFonte { valor?: number; fonte?: string }
-/** Janela de um detalhe, para comparar o Uw com o máximo legal. Medidas em mm. */
+/** Janela de um detalhe, para comparar o Uw e o sol no verão com os máximos legais. Medidas em mm. */
 export interface EscolhaJanela { modo: 'ficha' | 'pecas'
   /** Na cobertura, deitada. */
   horizontal?: true
   largura: number; altura: number; /** Vidros lado a lado. */ vidros: number; /** Largura do caixilho à vista. */ aro: number
-  vidro: Vidro; caixilho: Caixilho; Uw?: ValorComFonte; Ug?: ValorComFonte; Uf?: ValorComFonte; protecao?: Protecao
+  vidro: Vidro; caixilho: Caixilho; Uw?: ValorComFonte; Ug?: ValorComFonte; Uf?: ValorComFonte; protecoes?: Partial<Record<Posicao, Protecao>>
+  /** Fator solar do vidro e do conjunto com as proteções todas fechadas, de fichas. */
+  g?: ValorComFonte; gtot?: ValorComFonte
+  /** Para onde está virada. Sem ela não se conclui o sol no verão. */
+  virada?: Orientacao
+  /** Do vidro à face de fora da parede. */
+  recuo?: number; /** Pala ou varanda por cima, e a altura dela acima do vão. */ pala?: number; acima?: number; /** Palas ao lado, vistas de dentro para fora. */ esquerda?: number; direita?: number
+  /** Só se teto, pavimento e paredes forem leves ou isolados por dentro. */
+  fraca?: true
+  /** m². Pavimento do espaço, em habitação, ou fachada, em serviços; e todos os vãos que contam. */
+  base?: number; vaos?: number
   /** Só quando o detalhe não tem linha de cálculo onde o guardar. */
   legal?: Legal }
 /** Um desenho do projeto. `varianteDe` é o id do detalhe de que foi copiado. */

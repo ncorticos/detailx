@@ -10,7 +10,7 @@ import { ALTITUDE_MAX, CONCELHOS } from './concelhos'
 import { CHUVA_LIMITES, FX_LIMITES } from './chuva'
 import { LIMITES } from './janela'
 import { VOLUME } from './passos'
-import { ALTURAS, CAIXILHOS, CIMAS, EDIFICIOS, JUNTAS, PAREDES_QUARTO, PROTECOES, USOS, VENTILACOES, VIDROS, ZONAS, type EscolhaChuva, type EscolhaJanela } from './tipos'
+import { ALTURAS, CAIXILHOS, CIMAS, EDIFICIOS, JUNTAS, ORIENTACOES, PAREDES_QUARTO, POSICOES, PROTECOES, USOS, VENTILACOES, VIDROS, ZONAS, type EscolhaChuva, type EscolhaJanela, type Protecao } from './tipos'
 import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, Legal, LinhaCalculo, Objeto, Passos, Projeto, Psi, Vapor, Versao } from './tipos'
 import { cor, data, falhar, id, Invalido, lista, medida, numero, objeto, ponto, semRepetir, sim, texto, um, type Dados } from './validar'
 
@@ -165,17 +165,33 @@ function lerPsi(v: unknown, onde: string): Psi {
   }
 }
 
+/** Até 30/12/2026 havia uma só proteção, com estes nomes. */
+const ANTIGAS: Record<string, EscolhaJanela['protecoes']> = {
+  plastico: { fora: { tipo: 'persianaPlastica' } }, plasticoIsolado: { fora: { tipo: 'persianaIsolada' } }, metal: { fora: { tipo: 'persianaMetal' } }, madeira: { fora: { tipo: 'persianaMadeira' } },
+  veneziano: { fora: { tipo: 'venezianoMetal' } }, cortina: { dentro: { tipo: 'cortinaTransparente' } }, portada: { fora: { tipo: 'portadaOpaca' } },
+}
+function lerProtecoes(d: Record<string, unknown>, em: (c: string) => string): Pick<EscolhaJanela, 'protecoes'> {
+  if (d.protecao !== undefined && d.protecoes === undefined) return { protecoes: ANTIGAS[um(d.protecao, Object.keys(ANTIGAS), em('protecao'))] }
+  if (d.protecoes === undefined) return {}
+  const p = objeto(d.protecoes, em('protecoes'))
+  return { protecoes: Object.fromEntries(POSICOES.filter((k) => p[k] !== undefined).map((k): [string, Protecao] => {
+    const onde = em(`protecoes.${k}`), q = objeto(p[k], onde)
+    return [k, { tipo: um(q.tipo, PROTECOES[k], `${onde}.tipo`), ...(q.cor === undefined ? {} : { cor: um(q.cor, ['media', 'escura'] as const, `${onde}.cor`) }), ...(q.fixa === undefined || !sim(q.fixa, `${onde}.fixa`) ? {} : { fixa: true as const }) }]
+  })) }
+}
+
 function lerJanela(v: unknown, onde: string): EscolhaJanela {
   const d = objeto(v, onde), em = (c: string) => `${onde}.${c}`, entre = (c: 'largura' | 'altura' | 'vidros' | 'aro') => { const n = numero(d[c], em(c)); if (n < LIMITES[c].min || n > LIMITES[c].max) falhar(em(c)); return n }
-  const valor = (c: 'Uw' | 'Ug' | 'Uf') => {
+  const opcional = (...cs: ('recuo' | 'pala' | 'acima' | 'esquerda' | 'direita' | 'base' | 'vaos')[]) => Object.fromEntries(cs.filter((c) => d[c] !== undefined).map((c) => { const n = numero(d[c], em(c)); if (n < LIMITES[c].min || n > LIMITES[c].max) falhar(em(c)); return [c, n] }))
+  const valor = (c: 'Uw' | 'Ug' | 'Uf' | 'g' | 'gtot', l = LIMITES.U) => {
     if (d[c] === undefined) return {}
     const o = objeto(d[c], em(c)), n = o.valor === undefined ? undefined : numero(o.valor, em(`${c}.valor`))
-    if (n !== undefined && (n < LIMITES.U.min || n > LIMITES.U.max)) falhar(em(`${c}.valor`))
+    if (n !== undefined && (n < l.min || n > l.max)) falhar(em(`${c}.valor`))
     return { [c]: { ...(n === undefined ? {} : { valor: n }), ...(o.fonte === undefined ? {} : { fonte: texto(o.fonte, em(`${c}.fonte`)) }) } }
   }
   const vidros = entre('vidros')
   if (!Number.isInteger(vidros)) falhar(em('vidros'))
-  return { modo: um(d.modo, ['ficha', 'pecas'] as const, em('modo')), ...(d.horizontal === undefined || !sim(d.horizontal, em('horizontal')) ? {} : { horizontal: true as const }), largura: entre('largura'), altura: entre('altura'), vidros, aro: entre('aro'), vidro: um(d.vidro, VIDROS, em('vidro')), caixilho: um(d.caixilho, CAIXILHOS, em('caixilho')), ...valor('Uw'), ...valor('Ug'), ...valor('Uf'), ...(d.protecao === undefined ? {} : { protecao: um(d.protecao, PROTECOES, em('protecao')) }), ...(d.legal === undefined ? {} : { legal: lerLegal(d.legal, em('legal')) }) }
+  return { modo: um(d.modo, ['ficha', 'pecas'] as const, em('modo')), ...(d.horizontal === undefined || !sim(d.horizontal, em('horizontal')) ? {} : { horizontal: true as const }), largura: entre('largura'), altura: entre('altura'), vidros, aro: entre('aro'), vidro: um(d.vidro, VIDROS, em('vidro')), caixilho: um(d.caixilho, CAIXILHOS, em('caixilho')), ...valor('Uw'), ...valor('Ug'), ...valor('Uf'), ...lerProtecoes(d, em), ...valor('g', LIMITES.g), ...valor('gtot', LIMITES.gtot), ...(d.virada === undefined ? {} : { virada: um(d.virada, ORIENTACOES, em('virada')) }), ...opcional('recuo', 'pala', 'acima', 'esquerda', 'direita', 'base', 'vaos'), ...(d.fraca === undefined || !sim(d.fraca, em('fraca')) ? {} : { fraca: true as const }), ...(d.legal === undefined ? {} : { legal: lerLegal(d.legal, em('legal')) }) }
 }
 
 function lerDetalhes(v: unknown): Detalhe[] {

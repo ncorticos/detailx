@@ -1,6 +1,6 @@
 # Normas e legislação
 
-Registo do que a app já usa e do que lhe falta. Atualizado em 29/12/2026.
+Registo do que a app já usa e do que lhe falta. Atualizado em 30/12/2026.
 
 Regras:
 
@@ -70,7 +70,8 @@ Outros dados úteis da dissertação, que não são regra portuguesa:
 | Documento | Para quê |
 |---|---|
 | Manual SCE, tabelas 27 a 31 | U de pavimentos e paredes enterradas, a partir da profundidade e da dimensão do piso. Já lidas; falta a app pedir essas medidas |
-| Portaria 138-I/2021, tabela 6 | Uw máximo de janelas, no separador «Janela» desde 2026-12-30 (`src/modelo/janela.ts`). O fator solar (tabela 8) está por fazer |
+| Portaria 138-I/2021, tabela 6 | Uw máximo de janelas, no separador «Janela» desde 2026-12-30 (`src/modelo/janela.ts`). |
+| Portaria 138-I/2021, tabela 8, e 2.2, g) a m) | Fator solar máximo de verão das janelas, com proteções e palas (`src/modelo/sol.ts`) |
 | RT-SCIE, artigos 7.º a 10.º | Resistência ao fogo de faixas entre vãos, empenas e coberturas |
 | Publicação do LNEC sobre ETICS (projeto WGB_Shield) | Remates e durabilidade. Encontrada, por ler |
 
@@ -166,9 +167,9 @@ Comparação dos μ da app com os da EN 12524 nessa tese: iguais na lã mineral 
 
 Aviso para a percussão: ensaios em edifícios portugueses deram cerca de 5 dB pior do que a fórmula simplificada. D. Mateus e P. Santos ([Universidade de Coimbra, 2008](https://www.sea-acustica.es/archivo/publicaciones/Coimbra08_id114.pdf)) aconselham trocar 164 por 169. A app usa 169 e di-lo no relatório (`src/modelo/passos.ts`).
 
-### Sol e sombreamentos nas janelas (por fazer)
+### Sol e sombreamentos nas janelas
 
-Lido em 2026-12-30. Chega para programar, sem normas pagas.
+Na app desde 2026-12-30 (`src/modelo/sol.ts`), sem normas pagas. O horizonte (Fh) não entra: só conta no inverno e no edifício inteiro.
 
 | Regra | Onde |
 |---|---|
@@ -180,6 +181,23 @@ Lido em 2026-12-30. Chega para programar, sem normas pagas.
 | Zona de verão, pela NUTS III e altitude | Manual SCE, tabelas 8 e 10 |
 | Fator solar do vidro, sem ficha | Manual SCE, tabela 51; com ficha, EN 410 |
 
+Tabela 54 do Manual, Madeira, sul, 30°: o valor impresso, 0,45, foge à sequência e parece gralha. Usa-se como está impresso.
+
+### Fontes da lista de 30/12/2026
+
+Lidas para fechar o que faltava. Os números são referências, sem copiar quadros.
+
+| Documento | O que dá | Fecha? |
+|---|---|---|
+| EN ISO 6946:2017 | [BR 443, BRE e CIBSE](https://www.cibse.org/media/wzrjrf3l/conventions-for-u-value-calculations.pdf), p. 22 a 27, que cita a edição de 2017: folgas de 0, 0,01 e 0,04 W/(m²·K) para os níveis 0, 1 e 2, com o nível 1 por defeito, em paredes e coberturas; f·x da chuva de 0,04 em juntas de topo com cobertura aberta e 0,03 com encaixe; correções dispensadas abaixo de 3% do U | As folgas (F.2), sim. Faltam os 3 mm/dia do quadro B.6 e o fator 0,8 das fixações |
+| EN ISO 52022-1:2017 | O número está certo (substitui a EN 13363-1). A amostra oficial dá os limites: g de 0,15 a 0,85, lâminas sem sol direto, desvio de +0,10 a −0,02, e não serve para os ganhos de inverno. O [artigo da REHVA](https://www.rehva.eu/fileadmin/REHVA_Journal/REHVA_Journal_2016/RJ_issue_6/p.31/31-33_RJ1606_WEB.pdf) não traz as fórmulas | Não. A app usa a tabela 48 do Manual ou o gtot da ficha do fabricante |
+| Lâminas inclinadas | [Valores da WAREMA, 2022](https://sls.warema.com/513129EN), vidro triplo com g 0,53: gtot de 0,03 a 0,05 fechado e de 0,05 a 0,10 com lâminas a 45° | São de um fabricante: entram pela ficha, não por defeito |
+| EN ISO 10077-1:2017 | [Exemplo da Physibel](https://www.physibel.be/uploads/knowledge_bases/document/74/B10-THERMAL%20TRANSMITTANCE%20OF%20A%20WINDOW%20ACCORDING%20TO%20EN%20ISO%2010077.pdf?t=1782807491): a mesma fórmula de Uw | A fórmula, sim |
+| EN ISO 10456:2007 | O ficheiro recebido é a BS EN 12524:2000, a norma anterior, em cópia com licença de biblioteca: só consulta. Os λ e μ da app são coerentes com ela. [Sonderegger e Niemz, 2009](https://doi.org/10.3929/ethz-b-000021316) mediram placas de madeira: OSB com λ de 0,098 a 0,106 e μ de 99 a 139 a seco | Nada a corrigir. A edição de 2007 não foi lida |
+| EN ISO 12354-2:2017 | [Silva, Patrício e Antonio, Euronoise 2012](https://repositorio.lnec.pt/bitstream/123456789/1003750/1/EURONOISE%202012_Praga_JPatricio.pdf): 12 camadas resilientes, ensaio e cálculo de 2000 a cerca de 2 dB; três ensaios em obra a 1 ou 2 dB | Não: o quadro de K de 2017 continua por confirmar |
+
+Não abriram: ResearchGate, ScienceDirect e INRIM recusam o acesso, HAL e Aalto pedem verificação humana. Um relatório de ensaio de caixilhos vinha marcado como confidencial e não foi usado.
+
 ### Pagas: o que ainda falta
 
 Nenhuma impede o que a app faz ou vai fazer a seguir. Só valem a pena para citar num projeto ou confirmar um valor.
@@ -189,8 +207,8 @@ Nenhuma impede o que a app faz ou vai fazer a seguir. Só valem a pena para cita
 | EN ISO 10456:2007, completa | Os quadros de λ e μ por material. A app já usa valores com fonte: LNEC, Guia SCE e catálogo do CTE |
 | EN ISO 12354-2:2017 | Se o quadro de K do método simplificado se mantém |
 | EN ISO 10077-1 e 10077-2:2017 | Os quadros revistos e os casos de teste com a emenda de 2024, só se a app passar a calcular caixilhos |
-| EN ISO 6946:2017, completa | Os 3 mm/dia do quadro B.6 e os números das fixações e das folgas (F.2 e F.3), lidos no projeto de 2015 |
-| EN ISO 52022-1 (designação de memória: confirmar no IPQ) | Fator solar do vidro com a proteção, quando o produto não está na tabela 48 do Manual SCE |
+| EN ISO 6946:2017, completa | Os 3 mm/dia do quadro B.6 e o fator 0,8 das fixações (F.3), lidos no projeto de 2015. As folgas (F.2) estão confirmadas |
+| EN ISO 52022-1:2017 | Fator solar do vidro com a proteção, quando o produto não está na tabela 48 do Manual SCE |
 | EN 13969 | As pressões do ensaio de estanquidade |
 | NP 4491:2009, versão final | Se as medidas são iguais às do projeto da norma |
 
