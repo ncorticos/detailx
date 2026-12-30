@@ -269,7 +269,7 @@ export const pt = {
     comoContas: 'Como se fazem as contas', codigo: 'Código no GitHub',
   },
   opiniao: {
-    menu: 'Opinião', dar: 'Dar opinião', titulo: 'A tua opinião', exemplos: 'Ver exemplos', assunto: 'Opinião sobre a app Detalhes construtivos',
+    menu: 'Opinião', dar: 'Dar opinião', titulo: 'A tua opinião', exemplos: 'Ver exemplos', assunto: 'Opinião sobre a app DetailX',
     intro: 'Experimenta a app durante 15 minutos, num computador: abre o exemplo da parede, muda o isolamento para 120 mm, exporta o PDF e abre o detalhe no telemóvel. Depois responde.',
     dados: 'Usa o exemplo, sem dados de clientes nem de projetos teus.',
     perguntas: [
@@ -282,7 +282,7 @@ export const pt = {
     copiado: 'Respostas copiadas. Cola-as na mensagem.', naoCopiou: 'O browser não deixou copiar. Copia o texto daqui:', vazio: 'Responde pelo menos a uma pergunta.',
   },
   contas: {
-    app: 'Detalhes construtivos', abrir: 'Abrir a app', titulo: 'Contas conferidas', indice: 'Contas desta página',
+    app: 'DetailX', abrir: 'Abrir a app', titulo: 'Contas conferidas', indice: 'Contas desta página',
     intro: ['Estas contas foram feitas à parte e comparadas com a app. O valor «na app» é calculado agora, pelas mesmas funções que fazem os relatórios. Os mesmos casos são testados antes de cada publicação.', 'As parcelas aparecem arredondadas, mas o total soma os valores completos.'],
     camada: 'Camada', conta: 'Conta', colunas: { termica: 'R (m²·K/W)', carbono: 'kg CO₂e/m²', som: 'kg/m²' }, tabelado: 'valor da fonte', superficies: { exterior: 'Superfície exterior', interior: 'Superfície interior' }, total: 'Total',
     fora: 'Fora da conta, porque a fonte não traz valor', aMao: 'À mão', naApp: 'Na app', igual: 'Coincide.', diferente: 'Não coincide. Não uses este resultado e avisa-nos.', fontes: 'Fontes dos valores',
@@ -544,9 +544,9 @@ export const pt = {
       titulo: 'Desenhar com a IA', nota: 'Liga a app à tua IA uma só vez, com a conta que já tens. Depois pedes o pormenor na conversa e ele abre aqui, desenhado.', quem: 'A tua IA', quems: { claude: 'Claude', chatgpt: 'ChatGPT', outra: 'Outra IA' }, exemplos: 'O que podes pedir',
       frases: ['Pala em betão de 70 cm numa fachada de tijolo de 22 com capoto de 8 cm, em Lisboa', 'Muro de cave enterrado em betão de 25 cm, com isolamento, drenagem e impermeabilização', 'Remate de uma chaminé de tijolo numa cobertura inclinada de telha'], copiar: 'Copiar endereço', copiado: 'Endereço copiado.', naoCopiou: 'O browser não deixou copiar. Seleciona o endereço e copia-o.',
       passos: {
-        claude: ['No Claude, abre os conectores, carrega em «Add» e escolhe «Add custom connector».', 'Cola o endereço, dá-lhe o nome «Detalhes construtivos» e carrega em «Add». Não precisa de conta nem de chave.', 'Numa conversa nova, pede o pormenor pelas tuas palavras.'],
-        chatgpt: ['No ChatGPT, abre os plugins, carrega em + e escolhe «Add custom MCP server».', 'Dá-lhe o nome «Detalhes construtivos», cola o endereço e escolhe sem autenticação.', 'Numa conversa nova, escreve @, escolhe «Detalhes construtivos» e pede o pormenor.'],
-        outra: ['Na tua IA, procura onde se junta um servidor MCP remoto.', 'Dá-lhe o nome «Detalhes construtivos» e cola o endereço. Não precisa de conta nem de chave.', 'Numa conversa nova, pede o pormenor pelas tuas palavras.'],
+        claude: ['No Claude, abre os conectores, carrega em «Add» e escolhe «Add custom connector».', 'Cola o endereço, dá-lhe o nome «DetailX» e carrega em «Add». Não precisa de conta nem de chave.', 'Numa conversa nova, pede o pormenor pelas tuas palavras.'],
+        chatgpt: ['No ChatGPT, abre os plugins, carrega em + e escolhe «Add custom MCP server».', 'Dá-lhe o nome «DetailX», cola o endereço e escolhe sem autenticação.', 'Numa conversa nova, escreve @, escolhe «DetailX» e pede o pormenor.'],
+        outra: ['Na tua IA, procura onde se junta um servidor MCP remoto.', 'Dá-lhe o nome «DetailX» e cola o endereço. Não precisa de conta nem de chave.', 'Numa conversa nova, pede o pormenor pelas tuas palavras.'],
       },
       abrir: { claude: 'Abrir os conectores do Claude', chatgpt: 'Abrir os plugins do ChatGPT' },
       planos: { claude: 'A conta gratuita do Claude aceita um conector. Numa conta de equipa, é o administrador que o junta.', chatgpt: 'No ChatGPT depende do plano e do administrador da conta.', outra: 'Só funciona em IAs que aceitem servidores MCP.' },
@@ -618,8 +618,8 @@ Se nenhum modelo nem situação servir bem para o pedido, não forces: desenha o
     },
   },
   servidor: {
-    nome: 'Detalhes construtivos',
-    instrucoes: 'App portuguesa «Detalhes construtivos», para projeto em Portugal. Usa este servidor quando a pessoa pedir um pormenor para a app dela ou para os alunos, ou falar em «Detalhes construtivos». Desenha pormenores construtivos em corte, a 1:5, 1:10 ou 1:20, e avalia-os (U e condensações) com valores de fontes citadas. Antes do primeiro desenho de cada conversa, chama "como_desenhar". Depois chama "desenhar". Fala em português de Portugal, salvo se te falarem noutra língua.',
+    nome: 'DetailX',
+    instrucoes: 'App portuguesa «DetailX» (antes «Detalhes construtivos»), para projeto em Portugal. Usa este servidor quando a pessoa pedir um pormenor para a app dela ou para os alunos, ou falar em «DetailX» ou em «Detalhes construtivos». Desenha pormenores construtivos em corte, a 1:5, 1:10 ou 1:20, e avalia-os (U e condensações) com valores de fontes citadas. Antes do primeiro desenho de cada conversa, chama "como_desenhar". Depois chama "desenhar". Fala em português de Portugal, salvo se te falarem noutra língua.',
     ferramentas: {
       como: { titulo: 'Como desenhar', nota: 'Regras de desenho, formato das peças, exemplo completo e lista de materiais. Chama-a uma vez, antes de desenhar de raiz.' },
       modelos: { titulo: 'Modelos prontos', nota: 'Lista longa de modelos e de situações do catálogo de pontes térmicas, com as medidas e os materiais que aceitam. Chama-a se o pedido for corrente: parede, cobertura, caixilho, fundação, escada, guarda ou ponte térmica. Se um servir bem, usa-o em vez de desenhar de raiz.' },

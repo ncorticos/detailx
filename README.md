@@ -1,4 +1,4 @@
-# Aplicação de detalhes construtivos
+# DetailX, aplicação de detalhes construtivos
 
 Desenhar pormenores construtivos à escala 1:5 a 1:20, com camadas, legenda por arte, relatórios, PDF, SVG e DXF. Corre toda no browser: os projetos ficam em ficheiros JSON de quem os faz e não são enviados para nenhum servidor.
 
