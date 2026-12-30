@@ -22,7 +22,6 @@ export interface Campo {
   /** Temperatura da superfície em cada face virada para um ambiente. */
   faces: { tipo: number; T: number; x: number; y: number }[]
 }
-export const centros = (l: number[]) => Array.from({ length: l.length - 1 }, (_, i) => (l[i] + l[i + 1]) / 2)
 
 /** Linhas da malha a passar por `pontos`, com passo até `passo` entre eles. De `fora[0]` a `fora[1]`, o passo cresce ao afastar-se. */
 export function linhasDaMalha(pontos: number[], passo: number, fora: [number, number], maximo: number): number[] {
