@@ -166,6 +166,20 @@ Comparação dos μ da app com os da EN 12524 nessa tese: iguais na lã mineral 
 
 Aviso para a percussão: ensaios em edifícios portugueses deram cerca de 5 dB pior do que a fórmula simplificada. D. Mateus e P. Santos ([Universidade de Coimbra, 2008](https://www.sea-acustica.es/archivo/publicaciones/Coimbra08_id114.pdf)) aconselham trocar 164 por 169. A app usa 169 e di-lo no relatório (`src/modelo/passos.ts`).
 
+### Sol e sombreamentos nas janelas (por fazer)
+
+Lido em 2026-12-30. Chega para programar, sem normas pagas.
+
+| Regra | Onde |
+|---|---|
+| gtot · Fo · Ff ≤ gtot,máx, com todas as proteções ativadas. Mais exigente se os vidros passarem 15% do pavimento (habitação) ou 30% da fachada (serviços). Norte isento | Portaria 138-I/2021, anexo I, 2.2, g) a m), e tabela 8 |
+| gtot por proteção, interior ou exterior, cor e vidro. Contam de fora para dentro, até à primeira opaca | Manual SCE, 8.3, equações 19 a 23 e tabela 48 |
+| Inverno: as móveis não contam, as fixas contam sempre | Manual SCE, 8.3.1.1 |
+| Verão: as móveis contam uma parte do tempo, conforme a orientação | Manual SCE, equações 26 a 30 e tabelas 49 e 50 |
+| Palas e varandas (Fo), palas verticais (Ff) e horizonte (Fh), pelo ângulo | Manual SCE, 8.4, tabelas 53 a 57 |
+| Zona de verão, pela NUTS III e altitude | Manual SCE, tabelas 8 e 10 |
+| Fator solar do vidro, sem ficha | Manual SCE, tabela 51; com ficha, EN 410 |
+
 ### Pagas: o que ainda falta
 
 Nenhuma impede o que a app faz ou vai fazer a seguir. Só valem a pena para citar num projeto ou confirmar um valor.
@@ -175,6 +189,8 @@ Nenhuma impede o que a app faz ou vai fazer a seguir. Só valem a pena para cita
 | EN ISO 10456:2007, completa | Os quadros de λ e μ por material. A app já usa valores com fonte: LNEC, Guia SCE e catálogo do CTE |
 | EN ISO 12354-2:2017 | Se o quadro de K do método simplificado se mantém |
 | EN ISO 10077-1 e 10077-2:2017 | Os quadros revistos e os casos de teste com a emenda de 2024, só se a app passar a calcular caixilhos |
+| EN ISO 6946:2017, completa | Os 3 mm/dia do quadro B.6 e os números das fixações e das folgas (F.2 e F.3), lidos no projeto de 2015 |
+| EN ISO 52022-1 (designação de memória: confirmar no IPQ) | Fator solar do vidro com a proteção, quando o produto não está na tabela 48 do Manual SCE |
 | EN 13969 | As pressões do ensaio de estanquidade |
 | NP 4491:2009, versão final | Se as medidas são iguais às do projeto da norma |
 
