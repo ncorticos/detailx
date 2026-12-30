@@ -101,10 +101,27 @@ export interface Versao extends DesenhoGuardado { numero: number; data: string; 
 export interface Psi { /** m */ comprimento?: number; /** W/(m·K) */ valor?: number; /** Ficha ou cálculo de onde vem o valor. */ referencia?: string; /** Isolamento da ficha, em mm. */ isolamento?: number
   /** Não entra no relatório. */
   fora?: true }
+export const VIDROS = ['simples', 'duplo', 'baixo', 'ficha'] as const
+export type Vidro = (typeof VIDROS)[number]
+export const CAIXILHOS = ['aluCorte', 'aluSem', 'pvc3', 'pvc2', 'madeira'] as const
+export type Caixilho = (typeof CAIXILHOS)[number]
+/** Proteções que fecham de noite. */
+export const PROTECOES = ['plastico', 'plasticoIsolado', 'metal', 'madeira', 'veneziano', 'cortina', 'portada'] as const
+export type Protecao = (typeof PROTECOES)[number]
+/** Em W/(m²·K). Só conta com fonte. */
+export interface ValorComFonte { valor?: number; fonte?: string }
+/** Janela de um detalhe, para comparar o Uw com o máximo legal. Medidas em mm. */
+export interface EscolhaJanela { modo: 'ficha' | 'pecas'
+  /** Na cobertura, deitada. */
+  horizontal?: true
+  largura: number; altura: number; /** Vidros lado a lado. */ vidros: number; /** Largura do caixilho à vista. */ aro: number
+  vidro: Vidro; caixilho: Caixilho; Uw?: ValorComFonte; Ug?: ValorComFonte; Uf?: ValorComFonte; protecao?: Protecao
+  /** Só quando o detalhe não tem linha de cálculo onde o guardar. */
+  legal?: Legal }
 /** Um desenho do projeto. `varianteDe` é o id do detalhe de que foi copiado. */
 export interface Detalhe { id: string; codigo: string; nome: string; nota: string; varianteDe?: string; escala: Escala; layers: Layer[]; objetos: Objeto[]; modelo?: DeModelo; ligacao?: DeLigacao; linhas?: LinhaCalculo[]; fundo?: Fundo; comentarios?: Comentario[]; versoes?: Versao[]
   /** Pôr na folha PDF o QR da versão igual ao desenho. */
-  qr?: boolean; psi?: Psi }
+  qr?: boolean; psi?: Psi; janela?: EscolhaJanela }
 /** O que se guarda no ficheiro. */
 export interface Projeto { versao: 2; nome: string; detalhes: Detalhe[]; artes: Arte[]; arteDeMaterial: Record<string, string>; materiais: Material[] }
 

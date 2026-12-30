@@ -8,8 +8,9 @@ import { projetoDe } from './projeto'
 import { CLIMAS } from './clima'
 import { ALTITUDE_MAX, CONCELHOS } from './concelhos'
 import { CHUVA_LIMITES, FX_LIMITES } from './chuva'
+import { LIMITES } from './janela'
 import { VOLUME } from './passos'
-import { ALTURAS, CIMAS, EDIFICIOS, JUNTAS, PAREDES_QUARTO, USOS, VENTILACOES, ZONAS , type EscolhaChuva } from './tipos'
+import { ALTURAS, CAIXILHOS, CIMAS, EDIFICIOS, JUNTAS, PAREDES_QUARTO, PROTECOES, USOS, VENTILACOES, VIDROS, ZONAS, type EscolhaChuva, type EscolhaJanela } from './tipos'
 import type { Camada, Comentario, DeLigacao, DeModelo, DesenhoGuardado, Detalhe, Escala, Layer, Legal, LinhaCalculo, Objeto, Passos, Projeto, Psi, Vapor, Versao } from './tipos'
 import { cor, data, falhar, id, Invalido, lista, medida, numero, objeto, ponto, semRepetir, sim, texto, um, type Dados } from './validar'
 
@@ -164,13 +165,26 @@ function lerPsi(v: unknown, onde: string): Psi {
   }
 }
 
+function lerJanela(v: unknown, onde: string): EscolhaJanela {
+  const d = objeto(v, onde), em = (c: string) => `${onde}.${c}`, entre = (c: 'largura' | 'altura' | 'vidros' | 'aro') => { const n = numero(d[c], em(c)); if (n < LIMITES[c].min || n > LIMITES[c].max) falhar(em(c)); return n }
+  const valor = (c: 'Uw' | 'Ug' | 'Uf') => {
+    if (d[c] === undefined) return {}
+    const o = objeto(d[c], em(c)), n = o.valor === undefined ? undefined : numero(o.valor, em(`${c}.valor`))
+    if (n !== undefined && (n < LIMITES.U.min || n > LIMITES.U.max)) falhar(em(`${c}.valor`))
+    return { [c]: { ...(n === undefined ? {} : { valor: n }), ...(o.fonte === undefined ? {} : { fonte: texto(o.fonte, em(`${c}.fonte`)) }) } }
+  }
+  const vidros = entre('vidros')
+  if (!Number.isInteger(vidros)) falhar(em('vidros'))
+  return { modo: um(d.modo, ['ficha', 'pecas'] as const, em('modo')), ...(d.horizontal === undefined || !sim(d.horizontal, em('horizontal')) ? {} : { horizontal: true as const }), largura: entre('largura'), altura: entre('altura'), vidros, aro: entre('aro'), vidro: um(d.vidro, VIDROS, em('vidro')), caixilho: um(d.caixilho, CAIXILHOS, em('caixilho')), ...valor('Uw'), ...valor('Ug'), ...valor('Uf'), ...(d.protecao === undefined ? {} : { protecao: um(d.protecao, PROTECOES, em('protecao')) }), ...(d.legal === undefined ? {} : { legal: lerLegal(d.legal, em('legal')) }) }
+}
+
 function lerDetalhes(v: unknown): Detalhe[] {
   const detalhes = lista(v, 'detalhes').map((x, i): Detalhe => {
     const em = (c: string) => `detalhes[${i}].${c}`, d = objeto(x, `detalhes[${i}]`)
     const codigo = texto(d.codigo, em('codigo'))
     if (!codigo.trim()) falhar(em('codigo'))
     return { id: id(d.id, em('id')), codigo, nome: texto(d.nome, em('nome')), nota: texto(d.nota, em('nota')), ...lerDesenho(d, em), ...(d.varianteDe === undefined ? {} : { varianteDe: id(d.varianteDe, em('varianteDe')) }), ...lerOrigem(d, em), ...(d.fundo === undefined ? {} : { fundo: lerFundo(d.fundo, em('fundo')) }),
-      ...(d.comentarios === undefined ? {} : { comentarios: lerComentarios(d.comentarios, em('comentarios')) }), ...(d.versoes === undefined ? {} : { versoes: lerVersoes(d.versoes, em('versoes')) }), ...(d.qr === undefined ? {} : { qr: sim(d.qr, em('qr')) }), ...(d.psi === undefined ? {} : { psi: lerPsi(d.psi, em('psi')) }) }
+      ...(d.comentarios === undefined ? {} : { comentarios: lerComentarios(d.comentarios, em('comentarios')) }), ...(d.versoes === undefined ? {} : { versoes: lerVersoes(d.versoes, em('versoes')) }), ...(d.qr === undefined ? {} : { qr: sim(d.qr, em('qr')) }), ...(d.psi === undefined ? {} : { psi: lerPsi(d.psi, em('psi')) }), ...(d.janela === undefined ? {} : { janela: lerJanela(d.janela, em('janela')) }) }
   })
   if (!detalhes.length) falhar('detalhes')
   const ids = detalhes.map((d) => d.id)

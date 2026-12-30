@@ -17,7 +17,9 @@ import { relatorioBalanco } from '../modelo/relatorioBalanco'
 import { LARGURA_GLASER, relatorioCondensacao } from '../modelo/relatorioCondensacao'
 import { relatorioCarbono } from '../modelo/relatorioCarbono'
 import { relatorioExigencias } from '../modelo/relatorioExigencias'
-import { comLocalDaObra } from '../modelo/comparaU'
+import { comLocalDaObra, JANELA, localDaJanela } from '../modelo/comparaU'
+import { calcularJanela } from '../modelo/janela'
+import { relatorioJanela } from '../modelo/relatorioJanela'
 import { calcularPassos } from '../modelo/passos'
 import { relatorioPassos } from '../modelo/relatorioPassos'
 import { relatorioSom } from '../modelo/relatorioSom'
@@ -31,6 +33,7 @@ import { t } from '../textos'
 import { RelatorioPontes } from './RelatorioPontes'
 import { SomPassos } from './SomPassos'
 import { Separadores } from './Separadores'
+import { AlcadoJanela, Janela, JuntarJanela } from './Janela'
 import { BalancoAnual } from './BalancoAnual'
 import { Chuva } from './Chuva'
 import { Condensacao } from './Condensacao'
@@ -91,15 +94,15 @@ function Desenho({ doc, linha, marcar, aoMarcar, comPonte }: { comPonte: boolean
   )
 }
 
-const CALCULOS = ['termica', 'carbono', 'som', 'exigencias'] as const, ABAS = [...CALCULOS, 'pontes'] as const
+const ABAS = ['termica', 'janela', 'carbono', 'som', 'exigencias', 'pontes'] as const
 /** Ordem das folhas do PDF. */
 const FOLHAS = ['termica', 'condensacao', 'balanco', 'carbono', 'som', 'exigencias'] as const
 export type Aba = (typeof ABAS)[number]
-export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Exclude<Aba, 'pontes' | 'exigencias'> | 'vapor' }
+export interface Preencher { materialId: string; espessura: number; detalheId: string; dado: Exclude<Aba, 'pontes' | 'exigencias' | 'janela'> | 'vapor' }
 
 export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudarAba(a: Aba): void; aoPreencher(p: Preencher): void }) {
   const projeto = useEditor((s) => s.projeto), ativo = useEditor((s) => s.ativo)
-  const { definirLinha, apagarLinha } = useEditor.getState()
+  const { definirLinha, apagarLinha, definirJanela } = useEditor.getState()
   const [linhaId, setLinhaId] = useState<string | null>(null)
   const [marcar, setMarcar] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -117,8 +120,9 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
     const carbono = linha && calcularCarbono(doc, linha), som = linha && calcularSom(doc, linha)
     return conta && condensacao && balanco && carbono && som && exigencias ? { termica: relatorioTermico(conta, t, exigencias.chuva), condensacao: relatorioCondensacao(condensacao, t), balanco: relatorioBalanco(balanco, LARGURA_GLASER, t), carbono: relatorioCarbono(carbono, t, new Date().getFullYear(), conta.entreEspacos), som: relatorioSom(som, t, conta.entreEspacos), exigencias: relatorioExigencias(exigencias, t) } : null
   }, [doc, linha, conta, condensacao, balanco, exigencias])
+  const daJanela = aba === 'janela', localJanela = useMemo(() => localDaJanela(projeto, d), [projeto, d]), janela = useMemo(() => (d.janela ? calcularJanela(d.janela, localJanela) : null), [d.janela, localJanela]), relJanela = useMemo(() => janela && relatorioJanela(janela, t), [janela])
   const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
-  const rel = daPonte ? null : relatorios?.[aba], todos = useMemo(() => relatorios && FOLHAS.flatMap((y) => (y === 'som' && relPassos ? [relatorios.som, relPassos] : [relatorios[y]])), [relatorios, relPassos])
+  const rel = aba === 'pontes' || aba === 'janela' ? null : relatorios?.[aba], todos = useMemo(() => [...(relatorios ? FOLHAS.flatMap((y) => (y === 'som' && relPassos ? [relatorios.som, relPassos] : [relatorios[y]])) : []), ...(relJanela ? [relJanela] : [])], [relatorios, relPassos, relJanela])
   const vazio = !d.objetos.length
   useEffect(() => {
     if (!marcar) return
@@ -141,24 +145,24 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
     <section role="main" className="pagina relatorios" aria-label={t.paginas.relatorios}>
       <div className="esquerda">
         <ul>{projeto.detalhes.flatMap((y) => {
-          const ls = !daPonte && y.linhas?.length ? y.linhas : [null]
+          const ls = !daPonte && !daJanela && y.linhas?.length ? y.linhas : [null]
           return ls.map((l, i) => {
-            const aqui = y.id === d.id && (daPonte || (l?.id ?? null) === (linha?.id ?? null))
-            return <li key={y.id + (l?.id ?? '')}><button aria-pressed={aqui} onClick={() => escolher(y.id, l?.id ?? null)}>{nomeCompleto(y)} <span>{[y.nota, ls.length > 1 ? `${x.linha} ${i + 1}` : '', l || daPonte ? '' : x.semLinha].filter(Boolean).join('. ')}</span></button></li>
+            const aqui = y.id === d.id && (daPonte || daJanela || (l?.id ?? null) === (linha?.id ?? null))
+            return <li key={y.id + (l?.id ?? '')}><button aria-pressed={aqui} onClick={() => escolher(y.id, l?.id ?? null)}>{nomeCompleto(y)} <span>{[y.nota, ls.length > 1 ? `${x.linha} ${i + 1}` : '', l || daPonte || daJanela ? '' : x.semLinha].filter(Boolean).join('. ')}</span></button></li>
           })
         })}</ul>
-        {!daPonte && <><div className="linha">
+        {!daPonte && !daJanela && <><div className="linha">
           <button ref={nova} aria-pressed={marcar} disabled={vazio} onClick={() => { setMarcar(!marcar); setErro(null) }}>{marcar ? x.cancelar : x.nova}</button>
           {linha && !marcar && <><button className="simples" onClick={() => definirLinha(d.id, { ...guardada, a: linha.b, b: linha.a })}>{x.trocar}</button><button className="simples" onClick={() => { apagarLinha(d.id, linha.id); setLinhaId(null) }}>{x.apagar}</button></>}
         </div>
         <p className={erro ? 'erro' : 'nota'} role="status">{erro ?? (marcar ? x.marca : x.ajuda)}</p></>}
-        <Desenho key={d.id} doc={doc} linha={daPonte ? undefined : linha} marcar={marcar} aoMarcar={aoMarcar} comPonte={daPonte} />
+        {daJanela && janela?.areas ? <AlcadoJanela janela={janela.escolha} /> : <Desenho key={d.id} doc={doc} linha={daPonte || daJanela ? undefined : linha} marcar={marcar} aoMarcar={aoMarcar} comPonte={daPonte} />}
       </div>
       <div className="direita">
-        <div className="topo"><h1>{daPonte ? projeto.nome || t.documento.projetoSemNome : nomeCompleto(d)}</h1><button className="principal" disabled={daPonte ? !ligacoes.length : !conta} onClick={() => setFolha(true)}>{x.ver}</button></div>
+        <div className="topo"><h1>{daPonte ? projeto.nome || t.documento.projetoSemNome : nomeCompleto(d)}</h1><button className="principal" disabled={daPonte ? !ligacoes.length : !todos.length} onClick={() => setFolha(true)}>{x.ver}</button></div>
         <Separadores rotulo={x.separadores} prefixo="rel" painel="relatorio" opcoes={ABAS} nomes={x.abas} ativo={aba} aoMudar={(y) => { setMarcar(false); setErro(null); aoMudarAba(y) }} />
         <div id="relatorio" role="tabpanel" aria-labelledby={`rel-${aba}`}>
-        {aba === 'pontes' ? <RelatorioPontes ligacoes={ligacoes} rel={relPontes} /> : !linha ? <p className="nota">{vazio ? t.folha.vazia : x.semLinhaAjuda}</p> : !rel || !conta ? <p className="erro">{x.perdida}</p> : <>
+        {aba === 'pontes' ? <RelatorioPontes ligacoes={ligacoes} rel={relPontes} /> : daJanela ? (janela ? <Janela key={d.id} conta={janela} local={localJanela} comLinha={linhas.length > 0} aoMudar={(j) => definirJanela(d.id, j)} aoRetirar={() => definirJanela(d.id)} aoAbrirLocal={() => { setLinhaId(linhas[0].id); aoMudarAba('exigencias') }} /> : <JuntarJanela horizontal={d.modelo?.id === 'claraboia'} aoMudar={(j) => definirJanela(d.id, j)} />) : !linha ? <p className="nota">{vazio ? t.folha.vazia : x.semLinhaAjuda}</p> : !rel || !conta ? <p className="erro">{x.perdida}</p> : <>
           <p className="resultado"><strong>{rel.resultado}</strong> <span>{rel.nota}</span></p>
           {rel.complemento && <p className="nota">{rel.complemento}</p>}
           {aba === 'termica' && exigencias && <MaximoLegal conta={exigencias} aoAbrir={() => aoMudarAba('exigencias')} />}
@@ -166,7 +170,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
           {aba === 'termica' && <label className="opcao"><input type="checkbox" checked={conta.entreEspacos} onChange={(e) => { const { entreEspacos: _, ...l } = guardada; definirLinha(d.id, e.target.checked ? { ...l, entreEspacos: true } : l) }} />{x.entre}</label>}
           {aba === 'termica' && conta.caixa && <><div className="campo ventilacao"><label htmlFor="rel-ventilacao">{x.ventilacao}</label><select id="rel-ventilacao" value={conta.caixa.ventilacao ?? 'nao'} onChange={(e) => { const { ventilacao: _, ...l } = guardada; definirLinha(d.id, e.target.value === 'nao' ? l : { ...l, ventilacao: e.target.value as Ventilacao }) }}>{(['nao', ...VENTILACOES] as const).map((k) => <option key={k} value={k}>{x.ventilacoes[k]}</option>)}</select></div><p className="nota">{x.ventilacaoNota}</p></>}
           {aba === 'exigencias' && exigencias && <EscolhasLegais conta={exigencias} aoMudar={(legal) => definirLinha(d.id, { ...guardada, legal })} />}
-          {aba === 'exigencias' && <ComparaSolucoes projeto={projeto} atual={d.id + linha.id} aoEscolher={escolher} />}
+          {aba === 'exigencias' && <ComparaSolucoes projeto={projeto} atual={d.id + linha.id} aoEscolher={(detalhe, l) => { if (l === JANELA) { escolher(detalhe, null); aoMudarAba('janela') } else escolher(detalhe, l) }} />}
           {aba !== 'exigencias' && formula}
           <h2>{rel.dados}</h2>
           <TabelaRelatorio rel={rel} aoPreencher={(l) => { if (aba !== 'exigencias') preencher(l, aba) }} />
@@ -181,8 +185,8 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
         </>}
         </div>
       </div>
-      {folha && daPonte && <FolhaRelatorios doc={{ ...doc, codigo: '', nome: '' }} conta={null} relatorios={[relPontes]} aoVoltar={() => setFolha(false)} />}
-      {folha && !daPonte && conta && todos && <FolhaRelatorios doc={doc} conta={conta} relatorios={todos} aoVoltar={() => setFolha(false)} />}
+      {folha && daPonte && <FolhaRelatorios doc={{ ...doc, codigo: '', nome: '' }} conta={null} relatorios={[relPontes]} daObra aoVoltar={() => setFolha(false)} />}
+      {folha && !daPonte && todos.length > 0 && <FolhaRelatorios doc={doc} conta={conta} relatorios={todos} aoVoltar={() => setFolha(false)} />}
     </section>
   )
 }

@@ -11,6 +11,15 @@ export const MANUAL = 'Manual SCE, p. 48 a 50 (EN ISO 6946)'
 export const MANUAL_VENTILADA = 'Manual SCE, p. 48, 51 e 52 (EN ISO 6946)'
 export const MANUAL_ZONAS = 'Manual SCE, p. 32 a 34, tabelas 7 e 9, e anexo II, tabela 116'
 export const PORTARIA_138I = 'Portaria 138-I/2021, anexo I, 1.2'
+export const PORTARIA_JANELAS = 'Portaria 138-I/2021, anexo I, 2.2, tabela 6'
+/** Janelas: o método é o da EN ISO 10077-1, com os valores do Manual SCE. */
+export const MANUAL_UW = 'Manual SCE, p. 69, equação 15 (EN ISO 10077-1)'
+export const MANUAL_PSI = 'Manual SCE, p. 71, tabela 42 (EN ISO 10077-1)'
+export const MANUAL_VIDROS = 'Manual SCE, p. 74 e 75, tabela 46'
+export const MANUAL_HORIZONTAL = 'Manual SCE, p. 48 e 74: muda a resistência superficial interior'
+export const MANUAL_PROTECAO = 'Manual SCE, p. 73, equação 17 e tabela 45'
+export const MANUAL_MEDIA = 'Manual SCE, p. 74, equação 18'
+export const ISO_10077_PVC = 'EN ISO 10077-1, edição de 2006, quadro D.1'
 export const RRAE = 'RRAE (DL 129/2002, redação do DL 96/2008)'
 export const RT_SCIE = 'RT-SCIE (Portaria 1532/2008, redação da Portaria 135/2020)'
 export const CTE_HR = 'CTE DB-HR, Espanha, p. HR A-8, expressões A.15 e A.16'
@@ -45,12 +54,13 @@ const LIGACOES: [inicio: string, url: string][] = [
   ['ERA5 (Copernicus)', 'https://open-meteo.com/en/docs/historical-weather-api'],
   ['BBA, Information Bulletin 4', 'https://www.bbacerts.co.uk/wp-content/uploads/2020/11/Datasheet_Bulletin_No4i8_2020_Final.pdf'],
   ['EN ISO 6946', 'https://www.iso.org/standard/65708.html'],
+  ['EN ISO 10077-1', 'https://archive.org/details/et.iso.10077.1.2006'],
   ['ITE 50 do LNEC', 'http://livraria.lnec.pt/fichs/i_ite50_23ed.pdf'],
   [PRECERAM, 'https://preceram.pt/termico-e-acustico/'],
   [CANHAMOR, 'https://www.canhamorhemp.com/ficha-tecnica-ecoblocos/'], [MOODLAM, 'https://itecons.uc.pt/attachments/1135'],
   [ARTEBEL['bloco-termoacustico'], 'https://www.artebel.pt/storage/uploads/base/ficheiros/declaracao_desempenho_bloco_termoacustico.pdf'], [ARTEBEL['bloco-termico'], 'https://www.artebel.pt/storage/uploads/base/ficheiros/declaracao_desempenho_bloco_termoproetics.pdf'],
   ['Manual SCE', 'https://www.sce.pt/wp-content/uploads/2024/02/Manual-SCE-05022023.pdf'],
-  [PORTARIA_138I, 'https://files.diariodarepublica.pt/1s/2021/07/12602/0001200053.pdf'],
+  ['Portaria 138-I/2021', 'https://files.diariodarepublica.pt/1s/2021/07/12602/0001200053.pdf'],
   [EN12354_LAJE, 'https://www.sea-acustica.es/archivo/publicaciones/Coimbra08_id114.pdf'], [EN12354_K, 'https://repositorio-aberto.up.pt/bitstream/10216/85449/2/144117.pdf'],
   ['RRAE', 'https://files.diariodarepublica.pt/1s/2008/06/11000/0335903372.pdf'],
   ['RT-SCIE', 'https://files.dre.pt/1s/2020/06/10700/0000200214.pdf'],

@@ -10,7 +10,7 @@ import { CampoOpcional } from './Campos'
 
 const x = t.relatorios.exigencias
 
-export function EscolhasLegais({ conta: { legal, lugar, inverno }, aoMudar }: { conta: Conta; aoMudar(l: Legal): void }) {
+export function EscolhasLegais({ conta: { legal, lugar, inverno }, aoMudar }: { conta: Pick<Conta, 'legal' | 'lugar' | 'inverno'>; aoMudar(l: Legal): void }) {
   const id = useId(), { zona: _, ...semZona } = legal, { concelho: _c, ...semConcelho } = legal, { altitude: _a, ...semAltitude } = legal, regiao = (c: string) => `${c} (${nutsDe(c)})`
   return <>
     <div className="campos-legais">
@@ -44,9 +44,9 @@ export function ComparaSolucoes({ projeto, atual, aoEscolher }: { projeto: Proje
   return <><h2>{x.solucoes}</h2>
     <table className="solucoes">
       <thead><tr><th scope="col">{x.solucao}</th><th scope="col">{x.local}</th>{comChuva && <th scope="col" className="num">{t.relatorios.chuvas.semChuva}<br />W/(m²·°C)</th>}<th scope="col" className="num">{comChuva ? <>{t.relatorios.chuvas.comChuva}<br /></> : <>U<br /></>}W/(m²·°C)</th><th scope="col" className="num">{x.maximoCurto}<br />W/(m²·°C)</th><th scope="col">{x.resultado}</th></tr></thead>
-      <tbody>{todas.map(({ detalheId, linhaId, nome, ordem, conta: c, resumo }) => <tr key={detalheId + linhaId} className={detalheId + linhaId === atual ? 'atual' : undefined}>
-        <td><button className="simples" onClick={() => aoEscolher(detalheId, linhaId)}>{ordem ? `${nome}, ${t.relatorios.linha.toLowerCase()} ${ordem}` : nome}</button></td>
+      <tbody>{todas.map(({ detalheId, linhaId, nome, ordem, conta: c, janela, resumo }) => <tr key={detalheId + linhaId} className={detalheId + linhaId === atual ? 'atual' : undefined}>
+        <td><button className="simples" onClick={() => aoEscolher(detalheId, linhaId)}>{ordem ? `${nome}, ${t.relatorios.linha.toLowerCase()} ${ordem}` : janela ? `${nome}, ${x.janela}${janela.media === null ? '' : ` (${x.diaNoite})`}` : nome}</button></td>
         <td>{[c.lugar?.concelho, c.zona && `I${c.zona}`].filter(Boolean).join(', ')}</td>{comChuva && <td className="num">{c.U === null ? '' : decimal(c.chuva?.delta ? c.U - c.chuva.delta : c.U, 2)}</td>}<td className="num">{c.U === null ? '' : decimal(c.U, 2)}</td><td className="num">{resumo && decimal(resumo.max, 2)}</td>
-        <td>{resumo ? <Resultado estado={resumo.estado} /> : c.terreno ? x.noTerreno : x.semComparacao}</td></tr>)}</tbody>
+        <td>{resumo ? (janela ? <span className={`estado ${COR[janela.estado]}`}>{t.relatorios.janelas.resultados[janela.estado]}</span> : <Resultado estado={resumo.estado} />) : c.terreno ? x.noTerreno : x.semComparacao}</td></tr>)}</tbody>
     </table></>
 }

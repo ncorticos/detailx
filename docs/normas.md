@@ -70,7 +70,7 @@ Outros dados úteis da dissertação, que não são regra portuguesa:
 | Documento | Para quê |
 |---|---|
 | Manual SCE, tabelas 27 a 31 | U de pavimentos e paredes enterradas, a partir da profundidade e da dimensão do piso. Já lidas; falta a app pedir essas medidas |
-| Portaria 138-I/2021, tabela 6 | U máximo de janelas. A app ainda não calcula janelas |
+| Portaria 138-I/2021, tabela 6 | Uw máximo de janelas, no separador «Janela» desde 2026-12-30 (`src/modelo/janela.ts`). O fator solar (tabela 8) está por fazer |
 | RT-SCIE, artigos 7.º a 10.º | Resistência ao fogo de faixas entre vãos, empenas e coberturas |
 | Publicação do LNEC sobre ETICS (projeto WGB_Shield) | Remates e durabilidade. Encontrada, por ler |
 
