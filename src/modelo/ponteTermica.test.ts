@@ -6,7 +6,7 @@ import { A4 } from './folha'
 import { comporComparacao, dizerZona, ladosDaPonte } from './folhaComparacao'
 import { larguraHelvetica } from './letras'
 import { modelos } from './modelos'
-import { ePonte, formasPonte, lerPonte } from './ponteTermica'
+import { ePonte, formasPonte, lerMarca, lerPonte } from './ponteTermica'
 import type { Documento, Ponto } from './tipos'
 import { dentro } from './tramas'
 
@@ -18,7 +18,12 @@ const caixaTexto = (f: Extract<Forma, { t: 'texto' }>): Caixa => { const l = lar
 const passos = (f: Forma[]): Ponto[] => f.flatMap((q) => (q.t === 'area' ? q.poligono : q.t === 'tracos' ? q.segmentos.flatMap(([a, b, c, d]) => Array.from({ length: 60 }, (_, i) => ({ x: a + ((c - a) * i) / 59, y: b + ((d - b) * i) / 59 }))) : []))
 
 describe('ponte térmica', () => {
-  it('há marca, explicação e ligação ao catálogo para os seis modelos, e só para eles', () => {
+  it('todos os modelos com o interior e o exterior no desenho têm marca, menos a parede corrente e os que ficam só de um lado', () => {
+    const r = modelos.filter((m) => !lerMarca(m.criar({}, t), t)).map((m) => m.id)
+    expect(r.filter((id) => !/^(escada|corrimao|guarda|banho)/.test(id))).toEqual(['paredeNaoUtil'])
+    for (const m of modelos) { const p = lerMarca(m.criar({}, t), t); if (p) { expect(p.porque, m.id).toBeTruthy(); expect(p.corrige).toBeTruthy(); expect(p.corrente.U, m.id).toBeGreaterThan(0.1); expect(p.corrente.U, m.id).toBeLessThan(0.6) } }
+  })
+  it('há correção com medidas e ligação à ficha para os seis modelos, e só para eles', () => {
     for (const m of modelos) expect(!!lerPonte(m.criar({}, t), t), m.id).toBe(!!m.ponte)
     for (const m of pontes) { const p = lerPonte(m.criar({}, t), t)!; expect(t.ponte.lista[p.id].porque).toBeTruthy(); expect(p.catalogo).toMatch(/^https:\/\/www\.itecons\.uc\.pt\/.*id=\d+$/); expect(p.corrente.U).toBeCloseTo(0.42, 2) }
     expect(ePonte(undefined)).toBe(false)
@@ -42,8 +47,8 @@ describe('ponte térmica', () => {
   })
   it('as setas e a zona não tapam textos nem etiquetas, no ecrã e na folha', () => {
     const r: string[] = []
-    for (const m of pontes) for (const v of m.parametros[0].opcoes) {
-      const d = m.criar({ [m.parametros[0].id]: v }, t), marca = passos(formasPonte(lerPonte(d, t)!, d.escala))
+    for (const m of modelos) for (const { id, opcoes } of m.parametros) for (const v of opcoes) {
+      const d = m.criar({ [id]: v }, t), p = lerMarca(d, t), marca = p ? passos(formasPonte(p, d.escala)) : []
       for (const f of formasDesenho(d)) {
         if (f.t === 'texto' && !f.negrito) { const [x1, y1, x2, y2] = caixaTexto(f); if (marca.some((p) => p.x > x1 && p.x < x2 && p.y > y1 && p.y < y2)) r.push(`${m.id} ${v} «${f.texto}»`) }
         if (f.t === 'circulo' && f.fundo === '#ffffff' && marca.some((p) => Math.hypot(p.x - f.centro.x, p.y - f.centro.y) < f.raio)) r.push(`${m.id} ${v} etiqueta ${f.centro.x},${f.centro.y}`)

@@ -25,6 +25,10 @@ Regras:
 | RT-SCIE (Portaria 1532/2008), redação da Portaria 135/2020 | Reação ao fogo: artigo 7.º, quadros III a V, e artigo 10.º, n.os 11 e 12 | Texto do Diário da República. As alturas (9, 28 e 50 m) são do anexo I |
 | RGEU (DL 38 382/1951), artigo 46.º | Degraus em habitação coletiva: até 193 mm de espelho e desde 250 mm de cobertor; 175 e 280 mm com três a cinco pisos sem elevador. Regra dada à IA | Cópia da Câmara de Viseu. Em vigor à data, segundo o Diário da República; a revogação foi adiada |
 | EN 12600 | Classes de rotura do vidro | Citada através do CTE |
+| EN ISO 10211:2017 | Pontes térmicas lineares: cálculo do ψ em duas dimensões (`calor2d.ts`, `psi.ts`) | O anexo C, com os casos 1 e 2, que a app passa: temperaturas a 0,1 °C e fluxo a 0,1 W/m. Valores conferidos nas validações públicas do [BISCO](https://www.physibel.be/uploads/knowledge_bases/document/40/A2-Validation_BISCO_EN10211.pdf?t=1786353156) e do [HEAT2](https://www.buildingphysics.ru/download/iso/ISO_10211_HEAT2_HEAT3.pdf) |
+| EN ISO 13370 | U do pavimento térreo na conta do ψ: terreno com 2,0 W/(m·K) e dimensão característica de 8 m | Só a amostra de 2017 e fontes indiretas. A norma completa não foi lida |
+| EN 1992-1-1 (Eurocódigo 2), quadro 7.4N | Altura da verga: vão/14 de altura útil, para uma viga apoiada nas pontas e muito armada. A app usa 10% do vão, no mínimo 150 mm | Só por fontes indiretas. É pré-dimensionamento, não verificação |
+| ISO 21542 e ISO 14122-3, escadas | Regra do passo: duas vezes o espelho mais o cobertor entre 600 e 640 mm | Só por um resumo recebido em 30/12/2026, não confirmado nas normas. O DL 163/2006, 2.4.6, prevalece: sem focinho saído nas escadas que abrange |
 
 ### Números da prNP 4491:2009
 

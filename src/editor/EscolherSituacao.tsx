@@ -5,6 +5,9 @@ import { acertar, ajustesDe, criarSituacao, enderecoFicha, type Eixo, type Escol
 import { construirLegenda } from '../modelo/legenda'
 import { material } from '../modelo/materiais'
 import { t } from '../textos'
+import { ContaPsi, VistasPonte } from './ContaPsi'
+import { usePsi } from './usePsi'
+import type { VistaPonte } from '../modelo/ponteTermica'
 import { ItensLegenda } from './ItensLegenda'
 import { Previsao } from './Previsao'
 
@@ -40,18 +43,19 @@ export function Ficha({ tipo, escolha }: { tipo: TipoLigacao; escolha: Escolha }
 }
 
 export function EscolherSituacao({ tipo, partida, aoVoltar, aoUsar }: { tipo: TipoLigacao; partida: Escolha; aoVoltar(): void; aoUsar(): void }) {
-  const [escolha, setEscolha] = useState(() => acertar(tipo, partida)), [marca, setMarca] = useState(true)
-  const doc = useMemo(() => criarSituacao(tipo, escolha, t), [tipo, escolha]), legenda = useMemo(() => construirLegenda(doc), [doc])
+  const [escolha, setEscolha] = useState(() => acertar(tipo, partida)), [vista, setVista] = useState<VistaPonte>('ponte')
+  const doc = useMemo(() => criarSituacao(tipo, escolha, t), [tipo, escolha]), legenda = useMemo(() => construirLegenda(doc), [doc]), psi = usePsi(vista === 'temperaturas' ? doc : null)
   const { chave } = tipo.explicar(escolha)
   return (
     <section role="main" className="pagina medir" aria-labelledby="titulo-modelo">
-      <Previsao doc={doc} comPonte={marca} />
+      <Previsao doc={doc} comPonte={vista !== 'desenho'} temperaturas={psi?.ok ? psi.valor : undefined} />
       <div className="lateral situacao">
         <button className="simples" autoFocus onClick={aoVoltar}>{t.modelos.voltar}</button>
         <h1 id="titulo-modelo">{x.lista[tipo.id].nome}</h1>
         <p className="nota">{tipo.situacoes === 1 ? x.umaSituacao : x.situacoes.replace('{n}', String(tipo.situacoes))}</p>
         <Eixos tipo={tipo} escolha={escolha} aoMudar={setEscolha} />
-        <label className="visto"><input type="checkbox" checked={marca} onChange={(e) => setMarca(e.target.checked)} />{t.ponte.assinalar}</label>
+        <VistasPonte vista={vista} aoMudar={setVista} />{vista === 'temperaturas' && <p className="nota">{t.ponte.linhas}</p>}
+        <ContaPsi doc={doc} />
         <p aria-live="polite">{x.explicacoes[chave].porque}</p>
         <Ficha tipo={tipo} escolha={escolha} />
         <button className="principal" onClick={() => { useEditor.getState().novoDetalhe(doc); aoUsar() }}>{t.modelos.usar}</button>

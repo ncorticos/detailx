@@ -8,6 +8,7 @@ import { dizerU } from '../modelo/folhaComparacao'
 import { t } from '../textos'
 import { ligacaoDe } from '../modelo/catalogo'
 import { CompararPonte } from './CompararPonte'
+import { ContaPsi, VistasPonte } from './ContaPsi'
 import { Eixos, Ficha } from './EscolherSituacao'
 
 const x = t.ponte
@@ -18,36 +19,37 @@ export function PainelPonte() {
   const p = useMemo(() => lerMarca(doc, t), [doc])
   const [compara, setCompara] = useState(false)
   if (!p) return <p className="nota">{t.alterar.semModelo}</p>
-  const { corrigirPonte, trocarSituacao, mostrarPonte } = useEditor.getState(), tipo = 'ligacao' in p ? ligacaoDe(p.ligacao)! : null
+  const { corrigirPonte, trocarSituacao, mostrarPonte } = useEditor.getState(), tipo = 'ligacao' in p ? ligacaoDe(p.ligacao)! : null, boa = p.corrigida && !('id' in p)
   return (
     <div className="ponte">
-      <h2>{x.titulo}</h2><p className="nota">{'ligacao' in p ? t.catalogo.lista[p.ligacao].nome : t.modelos.lista[p.id].nome}</p>
-      {'ligacao' in p ? <Eixos tipo={tipo!} escolha={p.escolha} aoMudar={trocarSituacao} curto /> : <>
+      <h2>{x.titulo}</h2><p className="nota">{'ligacao' in p ? t.catalogo.lista[p.ligacao].nome : t.modelos.lista['modelo' in p ? p.modelo : p.id].nome}</p>
+      {'ligacao' in p ? <Eixos tipo={tipo!} escolha={p.escolha} aoMudar={trocarSituacao} curto /> : 'modelo' in p ? <p className="nota">{x.medidas}</p> : <>
       <h3 id={`${id}-isolamento`}>{t.modelos.parametros[p.parametro]}</h3>
       <div className="segmentos" role="group" aria-labelledby={`${id}-isolamento`}>{p.opcoes.map((v) => <button key={v} aria-pressed={v === p.valor} onClick={() => corrigirPonte(v)}>{v ? `${formatarMm(v)} mm` : t.modelos.nenhum}</button>)}</div></>}
-      <label className="visto"><input type="checkbox" checked={ver} onChange={(e) => mostrarPonte(e.target.checked)} />{x.assinalar}</label>
-      <p className="nota">{x.soGuia}</p>
+      <VistasPonte vista={ver} aoMudar={mostrarPonte} />
+      <p className="nota">{ver === 'temperaturas' ? x.linhas : x.soGuia}</p>
+      <ContaPsi doc={doc} />
       <div aria-live="polite"><Contas p={p} /></div>
-      <h3>{tipo && p.corrigida ? t.catalogo.aqui : x.porque}</h3><p>{p.porque}</p>
-      {!(tipo && p.corrigida) && <><h3>{x.causa}</h3><p>{x.causaTexto}</p></>}
-      <h3>{tipo && p.corrigida ? t.catalogo.atencao : x.corrige}</h3><p>{p.corrige}{!tipo && p.corrigida && ` ${x.desenhado}`}</p>
-      {(!tipo || tipo.par((p as PonteSituacao).escolha)) && <p><button onClick={() => setCompara(true)}>{x.comparar}</button></p>}
+      <h3>{boa ? t.catalogo.aqui : x.porque}</h3><p>{p.porque}</p>
+      {!boa && <><h3>{x.causa}</h3><p>{x.causaTexto}</p></>}
+      <h3>{boa ? t.catalogo.atencao : x.corrige}</h3><p>{p.corrige}{!boa && p.corrigida && ` ${x.desenhado}`}</p>
+      {('id' in p || tipo?.par((p as PonteSituacao).escolha)) && <p><button onClick={() => setCompara(true)}>{x.comparar}</button></p>}
       {'ligacao' in p ? <Ficha tipo={tipo!} escolha={p.escolha} /> : <p><a href={p.catalogo} target="_blank" rel="noopener noreferrer">{x.catalogo}</a></p>}
       {compara && <CompararPonte aoFechar={() => setCompara(false)} />}
     </div>
   )
 }
 
-function Contas({ p: { corrente, local } }: { p: PonteDesenhada }) {
+function Contas({ p: { corrente, local, cobertura } }: { p: PonteDesenhada }) {
   const vezes = corrente.U && local?.U ? local.U / corrente.U : null, faltam = [...new Set([...corrente.faltam, ...(local?.faltam ?? [])])]
   return (
     <>
-      <dl><dt>{x.corrente}</dt><dd>{valor(corrente)}</dd><dt>{local ? x.zona[local.nome] : x.zonaOutra}</dt><dd>{local ? valor(local) : x.naoSeAplica}</dd></dl>
+      <dl><dt>{cobertura ? x.correnteCobertura : x.corrente}</dt><dd>{valor(corrente)}</dd>{local && <><dt>{x.zona[local.nome]}</dt><dd>{valor(local)}</dd></>}</dl>
       {vezes !== null && <p>{vezes > 1.5 ? x.vezes.replace('{n}', decimal(vezes, 1)) : x.quase}</p>}
       {faltam.length > 0 && <p className="nota">{x.falta.replace('{x}', enumerar(faltam, t.relatorios.e))}</p>}
       {corrente.vazio && <p className="nota">{t.catalogo.vazio}</p>}
       {!faltam.length && !corrente.vazio && (corrente.U === null || local?.U === null) && <p className="nota">{x.semLinha}</p>}
-      <p className="nota">{local ? x.camadas : x.soPsi}</p>
+      {local && <p className="nota">{x.camadas}</p>}
     </>
   )
 }

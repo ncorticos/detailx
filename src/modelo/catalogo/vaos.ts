@@ -5,6 +5,7 @@ import type { Escala, Objeto } from '../tipos'
 import { area, circulo, cotasV, etiqueta, laje, montar, ret, rotura, texto } from '../modelos/pecasModelo'
 import { BETAO, ESQ, MADEIRA, cotasFachada, etiquetas } from './paredes'
 import { ISOLAMENTO, ISOLAMENTO_CAIXA, ISOLAMENTO_FORA, LAJE, cotasPiso, fachada, muro, piso, soma, type Material } from './pavimentos'
+import { alturaVerga } from '../verga'
 import { chaoVaranda } from './varandas'
 import type { Eixo, Escolha, NomeLigacao, TipoLigacao } from '.'
 
@@ -12,8 +13,10 @@ type Ponto = [x: number, y: number]
 type Seta = [de: Ponto, ate: Ponto]
 type Etiqueta = [materialId: string, x: number, y: number, bx: number, by: number]
 const isolamentoDe = (e: Escolha) => (e.parede === 'dupla' ? ISOLAMENTO_CAIXA : e.parede === 'interior' ? ISOLAMENTO : ISOLAMENTO_FORA)
+/** Vão que dá a verga de partida do catálogo, em mm. */
+export const VAO_CATALOGO = 2000
 /** Largura do aro. */
-const ARO = 70
+const ARO = 70, /** Com a folha, que avança para dentro. */ LARGO = 76
 
 /** Caixilho com 70 mm de aro, encostado a `y`: para cima (`s` = 1) ou para baixo. `pontos` são os sítios a etiquetar. */
 function caixilho(material: 'aluminio' | 'madeira' | 'pvc', x: number, y: number, s: 1 | -1, comprimento: number) {
@@ -56,7 +59,7 @@ function desenharOmbreira(e: Escolha, t: Textos): ReturnType<TipoLigacao['desenh
     ...(painel ? [[MADEIRA, W - 25, 22, R, 22] as Etiqueta] : aco ? [['aco', f[3][0] + 100, -1, R, 0] as Etiqueta] : []), ...(!painel && !aco && (dupla || !toca) ? [['argamassa', dupla ? x2 - 20 : xf + 60, 7.5, R, 7.5] as Etiqueta] : []), ...(toca && !dentro && !dupla && !aco && !painel ? [['xps', xf + 55, 7.5, R, 7.5] as Etiqueta] : []),
   ], t)
   const { bom } = vao.explicar(e)
-  return { desenho, marca: { zona: retangulo(-14, -20, W + 14, Y + 62), setas: bom ? [[[W + 85, -20], [-75, Y + 25]]] : [[[W + 85, -25], [q - 10, 6]], [[xf + 10, 6], [-90, 6]]], corrente: -200, largura: W } }
+  return { desenho, marca: { zona: retangulo(-14, -20, W + 14, Y + 62), setas: bom ? [[[W + 85, -20], [-75, Y + 25]]] : [[[W + 85, -25], [q - 10, 6]], [[xf + 10, 6], [-90, 6]]], corrente: -200, largura: W, aro: [xf, Y, xf + LARGO, Infinity] } }
 }
 
 const vao: TipoLigacao = {
@@ -103,7 +106,7 @@ const vao: TipoLigacao = {
       ...(inteiro ? [['pedra-natural', -10, 15, L, 15] as Etiqueta] : leve ? [['aluminio', -29, 35, L, 35] as Etiqueta] : [['pedra-natural', X + 45, b(X + 45) + 12, L, 40] as Etiqueta]), ...(inteiro ? [] : [[tampo, W + 10, B + 8, R, Y + 35] as Etiqueta]), ...(toca && !leve && !dupla ? [['xps', xf + 55, 25, R, 57] as Etiqueta] : []), ...(leve ? [] : [['argamassa', q + 12, 7.5, R, 7.5] as Etiqueta]), ...(painel ? [[MADEIRA, W - 25, 22, R, 22] as Etiqueta] : []), ...(aco ? [['aco', f[3][0] + 100, -1, R, 0] as Etiqueta] : []),
     ], t)
     const { bom } = vao.explicar(e)
-    return { desenho, marca: { zona: retangulo(-58, -20, W + 38, Y + 62), setas: bom ? [[[W + 85, -20], [-75, Y + 25]]] : [[[W + 85, -25], [q - 10, 15]], [[xf + 10, 15], [-90, 15]]], corrente: -200, largura: W } }
+    return { desenho, marca: { zona: retangulo(-58, -20, W + 38, Y + 62), setas: bom ? [[[W + 85, -20], [-75, Y + 25]]] : [[[W + 85, -25], [q - 10, 15]], [[xf + 10, 15], [-90, 15]]], corrente: -200, largura: W, aro: [xf, Y, xf + LARGO, Infinity] } }
   },
   explicar: (e) => {
     if (e.parede === 'aco') return e.caixilho === 'afastado' ? { chave: 'vaoAcoPedra', bom: false } : { chave: 'vaoAco', bom: true }
@@ -124,25 +127,25 @@ const caixaEstore: TipoLigacao = {
   },
   ficha: (e) => (e.parede === 'termico' ? (e.bloco === 'isolado' ? 533 : null) : e.parede === 'aco' ? 590 : e.parede === 'dupla' ? 546 : e.parede === 'interior' ? (e.estore === 'volta' ? 428 : 426) : e.estore === 'volta' ? 470 : 468),
   desenhar: (e, t) => {
-    const a = fachada(e), { c, f, k, n, W, x1, x2 } = a, topo = 400, H = -270, fora = e.parede === 'exterior', dentro = e.parede === 'interior', aco = e.parede === 'aco', volta = e.estore === 'volta', FORRO = 60
+    const a = fachada(e), { c, f, k, n, W, x1, x2 } = a, topo = 400, H = -270, fora = e.parede === 'exterior', dentro = e.parede === 'interior', aco = e.parede === 'aco', volta = e.estore === 'volta', FORRO = 60, h = alturaVerga(Number(e.vao ?? VAO_CATALOGO))
     // Casca da caixa: material, espessura, faces e topo
     const casca = aco ? 'osb' : fora || dentro ? BETAO : 'eps', g = aco ? 12 : fora || dentro ? 25 : 40, T = fora && volta ? -40 : 0
     const b1 = fora ? f[1][0] : aco ? f[3][0] : x1, b2 = fora ? x2 - FORRO : aco ? f[3][1] - 40 : x2, i1 = aco ? b1 : b1 + g, i2 = aco ? b2 : b2 - g, xf = fora ? b2 - 90 : dentro ? b1 + 45 : i1 + 28, fundo = volta ? H + 30 : H
-    const r = Math.min(50, (i2 - i1) / 2 - 6), cx = (i1 + i2) / 2, cy = T - g - r - 8, desce = (j: number) => (j === 0 || j === n || (dentro && j > k) || (aco && j < 3) ? H : fora && j === k ? 200 : aco && j === 3 ? 2 : 0)
+    const r = Math.min(50, (i2 - i1) / 2 - 6), cx = (i1 + i2) / 2, cy = T - g - r - 8, desce = (j: number) => (j === 0 || j === n || (dentro && j > k) || (aco && j < 3) ? H : fora && j === k ? h : aco && j === 3 ? 2 : 0)
     const janela = caixilho(aco ? 'pvc' : 'aluminio', xf, H - 12, -1, 290), fim = H - 12 - 290
     const pecas = [
-      ...muro('Fachada', a, desce, () => topo), ...(fora ? [ret(BETAO, x1, 0, x2, 200)] : []), ...(aco ? [ret('aco', f[3][0], 0, f[3][1], 2)] : []),
+      ...muro('Fachada', a, desce, () => topo), ...(fora ? [ret(BETAO, x1, 0, x2, h)] : []), ...(aco ? [ret('aco', f[3][0], 0, f[3][1], 2)] : []),
       ret(casca, b1, T - g, aco ? f[3][1] : b2, T), ...(aco ? [ret('eps', b2, H, f[3][1], -g)] : [ret(casca, b1, H, i1, T - g), ret(casca, i2, fundo, b2, T - g)]),
       ...(fora ? [ret('xps', b2, H, x2, T), ...(volta ? [ret('xps', b1, T, x2, 0)] : [])] : []), ...(volta ? [ret('xps', xf, H, b2, fundo)] : []),
       ret('mdf', xf, H - 12, W, H), circulo(cx, cy, r), circulo(cx, cy, r / 2), ret('aluminio', xf - 14, fim, xf - 6, cy), ...janela.pecas,
       rotura([0, topo], [W, topo]), ...cotasFachada(c, topo), texto(t.modelos.textos.exterior, -330, 60), texto(t.modelos.textos.interior, W + 230, 60),
     ]
     const R = W + 130, desenho = juntar('caixaEstore', 10, pecas, c, topo - 25, [
-      ...(fora ? [[BETAO, x1 + 75, 100, R, 100] as Etiqueta, ['xps', x2 - 30, -100, R, -100] as Etiqueta] : [[casca, b1 + g / 2, -40, ESQ, -40] as Etiqueta]), ...(aco ? [['aco', f[3][0] + 100, 1, R, 30] as Etiqueta, ['osb', b1 + 50, -6, ESQ, -40] as Etiqueta] : []), ...(volta ? [['xps', b2 - 10, H + 15, R, -200] as Etiqueta] : []),
+      ...(fora ? [[BETAO, x1 + 75, h / 2, R, h / 2] as Etiqueta, ['xps', x2 - 30, -100, R, -100] as Etiqueta] : [[casca, b1 + g / 2, -40, ESQ, -40] as Etiqueta]), ...(aco ? [['aco', f[3][0] + 100, 1, R, 30] as Etiqueta, ['osb', b1 + 50, -6, ESQ, -40] as Etiqueta] : []), ...(volta ? [['xps', b2 - 10, H + 15, R, -200] as Etiqueta] : []),
       ['mdf', W - 6, H - 6, R, H - 6], ...janela.pontos.map(([m, x, y], i): Etiqueta => [m, x, y, ESQ, H - 55 - i * 60]), ['aluminio', xf - 10, H - 215, ESQ, H - 215], ['vidro', janela.vidro[0], janela.vidro[1], R, janela.vidro[1]],
     ], t)
     const { bom } = caixaEstore.explicar(e)
-    return { desenho, marca: { zona: retangulo(-14, H - 26, W + 14, 14), setas: bom ? [[[W + 210, 40], [-150, -170]]] : [fora ? [[W + 200, 40], [cx, T - g - 15]] : [[W + 190, -400], [cx + 20, H + 45]], [[cx - 20, H + 70], [-190, H + 10]]] as Seta[], corrente: 330, largura: W } }
+    return { desenho, marca: { zona: retangulo(-14, H - 26, W + 14, 14), setas: bom ? [[[W + 210, 40], [-150, -170]]] : [fora ? [[W + 200, 40], [cx, T - g - 15]] : [[W + 190, -400], [cx + 20, H + 45]], [[cx - 20, H + 70], [-190, H + 10]]] as Seta[], corrente: 330, largura: W, aro: [xf, -Infinity, xf + LARGO, H - 12], caixa: [i1, H, i2, T - g] } }
   },
   explicar: (e) => {
     if (e.parede === 'aco') return { chave: 'estoreAco', bom: false }
@@ -174,7 +177,7 @@ const soleira: TipoLigacao = {
       ...cx.pontos.slice().reverse().map(([m, x, y], i): Etiqueta => [m, x, y, ESQ + 10, Y + 270 - i * 60]), ['vidro', cx.vidro[0], cx.vidro[1], R + 20, cx.vidro[1]],
       ['silicone', xf - 3, Y + 3, ESQ + 10, Y + 90], ['pedra-natural', W - 20, 60, R, 200], ['argamassa', W - 60, 20, R + 60, 145],
     ], t)
-    return { desenho, marca: { zona: retangulo(-14, -h - 14, W + 14, Y + 66), setas: [[[W + 260, -130], [-260, -130]]], corrente: -480, largura: W } }
+    return { desenho, marca: { zona: retangulo(-14, -h - 14, W + 14, Y + 66), setas: [[[W + 260, -130], [-260, -130]]], corrente: -480, largura: W, aro: [xf, Y, xf + LARGO, Infinity] } }
   },
   explicar: (e) => ({ chave: e.parede === 'betao' ? 'soleiraEnu' : e.parede === 'interior' ? 'soleiraDentro' : e.parede === 'dupla' ? 'soleiraDupla' : 'soleiraFora', bom: false }),
   par: () => null,

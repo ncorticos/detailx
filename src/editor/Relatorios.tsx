@@ -124,7 +124,7 @@ export function Relatorios({ aba, aoMudarAba, aoPreencher }: { aba: Aba; aoMudar
   const daJanela = aba === 'janela', localJanela = useMemo(() => localDaJanela(projeto, d), [projeto, d]), janela = useMemo(() => (d.janela ? calcularJanela(d.janela, localJanela) : null), [d.janela, localJanela]), relJanela = useMemo(() => janela && relatorioJanela(janela, t), [janela])
   /** A parede que a linha atravessa desenha-se à volta da janela. */
   const parede = useMemo(() => (conta && conta.fluxo === 'horizontal' && !conta.terreno && conta.camadas.length ? conta.camadas : null), [conta]), relSol = useMemo(() => janela && relatorioSol(janela, parede, t), [janela, parede])
-  const daPonte = aba === 'pontes', ligacoes = useMemo(() => ligacoesDe(projeto, t), [projeto]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
+  const daPonte = aba === 'pontes', ligacoes = useMemo(() => (daPonte ? ligacoesDe(projeto, t) : []), [projeto, daPonte]), relPontes = useMemo(() => relatorioPontes(ligacoes, t), [ligacoes])
   const rel = aba === 'pontes' || aba === 'janela' ? null : relatorios?.[aba], todos = useMemo(() => [...(relatorios ? FOLHAS.flatMap((y) => (y === 'som' && relPassos ? [relatorios.som, relPassos] : [relatorios[y]])) : []), ...(relJanela ? [relJanela] : []), ...(relSol ? [relSol] : [])], [relatorios, relPassos, relJanela, relSol])
   const vazio = !d.objetos.length
   useEffect(() => {

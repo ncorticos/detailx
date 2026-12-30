@@ -1,12 +1,13 @@
 // Zona da ponte térmica e setas do calor por cima do desenho. Só se vê: não se seleciona nem se guarda.
 import { useMemo } from 'react'
-import { formasPonte, type PonteDesenhada } from '../modelo/ponteTermica'
+import { formasPonte, formasTemperaturas, type PonteDesenhada } from '../modelo/ponteTermica'
+import type { Psi2D } from '../modelo/psi'
 import type { Ponto } from '../modelo/tipos'
 
 const pontos = (l: Ponto[]) => l.map((v) => `${v.x},${-v.y}`).join(' ')
 
-export function DesenhoPonte({ p, escala }: { p: PonteDesenhada; escala: number }) {
-  const formas = useMemo(() => formasPonte(p, escala), [p, escala])
+export function DesenhoPonte({ p, escala, temperaturas }: { p: PonteDesenhada; escala: number; temperaturas?: Psi2D }) {
+  const formas = useMemo(() => [...formasPonte(p, escala), ...(temperaturas ? formasTemperaturas(temperaturas, escala) : [])], [p, escala, temperaturas])
   return (
     <g pointerEvents="none" className="marca-ponte">
       <polygon points={pontos(p.zona)} fill={formas[0].cor} fillOpacity={0.09} />

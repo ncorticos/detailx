@@ -5,7 +5,7 @@ import { escalaGrafica, escrever, formasLegenda, formasMoldura, semLetraEm } fro
 import { larguraHelvetica } from './letras'
 import { remodelar } from './modelos/remodelar'
 import { ligacaoDe, mesmaEscolha } from './catalogo'
-import { formasPonte, lerPonte, lerSituacao, trocarSituacao, type PonteDesenhada } from './ponteTermica'
+import { formasPonte, lerPonte, lerSituacao, psiDe, trocarSituacao, type PonteDesenhada } from './ponteTermica'
 import { nomeCompleto } from './projeto'
 import { decimal, enumerar } from './relatorio'
 import { ESCALAS, type Documento, type Escala, type Objeto } from './tipos'
@@ -25,6 +25,12 @@ export function ladosDaPonte(doc: Documento, t: Textos): [sem: Lado, com: Lado] 
   return l.length === 2 ? [l[0], l[1]] : null
 }
 export const dizerU = (U: number) => `${decimal(U, 2)} W/(m²·K)`
+export const dizerPsi = (psi: number) => `${decimal(psi, 2)} W/(m·K)`
+/** ψ do desenho e, onde há, o U da zona. Sem ψ, diz o U ou porque não se dá. */
+export function dizerLado({ doc, ponte }: Lado, t: Textos): string {
+  const r = psiDe(doc, t)
+  return r?.ok ? [`ψ = ${dizerPsi(r.valor.psi)}`, ...(ponte.local ? [dizerZona(ponte, t)] : [])].join('. ') : dizerZona(ponte, t)
+}
 /** Uma linha com o U da zona, ou porque não se dá. */
 export function dizerZona({ local }: PonteDesenhada, t: Textos): string {
   const x = t.ponte
@@ -54,9 +60,9 @@ export function comporComparacao(lados: [Lado, Lado], t: Textos, data: Date): { 
     return { f, c, escala, cabe: (c.x2 - c.x1) / escala <= CAIXA.largura && (c.y2 - c.y1) / escala <= CAIXA.altura }
   }
   const tentativas = ESCALAS.map(desenhar), { f, c, escala, cabe } = tentativas.find((q) => q.cabe) ?? tentativas[tentativas.length - 1], k = 1 / escala
-  const textos = lados.flatMap(({ ponte, texto: corpo }, i): Forma[] => {
-    const X = COLUNAS[i], L = CAIXA.largura
-    return [escrever(X, 192, i ? x.com : x.sem, 4, L, { negrito: true }), escrever(X, 89, dizerZona(ponte, t), 3, L, { negrito: true }), ...partir(corpo, 3, L).map((l, n) => escrever(X, 83 - n * 4.4, l, 3, L))]
+  const textos = lados.flatMap((lado, i): Forma[] => {
+    const X = COLUNAS[i], L = CAIXA.largura, corpo = lado.texto
+    return [escrever(X, 192, i ? x.com : x.sem, 4, L, { negrito: true }), escrever(X, 89, dizerLado(lado, t), 3, L, { negrito: true }), ...partir(corpo, 3, L).map((l, n) => escrever(X, 83 - n * 4.4, l, 3, L))]
   })
   // A legenda junta os materiais dos dois desenhos
   const legenda = formasLegenda({ ...lados[1].doc, objetos: lados.flatMap((l) => l.doc.objetos) }, LEGENDA.largura, LEGENDA.topo - LEGENDA.base, t.legenda.porAtribuir, false)

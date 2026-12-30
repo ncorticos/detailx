@@ -5,7 +5,8 @@ import type { GrupoPonte } from '../modelos'
 import type { Desenhado } from '../modelos/pecasModelo'
 import { novoId, type Documento, type Objeto } from '../tipos'
 import { coberturas } from './coberturas'
-import { vaos } from './vaos'
+import { VAO_CATALOGO, vaos } from './vaos'
+import { VAOS } from '../verga'
 import { material } from '../materiais'
 import { blocoDe, espessuraAlvenaria, paredes, PRODUTOS } from './paredes'
 import { pavimentos } from './pavimentos'
@@ -18,9 +19,13 @@ export type Escolha = Partial<Record<NomeEixo, string>>
 /** O que se escolhe, os valores possíveis e o de partida, que é o primeiro se não se disser. */
 export type Eixo = [id: NomeEixo, opcoes: string[], inicial?: string]
 type P = [x: number, y: number]
+/** Cantos inferior esquerdo e superior direito, em mm. */
+export type Retangulo = [x1: number, y1: number, x2: number, y2: number]
 export interface MarcaSituacao { zona: P[]; setas: [de: P, ate: P][]
   /** Altura a que se mede a parede corrente. */
-  corrente: number; largura: number }
+  corrente: number; largura: number
+  /** Só nos vãos: o caixilho, por onde a conta do ψ não passa, e a caixa de estore, com ar quase à temperatura exterior. */
+  aro?: Retangulo; caixa?: Retangulo }
 export interface TipoLigacao {
   id: NomeLigacao; grupo: GrupoPonte
   /** Página do tipo no catálogo do Itecons e quantas situações lá tem. */
@@ -48,6 +53,8 @@ export function ajustesDe(l: TipoLigacao, e: Escolha): Eixo[] {
     ...(bloco ? [['alvenaria', ['bloco-leve', ...Object.keys(PRODUTOS)], 'bloco-leve'] as Eixo] : []),
     ...(simples || bloco ? [['espessura', m in PRODUTOS ? doProduto({ ...e, alvenaria: m })!.map(String) : [...new Set([de, ...(bloco ? [] : ['150']), '200', '220', '240', '250', '300'])].sort((a, b) => +a - +b), de] as Eixo] : []),
     ...(isolada ? [['isolante', ISOLANTES, isolanteDe(e)] as Eixo] : []),
+    // Só aqui se vê a verga: a altura dela sai do vão
+    ...(l.id === 'caixaEstore' && e.parede === 'exterior' ? [['vao', VAOS.map(String), String(VAO_CATALOGO)] as Eixo] : []),
   ]
 }
 const ALVENARIAS = ['tijolo', 'tijolo-macico', 'bloco-betao', 'bloco-leve', 'pedra', 'betao-armado', ...Object.keys(PRODUTOS)], ISOLANTES = ['cortica', 'eps', 'xps', 'pir', 'la-mineral', 'fibra-madeira']

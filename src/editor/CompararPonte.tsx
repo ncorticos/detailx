@@ -6,7 +6,7 @@ import { escreverPdf } from '../exportar/pdf'
 import { formasDesenho } from '../modelo/desenho'
 import { nomeFicheiro } from '../modelo/ficheiro'
 import { A4 } from '../modelo/folha'
-import { comporComparacao, dizerZona, ladosDaPonte } from '../modelo/folhaComparacao'
+import { comporComparacao, dizerLado, ladosDaPonte } from '../modelo/folhaComparacao'
 import { formasPonte } from '../modelo/ponteTermica'
 import { nomeCompleto } from '../modelo/projeto'
 import { t } from '../textos'
@@ -29,7 +29,7 @@ export function CompararPonte({ aoFechar }: { aoFechar(): void }) {
       {folha && !folha.cabe && <p className="erro">{x.naoCabe}</p>}
       <div className="lados">{lados?.map((l, i) => (
         <figure key={i}><h3>{i ? x.com : x.sem}</h3>{imagens[i] && <img src={imagens[i]} alt={i ? x.com : x.sem} />}
-          <p>{l.texto}</p><p><b>{dizerZona(l.ponte, t)}</b></p></figure>
+          <p>{l.texto}</p><p><b>{dizerLado(l, t)}</b></p></figure>
       ))}</div>
     </dialog>
   )

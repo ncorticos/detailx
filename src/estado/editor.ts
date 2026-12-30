@@ -7,7 +7,7 @@ import { documentoVazio } from '../modelo/exemplo'
 import { modelos } from '../modelo/modelos'
 import { lerAtual, mudarEspessura, remodelar } from '../modelo/modelos/remodelar'
 import type { Escolha } from '../modelo/catalogo'
-import { trocarSituacao } from '../modelo/ponteTermica'
+import { trocarSituacao, type VistaPonte } from '../modelo/ponteTermica'
 import { formatarMm } from '../modelo/numeros'
 import * as P from '../modelo/projeto'
 import type { Fundo } from '../modelo/fundo'
@@ -52,7 +52,7 @@ export interface Estado {
   /** Último aviso que só confirma o que se fez: não é um problema, e não se mostra como erro. */
   confirmacao: string | null
   /** Assinalar a ponte térmica no desenho. É só vista: não se guarda. */
-  verPonte: boolean
+  verPonte: VistaPonte
   /** Separador «Revisão» aberto: mostra os comentários no desenho. */
   revisao: boolean
   /** Onde vai ficar o comentário que se está a escrever. */
@@ -73,7 +73,7 @@ export interface Estado {
   corrigirPonte(valor: number): void
   /** Muda a situação do catálogo de pontes térmicas e refaz o desenho. */
   trocarSituacao(escolha: Escolha): void
-  mostrarPonte(sim: boolean): void
+  mostrarPonte(vista: VistaPonte): void
   moverSelecao(dx: number, dy: number): void
   apagarSelecao(): void
   ordenarSelecao(para: 'frente' | 'tras'): void
@@ -176,7 +176,7 @@ export const criarEstado = () => create<Estado>()((set, get) => {
   const primeiro = inicial.detalhes[0].id
   return {
     projeto: inicial, ativo: primeiro, doc: P.documentoDe(inicial, primeiro), guardado: inicial, ficheiro: null, recuperado: false, abertura: 0, copiaFalhou: false, passado: [], futuro: [], selecao: [], ferramenta: 'selecionar',
-    layerAtivo: 'construcao', grelha: 10, ajuste: true, aviso: null, confirmacao: null, verPonte: true, realce: null, revisao: false, pontoComentario: null, comentario: null,
+    layerAtivo: 'construcao', grelha: 10, ajuste: true, aviso: null, confirmacao: null, verPonte: 'ponte', realce: null, revisao: false, pontoComentario: null, comentario: null,
 
     escolherFerramenta: (ferramenta) => set({ ferramenta, aviso: null, ...(ferramenta === 'selecionar' ? {} : { selecao: [] }) }),
     selecionar: (ids) => set((s) => ({

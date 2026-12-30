@@ -2,6 +2,7 @@
 // x = 0 na face exterior do tijolo; nos cortes, y = 0 no topo da laje. Parede: reboco armado 8, cortiça 80, tijolo 150, reboco 15.
 import type { Textos } from '../../textos/pt'
 import type { Objeto } from '../tipos'
+import { alturaVerga } from '../verga'
 import { area, circulo, cotasH, cotasV, etiqueta, laje, montar, parede, ret, rotura, texto } from './pecasModelo'
 
 type T = Textos['modelos']
@@ -92,10 +93,10 @@ export function modeloPlatibanda({ isolamentoPlatibanda: g }: { isolamentoPlatib
   ])
 }
 
-export function modeloEstore({ isolamentoCaixa: g }: { isolamentoCaixa: number }, t: T) {
-  const topo = 580, D = I + 145
+export function modeloEstore({ isolamentoCaixa: g, vao }: { isolamentoCaixa: number; vao: number }, t: T) {
+  const topo = 580, D = I + 145, h = alturaVerga(vao)
   return montar(t.lista.estore.nome, 10, [
-    parede('Parede superior', F, 250, topo, PAREDE), ret('betao-armado', 0, 0, A, 250), parede('Isolamento à frente da verga e da caixa', F, -270, 250, FORA), ret('reboco', A, 0, I, 250),
+    parede('Parede superior', F, h, topo, PAREDE), ret('betao-armado', 0, 0, A, h), parede('Isolamento à frente da verga e da caixa', F, -270, h, FORA), ret('reboco', A, 0, I, h),
     // Tampa e fundo da caixa, com o forro por dentro
     ret('mdf', A, -270, I, 0), ret('mdf', 82, -285, I, -270), se(g, () => ret('xps', A - g, -270, A, -g)), se(g, () => ret('xps', 0, -g, A, 0)),
     circulo(56, -146, 50), circulo(56, -146, 25),
@@ -103,6 +104,6 @@ export function modeloEstore({ isolamentoCaixa: g }: { isolamentoCaixa: number }
     rotura([F, topo], [I, topo]), rotura([82, -640], [146, -640]),
     ...cotasH(topo + 60, topo, [E, 0, A, I]),
     texto(t.textos.exterior, F - 200, -100), texto(t.textos.interior, 440, 100),
-    ...etiquetasParede(520), etiqueta(75, 125, ESQ, 125), etiqueta(I - 7, -80, D, -80), se(g, () => etiqueta(A - g / 2, -190, D, -190)), etiqueta(140, -315, D, -315), etiqueta(123, -520, D, -520),
+    ...etiquetasParede(520), etiqueta(75, h / 2, ESQ, h / 2), etiqueta(I - 7, -80, D, -80), se(g, () => etiqueta(A - g / 2, -190, D, -190)), etiqueta(140, -315, D, -315), etiqueta(123, -520, D, -520),
   ])
 }

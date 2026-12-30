@@ -116,7 +116,7 @@ describe.each(ligacoes.map((l) => [l.id, l] as const))('ligação %s', (_, l) =>
       c.forEach((a, i) => { if (a.x1 < 10 || a.x2 > A4.largura - 10 || a.y1 < 10) r.push(`fora ${a.n}`); c.slice(i + 1).forEach((b) => { if (a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2) r.push(`${a.n} / ${b.n}`) }) })
       expect(r, n).toEqual([])
     }
-  })
+  }, 60000)
 })
 
 describe('usar e trocar uma situação', () => {

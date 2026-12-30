@@ -4,6 +4,7 @@ import { useEditor } from '../estado/editor'
 import { ligacaoDe } from '../modelo/fontes'
 import { CATALOGO_PTL } from '../modelo/ponteTermica'
 import { nomeCompleto } from '../modelo/projeto'
+import { formatarValor } from '../modelo/numeros'
 import { decimal } from '../modelo/relatorio'
 import type { Relatorio } from '../modelo/relatorio'
 import { contaPsi, type Ligacao } from '../modelo/relatorioPontes'
@@ -30,8 +31,8 @@ export function RelatorioPontes({ ligacoes, rel }: { ligacoes: Ligacao[]; rel: R
             <tr key={l.detalhe.id} className={l.perda === null ? 'falta' : undefined}>
               <td>{nomeCompleto(l.detalhe)}<small><a href={l.catalogo} target="_blank" rel="noopener noreferrer">{s.procurar}</a> <button className="simples" aria-label={`${s.naoContar}: ${nomeCompleto(l.detalhe)}`} onClick={() => definirPsi(l.detalhe.id, { ...l.psi, fora: true })}>{s.naoContar}</button></small></td>
               <td><CampoOpcional oculto positivo sugestao={s.vazio} rotulo={de(s.comprimento, l)} valor={l.psi.comprimento} aoMudar={(comprimento) => mudar(l, { comprimento })} /></td>
-              <td><CampoOpcional oculto sugestao={s.vazio} rotulo={de('ψ', l)} valor={l.psi.valor} aoMudar={(valor) => mudar(l, { valor })} /></td>
-              <td><CampoTexto oculto opcional rotulo={de(s.referencia, l)} sugestao={s.exemploReferencia} valor={l.psi.referencia ?? ''} aoMudar={(r) => mudar(l, { referencia: r || undefined })} /></td>
+              <td><CampoOpcional oculto sugestao={l.calculado === undefined ? s.vazio : formatarValor(l.calculado)} rotulo={de('ψ', l)} valor={l.psi.valor} aoMudar={(valor) => mudar(l, { valor })} /></td>
+              <td><CampoTexto oculto opcional rotulo={de(s.referencia, l)} sugestao={l.calculado === undefined ? s.exemploReferencia : s.calculado} valor={l.psi.referencia ?? ''} aoMudar={(r) => mudar(l, { referencia: r || undefined })} /></td>
               <td><CampoOpcional oculto positivo rotulo={de(s.isolamentoFicha, l)} valor={l.psi.isolamento} aoMudar={(isolamento) => mudar(l, { isolamento })} /></td>
               <td className="num">{l.perda === null ? t.materiais.porPreencher : decimal(l.perda, 2)}</td>
             </tr>

@@ -15,7 +15,7 @@ const U = (d: Documento, i: number) => calcularTermica(d, d.linhas![i])!.U!
 describe('pontes térmicas', () => {
   it('são seis, e abrem sem correção', () => {
     const l = modelos.filter((m) => m.ponte); expect(l.map((m) => m.id)).toEqual(['pilar', 'viga', 'varanda', 'pavimento', 'platibanda', 'estore'])
-    for (const m of l) expect(m.parametros.map((p) => p.inicial)).toEqual([0])
+    for (const m of l) expect(m.parametros.map((p) => p.inicial)).toEqual(m.id === 'estore' ? [0, 2500] : [0])
   })
   it('U da parede e da zona do betão, com contas à mão', () => {
     for (const id of ['pilar', 'viga']) for (const [g, u] of [[0, 3.32], [30, 0.91], [80, 0.49]]) { const d = criar(id, { isolamentoBetao: g }); expect(U(d, 0)).toBeCloseTo(0.42, 2); expect(U(d, 1), `${id} ${g}`).toBeCloseTo(u, 2) }
@@ -47,7 +47,7 @@ describe('pontes térmicas', () => {
     for (const m of modelos.filter((x) => x.ponte)) {
       const p = lerProjeto(escreverProjeto(projetoDe(m.criar({}, t)))); if (!('projeto' in p)) throw new Error(m.id)
       const { id } = m.parametros[0], max = m.parametros[0].opcoes.at(-1)!, d = { ...m.criar({}, t), ...p.projeto.detalhes[0] } as Documento
-      expect(lerAtual(d, t)!.medidas).toEqual({ [id]: 0 }); expect(remodelar(d, { [id]: max }, {}, t)!.doc.objetos.length).toBeGreaterThan(d.objetos.length)
+      expect(lerAtual(d, t)!.medidas).toMatchObject({ [id]: 0 }); expect(remodelar(d, { [id]: max }, {}, t)!.doc.objetos.length).toBeGreaterThan(d.objetos.length)
     }
   })
 })

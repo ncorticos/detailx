@@ -106,7 +106,7 @@ export interface Termica {
 /** Com pouca ventilação, a caixa vale isto se o que está para fora dela resistir mais; senão vale metade da tabela 24. Em m²·K/W. */
 const POUCO_VENTILADA = 0.15
 
-function resistencia(m: Material, espessura: number): Omit<CamadaTermica, 'material' | 'espessura'> {
+export function resistencia(m: Material, espessura: number): Omit<CamadaTermica, 'material' | 'espessura'> {
   // O valor da peça inteira é medido com os furos: vale mais do que a condutibilidade
   const inteira = m.resistencias?.find((r) => Math.abs(r.espessura - espessura) < 0.5), l = m.propriedades.condutibilidade
   if (inteira) return { R: inteira.valor, fonte: inteira }

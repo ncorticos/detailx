@@ -19,6 +19,7 @@ import { modeloParede } from './parede'
 import { modeloParedeBloco, modeloParedeNaoUtil } from './paredeBloco'
 import type { Desenhado } from './pecasModelo'
 import { modeloVentilada } from './ventilada'
+import { VAOS } from '../verga'
 import { modeloVentiladaArranque, modeloVentiladaOmbreira, modeloVentiladaPadieira, modeloVentiladaPeitoril, modeloVentiladaTopo } from './ventiladaRemates'
 import { modeloEstore, modeloPavimento, modeloPilar, modeloPlatibanda, modeloVaranda, modeloViga } from './pontesTermicas'
 
@@ -58,7 +59,7 @@ const deitada = (y: number): [de: Ponto, ate: Ponto] => [{ x: 10, y }, { x: 100,
 const ventilada = (y: number): [de: Ponto, ate: Ponto, ventilacao: Ventilacao] => [{ x: -400, y }, { x: 100, y }, 'forte']
 const LINHAS: Partial<Record<NomeModelo, [de: Ponto, ate: Ponto, ventilacao?: Ventilacao][]>> = {
   parede: [deitada(250)], cobertura: [[{ x: 640, y: -50 }, { x: 640, y: -150 }]], coberturaAjardinada: [[{ x: 640, y: -50 }, { x: 640, y: -150 }]], claraboia: [[{ x: -500, y: -50 }, { x: -500, y: -150 }], [{ x: -100, y: 330 }, { x: -50, y: 330 }]], caixilho: [deitada(-155)], fundacao: [deitada(95)],
-  ventilada: [ventilada(250)], ventiladaArranque: [ventilada(200)], ventiladaTopo: [ventilada(-350), [{ x: 640, y: -50 }, { x: 640, y: -150 }]], ventiladaPeitoril: [ventilada(-155)], ventiladaPadieira: [ventilada(280)], ventiladaOmbreira: [ventilada(150)],
+  ventilada: [ventilada(250)], ventiladaArranque: [ventilada(200)], ventiladaTopo: [ventilada(-350), [{ x: 640, y: -50 }, { x: 640, y: -150 }]], ventiladaPeitoril: [ventilada(-155)], ventiladaPadieira: [ventilada(315)], ventiladaOmbreira: [ventilada(150)],
   // Atravessa a caixa de ar até ao forro
   paredeBloco: [[{ x: 10, y: 150 }, { x: 318, y: 150 }], [{ x: 10, y: 350 }, { x: 318, y: 350 }]], paredeNaoUtil: [deitada(300)],
   // Parede corrente e, onde a conta camada a camada serve, a zona do betão
@@ -83,7 +84,7 @@ function definir<P extends NomeParametro>(id: NomeModelo, desenhar: (v: Record<P
 }
 const PAREDE: [number, number[]] = [80, [60, 80, 100, 120]], CAIXA: [number, number[]] = [40, [40, 50, 60, 80]]
 
-const ESCADA: Record<keyof MedidasEscada, [number, number[]]> = { espelho: [170, [160, 170, 175, 180]], cobertor: [290, [280, 290, 300, 320]], garganta: [150, [150, 180, 200]], laje: [200, [180, 200, 220]], betonilha: [60, [50, 60, 80]] }
+const ESCADA: Record<keyof MedidasEscada, [number, number[]]> = { espelho: [170, [160, 170, 175, 180]], cobertor: [290, [280, 290, 300, 320]], garganta: [150, [150, 180, 200]], laje: [200, [180, 200, 220]], betonilha: [60, [50, 60, 80]], recuo: [20, [0, 20, 35]] }
 /** Duas folhas de 8 ou de 10 mm, coladas por uma película de 1,5 mm. */
 const VIDRO: [number, number[]] = [21.5, [17.5, 21.5]]
 const DIAMETRO: [number, number[]] = [40, [35, 40, 45, 50]]
@@ -102,7 +103,7 @@ export const modelos: Modelo[] = [
   definir('ventiladaArranque', modeloVentiladaArranque, { isolamento: PAREDE, caixaAr: CAIXA, isolamentoPavimento: [80, [60, 80, 100, 120]] }),
   definir('ventiladaTopo', modeloVentiladaTopo, { isolamento: PAREDE, caixaAr: CAIXA, isolamentoCobertura: [100, [80, 100, 120, 140, 160]], platibanda: [250, [200, 250, 300]] }),
   definir('ventiladaPeitoril', modeloVentiladaPeitoril, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
-  definir('ventiladaPadieira', modeloVentiladaPadieira, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
+  definir('ventiladaPadieira', modeloVentiladaPadieira, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]], vao: [2000, VAOS] }),
   definir('ventiladaOmbreira', modeloVentiladaOmbreira, { isolamento: PAREDE, caixaAr: CAIXA, alvenaria: [220, [200, 220, 240]] }),
   definir('banho', modeloBanho, { alvenaria: [110, [110, 150]], betonilha: [60, [50, 60, 80]], laje: [200, [150, 200, 250]] }),
   definir('guardaFrente', modeloGuardaFrente, { laje: [180, [150, 180, 200]], betonilha: [60, [50, 60, 80]] }),
@@ -136,6 +137,6 @@ export const modelos: Modelo[] = [
   definir('varanda', modeloVaranda, { corteTermico: [0, [0, 80]] }, 'varandas'),
   definir('pavimento', modeloPavimento, { isolamentoViga: [0, [0, 80]] }, 'pavimentos'),
   definir('platibanda', modeloPlatibanda, { isolamentoPlatibanda: [0, [0, 50]] }, 'coberturas'),
-  definir('estore', modeloEstore, { isolamentoCaixa: [0, [0, 30]] }, 'vaos'),
+  definir('estore', modeloEstore, { isolamentoCaixa: [0, [0, 30]], vao: [2500, VAOS] }, 'vaos'),
 ]
 export const medidasIniciais = (m: Modelo): Medidas => Object.fromEntries(m.parametros.map((p) => [p.id, p.inicial]))

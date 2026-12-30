@@ -4,8 +4,12 @@ import { useEditor } from '../estado/editor'
 import { construirLegenda } from '../modelo/legenda'
 import { medidasIniciais, modelos, type GrupoPonte, type Medidas, type Modelo } from '../modelo/modelos'
 import { formatarValor } from '../modelo/numeros'
+import { passoBom, passoDe } from '../modelo/passoEscada'
 import { t } from '../textos'
 import { criarSituacao, ligacoes, porParede, posicaoDe, desenhosDe, type Escolha, type Posicao, type TipoLigacao } from '../modelo/catalogo'
+import { temPonte, type VistaPonte } from '../modelo/ponteTermica'
+import { ContaPsi, PsiCurto, VistasPonte } from './ContaPsi'
+import { usePsi } from './usePsi'
 import { DaConversa } from './DaConversa'
 import { EscolherSituacao } from './EscolherSituacao'
 import { ItensLegenda } from './ItensLegenda'
@@ -33,6 +37,7 @@ export function Modelos({ aoUsar, daIA }: { aoUsar(): void; daIA: DaIA | 'estrag
       <Previsao doc={doc} />
       <strong>{x.lista[m.id].nome}</strong>
       <span className="nota">{construirLegenda(doc).reduce((s, g) => s + g.itens.length, 0)} {x.materiais}, {x.escala} 1:{doc.escala}</span>
+      {temPonte(doc) && <PsiCurto doc={doc} />}
     </button></li>
   ))
   return (
@@ -65,10 +70,11 @@ function Medir({ modelo, aoVoltar, aoUsar }: { modelo: Modelo; aoVoltar(): void;
   const [medidas, setMedidas] = useState<Medidas>(() => medidasIniciais(modelo))
   const doc = useMemo(() => modelo.criar(medidas, t), [modelo, medidas])
   const legenda = useMemo(() => construirLegenda(doc), [doc])
-  const texto = x.lista[modelo.id]
+  const texto = x.lista[modelo.id], ponte = temPonte(doc), passo = passoDe(medidas)
+  const [vista, setVista] = useState<VistaPonte>('ponte'), psi = usePsi(ponte && vista === 'temperaturas' ? doc : null)
   return (
     <section role="main" className="pagina medir" aria-labelledby="titulo-modelo">
-      <Previsao doc={doc} comPonte />
+      <Previsao doc={doc} comPonte={vista !== 'desenho'} temperaturas={psi?.ok ? psi.valor : undefined} />
       <div className="lateral">
         <button className="simples" autoFocus onClick={aoVoltar}>{x.voltar}</button>
         <h1 id="titulo-modelo">{texto.nome}</h1>
@@ -78,6 +84,8 @@ function Medir({ modelo, aoVoltar, aoUsar }: { modelo: Modelo; aoVoltar(): void;
           <div key={p.id} className="campo"><label htmlFor={`medida-${p.id}`}>{x.parametros[p.id]}, mm</label>
             <select id={`medida-${p.id}`} value={medidas[p.id]} onChange={(e) => setMedidas({ ...medidas, [p.id]: Number(e.target.value) })}>{p.opcoes.map((v) => <option key={v} value={v}>{v ? formatarValor(v) : x.nenhum}</option>)}</select></div>
         ))}
+        {passo !== null && <p className={passoBom(passo) ? 'nota' : 'diferente'}>{x.passo.replace('{e}', String(medidas.espelho)).replace('{c}', String(medidas.cobertor)).replace('{n}', String(passo))} {passoBom(passo) ? x.passoBom : x.passoMau}</p>}
+        {ponte && <><h2>{t.ponte.titulo}</h2><VistasPonte vista={vista} aoMudar={setVista} />{vista === 'temperaturas' && <p className="nota">{t.ponte.linhas}</p>}<ContaPsi doc={doc} /></>}
         <button className="principal" onClick={() => { useEditor.getState().novoDetalhe(doc); aoUsar() }}>{x.usar}</button>
         <p className="nota">{x.aviso} {x.depois}</p>
         <ItensLegenda legenda={legenda} />

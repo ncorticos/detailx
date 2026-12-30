@@ -1,6 +1,7 @@
 // Modelos: remates da fachada ventilada. Em todos, x = 0 é a face exterior do tijolo. O ar entra em baixo e sai em cima.
 import type { Textos } from '../../textos/pt'
 import type { Objeto } from '../tipos'
+import { alturaVerga } from '../verga'
 import { drenagem } from './drenagem'
 import { area, cotasH, cotasV, etiqueta, laje, montar, parede, ret, rotura, texto } from './pecasModelo'
 
@@ -93,8 +94,8 @@ export function modeloVentiladaPeitoril(v: { isolamento: number; caixaAr: number
 }
 
 /** Padieira: o ar entra por cima da janela. y = 0 na face de baixo da verga. */
-export function modeloVentiladaPadieira(v: { isolamento: number; caixaAr: number; alvenaria: number }, t: T) {
-  const { e, d, f, m } = faces(v.isolamento, v.caixaAr), a = v.alvenaria, i = a + 15, TOPO = 330, fim = -330, ESQ = f - 60, VERGA = 200
+export function modeloVentiladaPadieira(v: { isolamento: number; caixaAr: number; alvenaria: number; vao: number }, t: T) {
+  const { e, d, f, m } = faces(v.isolamento, v.caixaAr), a = v.alvenaria, i = a + 15, VERGA = alturaVerga(v.vao), TOPO = Math.max(330, VERGA + 70), fim = TOPO - 660, ESQ = f - 60
   /** Face de baixo do isolamento. A chapa desce para fora, e a placa passa abaixo dela para a água pingar longe do caixilho. */
   const y = (x: number) => -60 + x * INCLINACAO, w = y(e), p = w - CHAPA
   return montar(t.lista.ventiladaPadieira.nome, 5, [
@@ -106,7 +107,7 @@ export function modeloVentiladaPadieira(v: { isolamento: number; caixaAr: number
     ...cotasH(TOPO + 60, TOPO, [f, d, e, 0, a, i]), ...cotasV(i + 75, i, [0, VERGA]),
     texto(t.textos.exterior, f - 110, -270), texto(t.textos.interior, a, -220),
     etiqueta(m, 270, ESQ, 270), etiqueta(e / 2, 200, ESQ, 200), etiqueta(e * 0.6, y(e * 0.6) - 1.5, -165, -140), etiqueta(-4, -67, -110, -185), etiqueta(15, -94.5, -110, -230), etiqueta(35, -81.5, -110, -275),
-    etiqueta(50, -270, 170, -270), etiqueta(35, -20, 150, -110), etiqueta(a / 2, 100, a / 2, 165), etiqueta(a / 2, 265, i + 105, 265), etiqueta(i - 7, -5, i + 60, -60),
+    etiqueta(50, -270, 170, -270), etiqueta(35, -20, 150, -110), etiqueta(a / 2, VERGA / 2, a / 2, VERGA - 35), etiqueta(a / 2, (VERGA + TOPO) / 2, i + 105, (VERGA + TOPO) / 2), etiqueta(i - 7, -5, i + 60, -60),
   ])
 }
 

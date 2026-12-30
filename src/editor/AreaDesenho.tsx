@@ -13,6 +13,7 @@ import { ampliar, enquadrar, paraEcra, paraModelo, type Vista } from '../modelo/
 import { centro, dizerPonto, dizerSelecao, passoDaSeta, seguinte, trazer } from '../modelo/teclado'
 import { t } from '../textos'
 import { DesenhoPonte } from './DesenhoPonte'
+import { usePsi } from './usePsi'
 import { Pinos } from './Pinos'
 import { DesenhoObjeto, RAIO_ETIQUETA } from './DesenhoObjeto'
 import { DesenhoFundo } from './DesenhoFundo'
@@ -53,7 +54,7 @@ export function AreaDesenho() {
     const layers = new Map(doc.layers.map((l) => [l.id, l]))
     return doc.objetos.flatMap((o) => { const l = layers.get(o.layerId); return l?.visivel ? [{ o, cor: l.cor }] : [] })
   }, [doc])
-  const ponte = useMemo(() => (verPonte ? lerMarca(doc, t) : null), [doc, verPonte])
+  const ponte = useMemo(() => (verPonte === 'desenho' ? null : lerMarca(doc, t)), [doc, verPonte]), psi = usePsi(verPonte === 'temperaturas' ? doc : null)
   const pecas = useMemo(() => visiveis.flatMap(({ o }) => pecasDe(o)), [visiveis])
   const arestas = useMemo(() => contornos(pecas), [pecas])
   const numeros = useMemo(() => {
@@ -269,7 +270,7 @@ export function AreaDesenho() {
                 )
               })}
               {previa && <g opacity={0.6} pointerEvents="none"><DesenhoObjeto o={previa} cor={corAtiva} escala={doc.escala} proprios={doc.materiais} /></g>}
-              {ponte && <DesenhoPonte p={ponte} escala={doc.escala} />}
+              {ponte && <DesenhoPonte p={ponte} escala={doc.escala} temperaturas={psi?.ok ? psi.valor : undefined} />}
               {realce && <g className="realce" pointerEvents="none">{pecas.filter((q) => q.materialId === realce).map((q) => <polygon key={q.chave} points={q.poligono.map((v) => `${v.x},${-v.y}`).join(' ')} />)}</g>}
             </g>
             <g pointerEvents="none" className="marcas">

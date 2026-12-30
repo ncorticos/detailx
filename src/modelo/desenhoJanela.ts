@@ -1,4 +1,5 @@
 // Corte e planta da janela com a parede à volta, as proteções, as palas e os ângulos que dão a sombra. Em mm de papel, com a origem no canto superior esquerdo.
+import { alturaVerga } from './verga'
 import type { Textos } from '../textos/pt'
 import { formasMaterial, TINTA, type Forma } from './desenho'
 import { material, type Material } from './materiais'
@@ -11,12 +12,12 @@ export interface CamadaParede { material: Material | null; espessura: number }
 export const PAREDE_EXEMPLO: CamadaParede[] = ([['reboco-armado', 8], ['cortica', 80], ['tijolo', 220], ['reboco', 15]] as const).map(([id, espessura]) => ({ material: material(id, []), espessura }))
 const AZUL = '#1d5fd1', SUAVE = '#4c585c', base = { layer: null, cor: TINTA }, LETRA = 2.7
 const CORES = { clara: '#c9a24b', media: '#a5782d', escura: '#6b4a1b' }
-/** Espessuras em mm: pala, aro, vidro duplo, peitoris, balanço do peitoril de pedra e altura da verga. */
-const PALA = 150, ARO = 70, VIDRO = 28, PEDRA = 30, MADEIRA = 25, BALANCO = 40, VERGA = 200
+/** Espessuras em mm: pala, aro, vidro duplo, peitoris e balanço do peitoril de pedra. */
+const PALA = 150, ARO = 70, VIDRO = 28, PEDRA = 30, MADEIRA = 25, BALANCO = 40
 
 export function formasSombra(j: EscolhaJanela, parede: CamadaParede[], l: number, alturaMax: number, aoLado: boolean, t: Textos): { formas: Forma[]; altura: number } {
   const x = t.relatorios.janelas.desenho, T = parede.reduce((s, c) => s + c.espessura, 0), H = j.altura, L = j.largura, recuo = Math.min(j.recuo ?? 0, Math.max(0, T - ARO)), pala = j.pala ?? 0, acima = j.acima ?? 0, esq = j.esquerda ?? 0, dir = j.direita ?? 0
-  const cima = Math.max(pala ? acima + PALA + 60 : 0, 320) - 20, baixo = 220, lado = 250, frente = Math.max(esq, dir), TITULO = 6, VAO = 8
+  const verga = alturaVerga(L), cima = Math.max(pala ? acima + PALA + 60 : 0, 320, verga + 120) - 20, baixo = 220, lado = 250, frente = Math.max(esq, dir), TITULO = 6, VAO = 8
   // Quadros em mm de papel: os nomes e os números pedem espaço fixo, a construção pede o da escala
   const medidas = (k: number) => {
     const esquerda = Math.max(18, pala * k + 1, (BALANCO + 10) * k), corte = { l: esquerda + T * k + 15, a: TITULO + (cima + H + baixo) * k + 7 }, planta = { l: Math.max(L * k + 2 * lado * k + 3, 52), a: TITULO + 10 + (frente + T) * k + 8 }
@@ -48,7 +49,7 @@ export function formasSombra(j: EscolhaJanela, parede: CamadaParede[], l: number
   parede.forEach((c, i) => {
     const [a, b] = [xs[i], xs[i + 1]], q = cheio(c.material)
     ret(C, a, -baixo, b, b <= recuo ? -PEDRA : -MADEIRA, q, 90)
-    if (i === resistente && c.espessura >= 80) { ret(C, a, H, b, H + VERGA, betao, 90); ret(C, a, H + VERGA, b, H + cima, q, 90) } else ret(C, a, H, b, H + cima, q, 90)
+    if (i === resistente && c.espessura >= 80) { ret(C, a, H, b, H + verga, betao, 90); ret(C, a, H + verga, b, H + cima, q, 90) } else ret(C, a, H, b, H + cima, q, 90)
     ret(P, -lado, a, 0, b, q); ret(P, L, a, L + lado, b, q)
   })
   for (const y of [-baixo, H + cima]) traco(C, [[-25, y], [T * 0.42, y], [T * 0.46, y + 25], [T * 0.54, y - 25], [T * 0.58, y], [T + 25, y]])

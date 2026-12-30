@@ -15,7 +15,7 @@ const ficha = { comprimento: 12, valor: 0.22, referencia: 'ficha de teste' }
 
 describe('relatório das pontes térmicas', () => {
   it('conta os modelos de ponte térmica e deixa de fora os outros e as variantes', () => {
-    const p = projeto('viga', 'parede', 'varanda'); expect(ligacoesDe(p, t).map((l) => l.detalhe.codigo)).toEqual(['D01', 'D03'])
+    const p = projeto('viga', 'paredeNaoUtil', 'varanda'); expect(ligacoesDe(p, t).map((l) => l.detalhe.codigo)).toEqual(['D01', 'D03'])
     const v = comVariante(com(p, 0, ficha), p.detalhes[0].id); expect(v.detalhes[1]).toMatchObject({ codigo: 'D01-B' }); expect(v.detalhes[1].psi).toBeUndefined(); expect(ligacoesDe(v, t).map((l) => l.detalhe.codigo)).toEqual(['D01', 'D03'])
     expect(ligacoesDe(com(com(p, 1, {}), 0, { fora: true }), t).map((l) => l.detalhe.codigo)).toEqual(['D02', 'D03'])
   })
@@ -29,6 +29,11 @@ describe('relatório das pontes térmicas', () => {
     const p = projeto('viga'); expect(relatorioPontes(ligacoesDe(p, t), t).resultado).toBe(t.relatorios.pontesTermicas.semTotal)
     const [l] = ligacoesDe(com(p, 0, { comprimento: 12, valor: 0.22 }), t); expect(l).toMatchObject({ perda: null, faltam: ['referencia'] })
     expect(ligacoesDe(com(p, 0, { ...ficha, valor: 0 }), t)[0].perda).toBe(0)
+  })
+  it('sem ψ escrito usa o calculado, e só falta o comprimento', () => {
+    const p = projeto('viga'), [l] = ligacoesDe(p, t); expect(l.faltam).toEqual(['comprimento']); expect(l.calculado).toBeGreaterThan(1)
+    const [c] = ligacoesDe(com(p, 0, { comprimento: 10 }), t); expect(c.perda).toBeCloseTo(10 * l.calculado!, 6); expect(relatorioPontes([c], t).linhas[0].fonte).toContain('Calculado pela app')
+    expect(ligacoesDe(com(p, 0, ficha), t)[0]).toMatchObject({ perda: 2.64 }); expect(ligacoesDe(com(p, 0, ficha), t)[0].calculado).toBeUndefined()
   })
   it('avisa quando a ficha tem outro isolamento', () => {
     const p = projeto('viga'), a = (isolamento: number) => relatorioPontes(ligacoesDe(com(p, 0, { ...ficha, isolamento }), t), t).avisos

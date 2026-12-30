@@ -1,3 +1,4 @@
+import { passoBom, passoDe } from '../passoEscada'
 import { calcularCondensacao } from '../condensacao'
 import { calcularTermica } from '../termica'
 import { describe, expect, it } from 'vitest'
@@ -247,22 +248,26 @@ describe('regras de construção', () => {
     }
   })
   it('escada: degraus iguais ao DL 163/2006, garganta certa na perpendicular e betonilha sempre separada do betão', () => {
-    for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const garganta of [150, 200]) {
+    for (const espelho of [160, 180]) for (const cobertor of [280, 320]) for (const garganta of [150, 200]) for (const recuo of [0, 20, 35]) {
       for (const [id, x0, base] of [['escadaArranque', 0, 90], ['escadaChegada', -2 * cobertor, 90 - 3 * espelho]] as const) {
-        const d = criar(id, { espelho, cobertor, garganta }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
+        const d = criar(id, { espelho, cobertor, garganta, recuo }), em = (x: number, y: number) => pecaEm(d.objetos, { x, y })?.materialId
         for (const j of [1, 2]) {
           const f = x0 + j * cobertor, y = base + j * espelho
-          expect(em(f + 5, y + 5)).toBe('pedra-natural'); expect(em(f - 5, y + 5)).toBeUndefined(); expect(em(f + 60, y + espelho - 1)).toBe('pedra-natural'); expect(em(f + 60, y + espelho + 1)).toBeUndefined()
+          expect(em(f + recuo + 5, y + 5)).toBe('pedra-natural'); expect(em(f + recuo - 5, y + 5)).toBeUndefined(); expect(em(f + 60, y + espelho - 1)).toBe('pedra-natural'); expect(em(f + 60, y + espelho + 1)).toBeUndefined()
           expect(em(f + 30, y + espelho - 1)).toBe('faixa-antiderrapante')
         }
         // Do canto de dentro do degrau, na perpendicular à inclinação
-        const h = Math.hypot(espelho, cobertor), ponto = (v: number) => [x0 + cobertor + 25 + (v * espelho) / h, base + espelho - 35 - (v * cobertor) / h] as const
-        expect(em(...ponto(garganta - 2))).toBe('betao-armado'); expect(em(...ponto(garganta + 2))).toMatch(/reboco|banda-resiliente/)
+        const h = Math.hypot(espelho, cobertor), ponto = (v: number) => [x0 + cobertor + 25 + recuo + (v * espelho) / h, base + espelho - 35 - (v * cobertor) / h] as const
+        expect(em(...ponto(garganta - 2))).toBe('betao-armado'); // No arranque, abaixo do topo do pavimento já é o pé da escada, a prumo
+        const fora = ponto(garganta + 2); if (id === 'escadaChegada' || fora[1] > 90) expect(em(...fora)).toBe('reboco')
+        // Costas do pé da escada a prumo: a betonilha começa no mesmo sítio em toda a altura
+        if (id === 'escadaArranque') { const inicio = (y: number) => { let k = 700; while (em(k, y) === 'betonilha') k--; return k }; expect(inicio(8)).toBe(inicio(62)) }
         // A banda tem 8 mm: de 4 em 4 mm não se salta por cima dela
         for (const y of [7, 30, 62]) { const l = Array.from({ length: 350 }, (_, i) => em(i * 4 - 330, y)); l.forEach((m, i) => { if (m === 'betonilha') expect([l[i - 1], l[i + 1]], `${id} ${y}`).not.toContain('betao-armado') }) }
       }
     }
   })
+  it('regra do passo: a escada de partida dá 630 mm', () => { expect(passoDe(modelos.find((m) => m.id === 'escadaArranque')!.criar({}, t).modelo!.medidas)).toBe(630); expect(passoBom(630)).toBe(true); expect(passoBom(2 * 180 + 320)).toBe(false); expect(passoDe({ laje: 200 })).toBeNull() })
   it('guarda: 1100 mm acima do pavimento, vão por baixo do vidro com menos de 90 mm e membrana furada só no modelo sobre a laje', () => {
     for (const id of ['guardaFrente', 'guardaTopo']) for (const betonilha of [50, 80]) {
       const d = criar(id, { betonilha }), piso = betonilha + 19, r = d.objetos.flatMap((o) => (o.tipo === 'retangulo' ? [o] : [])), topo = Math.max(...r.map((o) => o.y + o.altura)), vidro = r.find((o) => o.materialId === 'vidro')!
