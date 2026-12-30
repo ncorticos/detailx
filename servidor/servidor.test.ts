@@ -26,7 +26,7 @@ describe('servidor da ligação à IA', () => {
   it('desenha de raiz, avalia e dá uma ligação que a app abre igual', async () => {
     const r = await chamar('desenhar', { pedido, ...EXEMPLO_DESENHO }); expect(r.mau).toBe(false)
     expect(r.texto).toContain('U = 0,38 W/(m²·K)'); expect(r.texto).not.toContain(t.servidor.avisos)
-    const url = new URL(ligacaoEm(r.texto)), d = await lerLigacaoIA(url.hash); expect(url.pathname).toBe('/detalhes-construtivos/app/'); expect(url.href.length).toBeLessThan(3000)
+    const url = new URL(ligacaoEm(r.texto)), d = await lerLigacaoIA(url.hash); expect(url.pathname).toBe('/detailx/app/'); expect(url.href.length).toBeLessThan(3000)
     if (!d || d === 'estragada') throw new Error(); expect(d.frase).toBe(pedido)
     expect(lerResposta(d.resposta, d.frase, t)).toMatchObject({ desenho: { avisos: [], doc: { nome: 'Pala em betão na fachada' } } })
   })

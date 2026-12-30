@@ -37,5 +37,5 @@ export function corpoEntrada(t: Textos, ano: number, obra: Record<Exemplo, strin
 <div class="desenho" aria-hidden="true">${desenho(criarExemplo('parede', t))}</div></div>
 <section id="exemplos" aria-labelledby="titulo-exemplos"><h2 id="titulo-exemplos">${seguro(x.tresExemplos)}</h2><p class="nota">${seguro(x.zonaCorrente)}</p><ul class="exemplos">${EXEMPLOS.map((e) => cartao(e, t, ano, obra[e])).join('')}</ul></section>
 <div class="dois"><section aria-labelledby="faz"><h2 id="faz">${x.faz}</h2>${lista(x.fazLista)}</section><section aria-labelledby="nao-faz"><h2 id="nao-faz">${x.naoFaz}</h2>${lista(x.naoFazLista)}</section></div></main>
-<footer><a href="./contas/">${x.comoContas}</a><a href="./opiniao/">${t.opiniao.dar}</a><a href="https://github.com/ncorticos/detalhes-construtivos" rel="noopener noreferrer">${x.codigo}</a></footer>`
+<footer><a href="./contas/">${x.comoContas}</a><a href="./opiniao/">${t.opiniao.dar}</a><a href="https://github.com/ncorticos/detailx" rel="noopener noreferrer">${x.codigo}</a></footer>`
 }

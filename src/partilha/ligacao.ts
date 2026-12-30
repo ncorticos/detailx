@@ -7,7 +7,7 @@ import type { Documento, Objeto, Ponto, Projeto, Versao } from '../modelo/tipos'
 import { mesmoDesenho } from '../modelo/versoes'
 
 /** Onde a app está publicada. As ligações apontam sempre para aqui, mesmo feitas noutro endereço. */
-export const ENDERECO = 'https://ncorticos.github.io/detalhes-construtivos/'
+export const ENDERECO = 'https://ncorticos.github.io/detailx/'
 const FORMATO = 1
 /** Limite do que uma ligação pode conter depois de aberta, para uma ligação maliciosa não encher a memória. */
 const MAX_ABERTO = 2_000_000
